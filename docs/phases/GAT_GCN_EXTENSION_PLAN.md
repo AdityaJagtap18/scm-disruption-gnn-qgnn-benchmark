@@ -624,3 +624,33 @@ after correction. The only comparison surviving correction robustly is
 Family C's n=30 extension (p=0.0005) -- the one test in this whole
 extension deliberately run at the power this project's own simulation
 said was needed.
+
+## Phase 05 -- effect sizes and confidence intervals (executed 2026-11-07)
+
+Run via `prompts/phases/05_EFFECT_SIZES_CONFIDENCE_INTERVALS.md`. Full
+writeup:
+`docs/results/PHASE_05_EFFECT_SIZES_CONFIDENCE_INTERVALS_EXPERIMENT_REPORT.md`.
+Sign-off: `docs/results/PHASE_05_SIGNOFF.md`.
+
+New module `src/scm_dataset/modeling/effect_size.py` (Hedges' g for n<20,
+Cohen's d above, paired percentile bootstrap CIs -- all seed-level, never
+per-example). `scripts/run_effect_sizes.py` imports Phase 04's `FAMILIES`
+declaration directly rather than re-deriving it, independently
+re-verifies pairing for all 15 comparisons (zero mismatches), and pulls
+Phase 04's corrected p-values rather than recomputing them (confirmed
+exact match, 0/15 differences).
+
+**Finding: several severity-split comparisons show large nominal effect
+sizes (Hedges' g 1.1-1.7) that do not survive Phase 04's correction** --
+the 5-seed protocol can produce a striking-looking difference that is not
+statistically well-supported once corrected for testing many hypotheses.
+The one comparison where a substantial effect size (d=0.71) coincides
+with significance that survives correction (p=0.0005, 95% CI [0.022,
+0.066] excluding zero) is, again, the separately-powered n=30 extension --
+the single most defensible quantitative finding in this entire extension.
+
+A documented limitation: at n=5, bootstrap CIs can disagree with the
+corresponding corrected p-value (one Family D comparison's CI excludes
+zero while its corrected p=0.362) -- a known small-sample bootstrap
+artifact (only ~126 distinct possible resample means at n=5), reported
+rather than resolved in favor of either reading.

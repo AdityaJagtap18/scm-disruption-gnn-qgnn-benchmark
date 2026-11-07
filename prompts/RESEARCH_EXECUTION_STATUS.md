@@ -12,7 +12,7 @@
 | 02 | Linear-probe RQ3 for GAT/GCN | COMPLETE | Required | `docs/results/PHASE_02_SIGNOFF.md` |
 | 03 | Calibration & post-hoc recalibration | COMPLETE | Required | `docs/results/PHASE_03_SIGNOFF.md` |
 | 04 | Multiple-comparisons correction | COMPLETE | Required | `docs/results/PHASE_04_SIGNOFF.md` |
-| 05 | Effect sizes & confidence intervals | PENDING | Required | — |
+| 05 | Effect sizes & confidence intervals | COMPLETE | Required | `docs/results/PHASE_05_SIGNOFF.md` |
 | 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
 | 07 | Final results consolidation | PENDING | Required | — |
 
@@ -36,14 +36,14 @@
 
 ## Current phase
 
-Phases 00, 01, 02, 03, 04, and 06 are `COMPLETE`. Phase 04 resolved the
-previously-untraceable n=30 GAT comparison's provenance (reproduced
-exactly from raw per-seed artifacts) and found that most apparent
-severity-split classical-vs-quantum significance does not survive
-Holm-Bonferroni correction — only a lower-confidence historical GraphSAGE
-row and the separately-powered n=30 extension remain significant (see
-`docs/results/PHASE_04_SIGNOFF.md`). Phase 05 is the only phase still
-pending before Phase 07 can start — it should reuse Phase 04's comparison
-families and pairing judgments rather than re-deriving them. No phase may
-be marked `IN_PROGRESS` or `COMPLETE` without a corresponding sign-off
-document.
+Phases 00-06 are all now `COMPLETE`. Phase 05 computed an effect size and
+seed-level 95% CI for every one of Phase 04's 15 comparisons, reusing its
+exact family definitions and pairing judgments and pulling (not
+recomputing) its corrected p-values. Headline: several severity-split
+comparisons show large nominal effect sizes that do not survive
+correction, and the only comparison with both a substantial effect size
+and significance surviving correction is the separately-powered n=30
+extension (see `docs/results/PHASE_05_SIGNOFF.md`). **Phase 07 (final
+results consolidation) is now unblocked** — it needs all of 01-06
+complete, which they now are. No phase may be marked `IN_PROGRESS` or
+`COMPLETE` without a corresponding sign-off document.
