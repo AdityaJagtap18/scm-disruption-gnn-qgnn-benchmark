@@ -390,12 +390,71 @@ noted elsewhere in this doc).
   whether it still holds under `torch.use_deterministic_algorithms(True)`
   is unconfirmed.
 
-## Next steps (commands to run, not yet run)
+## Phase 4b -- severity/OOD split results (executed 2026-11-07)
 
-Severity split, both encoders, both stages:
+Run via `prompts/phases/01_SEVERITY_OOD_EVALUATION.md`. Full writeup:
+`docs/results/PHASE_01_SEVERITY_OOD_EXPERIMENT_REPORT.md`. Test report:
+`docs/results/PHASE_01_TEST_REPORT.md`. Sign-off:
+`docs/results/PHASE_01_SIGNOFF.md`.
+
+### Pre-flight: independent severity-split verification
+
+Added `tests/test_severity_split_verification.py` (3 tests) to re-verify,
+as a committed test rather than trusting this document's own prior
+"zero-mismatch" claim, that `severity_split.csv` for
+`scm_v1_black_swan_seed43` matches a from-scratch reconstruction from raw
+`events.csv`, and that it is a genuine distribution shift (not equivalent to
+`temporal_split.csv`). All 3 pass; full suite 352 passed, 0 failed (349
+previously claimed + these 3).
+
+### 5-seed severity-split results (post-determinism-fix, GAT/GCN)
+
 ```
 python scripts/run_graphsage_experiment.py --config configs/gat_severity.yaml --all-seeds
 python scripts/run_graphsage_experiment.py --config configs/gcn_severity.yaml --all-seeds
 python scripts/run_qgnn_v4_experiment.py --config configs/qgnn_v4_severity.yaml --encoder gat --tag gat_severity --seeds 42,43,44,45,46
 python scripts/run_qgnn_v4_experiment.py --config configs/qgnn_v4_severity.yaml --encoder gcn --tag gcn_severity --seeds 42,43,44,45,46
 ```
+
+| Encoder | own classical head PR-AUC | QGNN-v4 classical-control PR-AUC | QGNN-v4 quantum (`HybridQuantumHead`) PR-AUC |
+|---|---:|---:|---:|
+| GAT | 0.4338 +/- 0.0236 | 0.4387 +/- 0.0256 | 0.4173 +/- 0.0317 |
+| GCN | 0.4310 +/- 0.0189 | 0.4066 +/- 0.0526 | 0.3551 +/- 0.0753 |
+
+Both encoders drop from their primary-split PR-AUC (GAT 0.88, GCN 0.83) to
+roughly half under severity/OOD -- expected, since severity/OOD is designed
+to be a genuine distribution shift (confirmed above), not a regression.
+Neither encoder's own classical head beats the matched-capacity classical
+control by a meaningful margin, and neither classical control clearly beats
+its own quantum head at this seed count -- no significance test has been run
+on any of these differences yet (Phase 04's job).
+
+Fresh-onset recall collapses to ~0 for both encoders' own heads
+(GAT 0.0048 +/- 0.0095, GCN 0.0000 +/- 0.0000) -- under severity/OOD, both
+models essentially only recognize already-ongoing disruptions, not newly
+emerging ones. This is a negative finding worth keeping, not an artifact:
+it held for every one of the 5 seeds for GCN (exactly 0 every time).
+
+Full extended metrics (ROC-AUC, F1, precision, recall, Brier, ECE) are in
+`docs/results/PHASE_01_SEVERITY_OOD_EXPERIMENT_REPORT.md`.
+
+### Finding: historical GraphSAGE severity runs carry the same pre-fix non-determinism bug documented above for the primary split
+
+Two separate on-disk historical GraphSAGE severity batches
+(`experiments/classical_gnn/20260905T0435*_hetero_graphsage_severity_seed*`
+and `..._20260928T1554*_..._seed*`), same seed/config/dataset/split, disagree
+by nearly 2x in PR-AUC (0.4487 +/- 0.0131 vs. 0.8478, with the latter batch's
+own seed-42 run reproducing bit-identically within itself across two
+different invocations on 2026-09-05) -- the exact same class of bug already
+documented above for the primary split (non-deterministic CUDA kernels under
+a `+cu130` torch build, before `torch.use_deterministic_algorithms(True)`
+was added). **Do not use the 0.8478 batch for anything.** The lower,
+internally-consistent 0.4487 +/- 0.0131 / ROC-AUC 0.7275 +/- 0.0156 batch
+happens to land close to the new, determinism-fix-verified GAT and GCN
+numbers above -- suggestive that GraphSAGE/GAT/GCN may *not* differ
+dramatically under severity/OOD, in contrast to the primary split where GAT
+and GCN now exceed GraphSAGE's reference -- but this remains an informal
+read of a pre-fix run, not a confirmed result. **Phase 06 (GraphSAGE
+reproducibility) must regenerate this under the determinism fix before any
+RQ1/RQ4 claim comparing GraphSAGE against GAT/GCN on the severity split is
+made.**

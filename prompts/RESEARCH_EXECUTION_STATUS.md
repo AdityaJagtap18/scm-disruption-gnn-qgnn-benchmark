@@ -7,8 +7,8 @@
 
 | Phase | Task | Status | Approval to Proceed | Sign-off Document |
 |---|---|---|---|---|
-| 00 | Repository audit | PENDING | Required | — |
-| 01 | GAT/GCN severity & OOD evaluation | PENDING | Required | — |
+| 00 | Repository audit | COMPLETE | Required | `prompts/00_REPOSITORY_AUDIT.md` |
+| 01 | GAT/GCN severity & OOD evaluation | COMPLETE | Required | `docs/results/PHASE_01_SIGNOFF.md` |
 | 02 | Linear-probe RQ3 for GAT/GCN | PENDING | Required | — |
 | 03 | Calibration & post-hoc recalibration | PENDING | Required | — |
 | 04 | Multiple-comparisons correction | PENDING | Required | — |
@@ -36,6 +36,15 @@
 
 ## Current phase
 
-Phase **00 — Repository audit** is the only phase authorized to begin work.
-No other phase may start until 00 is `COMPLETE` and the user has approved
-proceeding.
+Phases 00 and 01 are `COMPLETE`. Phase 01 surfaced an unplanned finding:
+historical GraphSAGE severity-split runs on disk carry the same pre-fix
+non-determinism bug already documented for the primary split (see
+`docs/results/PHASE_01_SIGNOFF.md`'s "Research Findings" and
+`docs/phases/GAT_GCN_EXTENSION_PLAN.md`'s Phase 4b section) — this makes
+Phase 06 (GraphSAGE reproducibility) more consequential than originally
+scoped, since it now blocks any GraphSAGE-vs-GAT-vs-GCN severity/OOD claim,
+not just the primary-split reference. Phases 02, 03, and 06 are all now
+authorized to begin (02/03 depend only on Phase 01's artifacts; 06 is
+independent) — the user should decide which to prioritize next. No phase
+may be marked `IN_PROGRESS` or `COMPLETE` without a corresponding sign-off
+document.
