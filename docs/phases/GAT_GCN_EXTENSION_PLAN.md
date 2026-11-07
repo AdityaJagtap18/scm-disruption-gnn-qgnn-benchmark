@@ -520,3 +520,43 @@ Both GAT and GCN exceed GraphSAGE's confirmed primary-split reference; all
 three land within a similar band on severity/OOD, with GraphSAGE's severity
 PR-AUC descriptively higher than GAT's/GCN's but well within 1-2 pooled
 standard deviations -- no significance test applied yet (Phase 04/05).
+
+## Phase 02 -- linear-probe RQ3 for GAT/GCN (executed 2026-11-07)
+
+Run via `prompts/phases/02_LINEAR_PROBE_RQ3.md`. Full writeup:
+`docs/results/PHASE_02_LINEAR_PROBE_RQ3_EXPERIMENT_REPORT.md`. Sign-off:
+`docs/results/PHASE_02_SIGNOFF.md`.
+
+Generalized `scripts/run_phase4_stage1_diagnostics.py`'s Track A1 beyond
+GraphSAGE: added `--encoder {hetero_graphsage,gat,gcn}` and `--tracks`
+CLI arguments, swapping the hardcoded GraphSAGE-only checkpoint
+resolver/loader for the already-generic `find_latest_encoder_checkpoint`/
+`load_frozen_encoder` (no new production logic). Output now goes to
+`experiments/qgnn_v4/phase4_stage1_{gat,gcn}/`, never touching the existing
+GraphSAGE diagnostics directory.
+
+```
+python scripts/run_phase4_stage1_diagnostics.py --encoder gat --tracks a1
+python scripts/run_phase4_stage1_diagnostics.py --encoder gcn --tracks a1
+```
+
+**Finding: the GraphSAGE RQ3 pattern replicates for both GAT and GCN, and
+only under severity/OOD.** On the severity split, every probe (linear and
+non-linear) on frozen embeddings beats the own classical head, the
+matched-classical control, and the quantum head, for both encoders:
+
+| Approach (severity split) | GAT PR-AUC | GCN PR-AUC |
+|---|---:|---:|
+| Own classical head | 0.4338 +/- 0.0236 | 0.4310 +/- 0.0189 |
+| Best probe (linear SVM / random forest) | 0.4549 +/- 0.0151 | 0.4538 +/- 0.0057 |
+
+On the primary/temporal split the pattern reverses -- the own end-to-end
+head is competitive with (GAT) or clearly beats (GCN) the best probe. This
+is a clean RQ3xRQ4 interaction: the "probe beats head" advantage looks
+specific to the severity/OOD shift for these two architectures, not a
+general property of their embeddings -- consistent with, and now extending,
+the original GraphSAGE-only finding in `docs/results/QGNN_V4_PHASE4_RESULTS.md`.
+
+No feature scaling is used by any of the 4 probes (inherited unchanged from
+the existing script) and no significance test has been applied to any of
+these differences -- both noted as open items, not fixed in this phase.

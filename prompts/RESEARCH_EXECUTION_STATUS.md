@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | 00 | Repository audit | COMPLETE | Required | `prompts/00_REPOSITORY_AUDIT.md` |
 | 01 | GAT/GCN severity & OOD evaluation | COMPLETE | Required | `docs/results/PHASE_01_SIGNOFF.md` |
-| 02 | Linear-probe RQ3 for GAT/GCN | PENDING | Required | — |
+| 02 | Linear-probe RQ3 for GAT/GCN | COMPLETE | Required | `docs/results/PHASE_02_SIGNOFF.md` |
 | 03 | Calibration & post-hoc recalibration | PENDING | Required | — |
 | 04 | Multiple-comparisons correction | PENDING | Required | — |
 | 05 | Effect sizes & confidence intervals | PENDING | Required | — |
@@ -36,14 +36,15 @@
 
 ## Current phase
 
-Phases 00, 01, and 06 are `COMPLETE`. Phase 06 confirmed, by bit-identical
-reproduction across all 5 seeds on both splits, that GraphSAGE's historical
-reference (primary PR-AUC 0.8070 +/- 0.0655; severity PR-AUC 0.4487 +/-
-0.0131) is genuinely reproducible under the determinism fix — resolving the
-non-determinism-artifact risk Phase 01 surfaced (see
-`docs/results/PHASE_06_SIGNOFF.md`). A confirmed three-way GraphSAGE/GAT/GCN
-comparison now exists for both splits, though without significance testing
-(Phase 04/05) or linear-probe/calibration analysis (02/03) yet. Phases 02,
-03, 04, and 05 are all now unblocked for the artifacts that exist so far —
-the user should decide which to prioritize next. No phase may be marked
-`IN_PROGRESS` or `COMPLETE` without a corresponding sign-off document.
+Phases 00, 01, 02, and 06 are `COMPLETE`. Phase 06 confirmed, by
+bit-identical reproduction across all 5 seeds on both splits, that
+GraphSAGE's historical reference (primary PR-AUC 0.8070 +/- 0.0655;
+severity PR-AUC 0.4487 +/- 0.0131) is genuinely reproducible under the
+determinism fix. Phase 02 confirmed the GraphSAGE RQ3 "probe beats head"
+pattern replicates for both GAT and GCN under severity/OOD, and reverses
+under the primary split (see `docs/results/PHASE_02_SIGNOFF.md`). A
+confirmed three-way GraphSAGE/GAT/GCN comparison exists for both splits,
+though without significance testing (Phase 04/05) or calibration analysis
+(03) yet. Phases 03, 04, and 05 are all now unblocked — the user should
+decide which to prioritize next. No phase may be marked `IN_PROGRESS` or
+`COMPLETE` without a corresponding sign-off document.

@@ -21,6 +21,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import glob
 import json
 import os
@@ -44,7 +45,7 @@ from scm_dataset.modeling.evaluate import disruption_onset_breakdown
 from scm_dataset.modeling.graph_embedding_reduction import (
     extract_supplier_embeddings,
     fit_embedding_pca,
-    load_frozen_graphsage_encoder,
+    load_frozen_encoder,
     prepare_frozen_encoder_input,
 )
 from scm_dataset.modeling.metrics import compute_classification_metrics
@@ -52,7 +53,7 @@ from scm_dataset.modeling.preprocessing import supplier_fit_mask
 from scm_dataset.modeling.quantum import build_v4_prepared, load_quantum_v4_config
 
 from _analysis_common import (
-    find_latest_graphsage_full_checkpoint,
+    find_latest_encoder_checkpoint,
     load_period_severity as _load_period_severity,
     mcc_from_confusion,
     specificity_from_confusion,
@@ -65,8 +66,16 @@ warnings.filterwarnings("ignore", category=ConvergenceWarning)
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QGNN_V4_DIR = os.path.join(REPO_ROOT, "experiments", "qgnn_v4")
 CLASSICAL_DIR = os.path.join(REPO_ROOT, "experiments", "classical_gnn")
-OUT_DIR = os.path.join(QGNN_V4_DIR, "phase4_stage1")
 BENCHMARK_ROOT = os.path.join(REPO_ROOT, "data", "benchmark")
+
+
+def out_dir_for(encoder: str) -> str:
+    """`phase4_stage1` for the default `hetero_graphsage` (byte-identical
+    path to every prior phase, so existing GraphSAGE diagnostics are never
+    overwritten), `phase4_stage1_{gat,gcn}` otherwise -- same empty-suffix-
+    for-default convention `run_qgnn_v4_experiment.py` already uses."""
+    suffix = "" if encoder == "hetero_graphsage" else f"_{encoder}"
+    return os.path.join(QGNN_V4_DIR, f"phase4_stage1{suffix}")
 
 SEEDS = [42, 43, 44, 45, 46]
 SPLIT_CONFIGS = [
@@ -85,14 +94,24 @@ A3_REPRESENTATIVE_SEED = 42  # tractability: A3's per-dimension correlation/MI i
 # ---------------------------------------------------------------------------
 
 
-def load_v4_prepared(config_path: str, seed: int):
+def load_v4_prepared(config_path: str, seed: int, encoder_name: str = "hetero_graphsage", encoder_num_heads: int | None = None):
+    """`encoder_name` generalizes this function beyond GraphSAGE (GAT/GCN
+    extension, RQ3): resolves/loads the matching already-trained,
+    already-frozen encoder checkpoint via the generic
+    `find_latest_encoder_checkpoint`/`load_frozen_encoder` instead of the
+    GraphSAGE-only aliases, mirroring exactly how
+    `run_qgnn_v4_experiment.py --encoder` does it. Default
+    `"hetero_graphsage"` is byte-identical to every prior call site."""
     cfg = load_quantum_v4_config(config_path)
     config = cfg.base
+    config.model.name = encoder_name
+    if encoder_name == "gat" and encoder_num_heads is not None:
+        config.model.num_heads = encoder_num_heads
     split_suffix = config.split.strategy if config.split.strategy != "temporal" else None
-    checkpoint_dir = find_latest_graphsage_full_checkpoint(CLASSICAL_DIR, seed, split_suffix=split_suffix)
+    checkpoint_dir = find_latest_encoder_checkpoint(CLASSICAL_DIR, seed, model_tag=encoder_name, split_suffix=split_suffix)
     benchmark = load_benchmark(config.dataset.benchmark_path, config.dataset.dataset_id)
     prepared_full = prepare_frozen_encoder_input(config, benchmark, os.path.join(checkpoint_dir, "preprocessing"))
-    encoder = load_frozen_graphsage_encoder(os.path.join(checkpoint_dir, "model.pt"), prepared_full)
+    encoder = load_frozen_encoder(os.path.join(checkpoint_dir, "model.pt"), prepared_full, model_name=encoder_name)
     assert all(not p.requires_grad for p in encoder.parameters())
     all_times = sorted(prepared_full.examples["time"].unique())
     embedding_frame = extract_supplier_embeddings(encoder, prepared_full, all_times)
@@ -420,47 +439,80 @@ def run_track_i_diagnostic_model(diag_rows: list[dict]) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--encoder", default="hetero_graphsage", choices=["hetero_graphsage", "gat", "gcn"],
+                         help="GAT/GCN extension (RQ3): which already-trained, already-frozen encoder's "
+                              "checkpoint to probe. Default 'hetero_graphsage' is identical to every prior phase.")
+    parser.add_argument("--encoder-num-heads", type=int, default=None,
+                         help="Override config.model.num_heads when --encoder gat -- must match the num_heads "
+                              "the reused GAT checkpoint was actually trained with. Ignored otherwise.")
+    parser.add_argument("--tracks", default="a1,a2,a3,a4,h,i",
+                         help="Comma-separated subset of {a1,a2,a3,a4,h,i} to run. Default runs everything "
+                              "(identical to every prior phase for --encoder hetero_graphsage). Tracks H/I "
+                              "compare against the fixed classical-GraphSAGE/QGNN-v4 reference regardless of "
+                              "--encoder, so for a new encoder pass --tracks a1 to run only the RQ3 linear-"
+                              "probe-vs-head diagnostic this extension actually needs.")
+    return parser.parse_args()
+
+
 def main() -> None:
-    os.makedirs(OUT_DIR, exist_ok=True)
+    args = parse_args()
+    tracks = set(args.tracks.split(","))
+    out_dir = out_dir_for(args.encoder)
+    os.makedirs(out_dir, exist_ok=True)
 
     a1_rows, a2_rows, a3_rows = [], [], []
     dataset_id = None
     for split_name, config_path, split_strategy in SPLIT_CONFIGS:
         for seed in SEEDS:
-            print(f"[A1/A2/A3] split={split_name} seed={seed} -- extracting embeddings...")
-            config, benchmark, v4prepared, embedding_frame, checkpoint_dir = load_v4_prepared(config_path, seed)
+            print(f"[A1/A2/A3] encoder={args.encoder} split={split_name} seed={seed} -- extracting embeddings...")
+            config, benchmark, v4prepared, embedding_frame, checkpoint_dir = load_v4_prepared(
+                config_path, seed, encoder_name=args.encoder, encoder_num_heads=args.encoder_num_heads,
+            )
             dataset_id = config.dataset.dataset_id
-            a1_rows += run_track_a1(split_name, seed, v4prepared)
-            a2_rows += run_track_a2(split_name, seed, v4prepared, embedding_frame)
-            a3_rows += run_track_a3(split_name, seed, config, v4prepared)
+            if "a1" in tracks:
+                a1_rows += run_track_a1(split_name, seed, v4prepared)
+            if "a2" in tracks:
+                a2_rows += run_track_a2(split_name, seed, v4prepared, embedding_frame)
+            if "a3" in tracks:
+                a3_rows += run_track_a3(split_name, seed, config, v4prepared)
 
-    a1_df = pd.DataFrame(a1_rows)
-    a2_df = pd.DataFrame(a2_rows)
-    a3_df = pd.DataFrame(a3_rows)
-    a1_df.to_csv(os.path.join(OUT_DIR, "representation_diagnostics.csv"), index=False)
-    a2_df.to_csv(os.path.join(OUT_DIR, "pca_sweep.csv"), index=False)
-    a3_df.to_csv(os.path.join(OUT_DIR, "dimension_correlations.csv"), index=False)
-    print(f"A1: {len(a1_df)} rows, A2: {len(a2_df)} rows, A3: {len(a3_df)} rows")
+    if "a1" in tracks:
+        a1_df = pd.DataFrame(a1_rows)
+        a1_df.to_csv(os.path.join(out_dir, "representation_diagnostics.csv"), index=False)
+        print(f"A1: {len(a1_df)} rows")
+    if "a2" in tracks:
+        a2_df = pd.DataFrame(a2_rows)
+        a2_df.to_csv(os.path.join(out_dir, "pca_sweep.csv"), index=False)
+        print(f"A2: {len(a2_df)} rows")
+    if "a3" in tracks:
+        a3_df = pd.DataFrame(a3_rows)
+        a3_df.to_csv(os.path.join(out_dir, "dimension_correlations.csv"), index=False)
+        print(f"A3: {len(a3_df)} rows")
 
-    print("[A4] graph/label/event diagnostics...")
-    a4 = run_track_a4(dataset_id)
-    with open(os.path.join(OUT_DIR, "graph_diagnostics.json"), "w") as f:
-        json.dump(a4, f, indent=2, default=str)
-    print(json.dumps(a4, indent=2, default=str))
+    if "a4" in tracks:
+        print("[A4] graph/label/event diagnostics...")
+        a4 = run_track_a4(dataset_id)
+        with open(os.path.join(out_dir, "graph_diagnostics.json"), "w") as f:
+            json.dump(a4, f, indent=2, default=str)
+        print(json.dumps(a4, indent=2, default=str))
 
-    print("[H] severity-level breakdown...")
-    h_df = run_track_h()
-    h_df.to_csv(os.path.join(OUT_DIR, "severity_level_breakdown.csv"), index=False)
-    print(f"H: {len(h_df)} rows")
+    if "h" in tracks:
+        print("[H] severity-level breakdown (classical-GraphSAGE/QGNN-v4 reference, independent of --encoder)...")
+        h_df = run_track_h()
+        h_df.to_csv(os.path.join(out_dir, "severity_level_breakdown.csv"), index=False)
+        print(f"H: {len(h_df)} rows")
 
-    print("[I] fresh-onset audit...")
-    i_df = run_track_i()
-    i_diag_df = run_track_i_diagnostic_model(a1_rows)
-    i_df.to_csv(os.path.join(OUT_DIR, "fresh_onset_audit.csv"), index=False)
-    i_diag_df.to_csv(os.path.join(OUT_DIR, "fresh_onset_audit_diagnostic_models.csv"), index=False)
-    print(f"I: {len(i_df)} rows (+{len(i_diag_df)} diagnostic-model rows)")
+    if "i" in tracks:
+        print("[I] fresh-onset audit (classical-GraphSAGE/QGNN-v4 reference, independent of --encoder)...")
+        i_df = run_track_i()
+        i_diag_df = run_track_i_diagnostic_model(a1_rows)
+        i_df.to_csv(os.path.join(out_dir, "fresh_onset_audit.csv"), index=False)
+        i_diag_df.to_csv(os.path.join(out_dir, "fresh_onset_audit_diagnostic_models.csv"), index=False)
+        print(f"I: {len(i_df)} rows (+{len(i_diag_df)} diagnostic-model rows)")
 
-    print(f"\nAll Stage 1 outputs written under {OUT_DIR}")
+    print(f"\nStage 1 outputs (tracks={sorted(tracks)}) written under {out_dir}")
 
 
 if __name__ == "__main__":
