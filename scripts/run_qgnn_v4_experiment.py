@@ -29,7 +29,7 @@ from scm_dataset.modeling.evaluate import render_all_plots
 from scm_dataset.modeling.experiment import build_run_metadata, new_run_dir, save_config, write_json
 from scm_dataset.modeling.graph_embedding_reduction import (
     extract_supplier_embeddings,
-    load_frozen_graphsage_encoder,
+    load_frozen_encoder,
     prepare_frozen_encoder_input,
 )
 from scm_dataset.modeling.qgnn_v2 import build_v2_prepared, evaluate_v2, set_seed, train_v2_head
@@ -44,7 +44,7 @@ from scm_dataset.modeling.quantum import (
 )
 from scm_dataset.modeling.train import class_balance_summary
 
-from _analysis_common import find_latest_graphsage_full_checkpoint
+from _analysis_common import find_latest_encoder_checkpoint
 
 
 def _save_run(run_dir: str, config, model, model_kind: str, v4prepared, train_result, eval_result, seed: int, extra_metadata: dict) -> None:
@@ -148,7 +148,9 @@ def main() -> None:
     parser.add_argument("--device", default=None)
     parser.add_argument("--epochs", type=int, default=None, help="Override config's training.epochs (useful for a smoke test).")
     parser.add_argument("--patience", type=int, default=None, help="Override config's training.early_stopping_patience (Phase 2 stability investigation -- QGNN_V4_BENCHMARK.md/QGNN_V4_PHASE1_DIAGNOSTICS.md). max_epochs stays whatever --epochs/config already set; only the patience changes.")
-    parser.add_argument("--encoder-experiments-dir", default="experiments/classical_gnn", help="Where to find the existing GraphSAGE-Full checkpoints being reused as the frozen encoder.")
+    parser.add_argument("--encoder-experiments-dir", default="experiments/classical_gnn", help="Where to find the existing encoder checkpoints being reused as the frozen encoder.")
+    parser.add_argument("--encoder", default="hetero_graphsage", choices=["hetero_graphsage", "gat", "gcn"], help="GAT/GCN extension (docs/phases/GAT_GCN_EXTENSION_PLAN.md RQ1/RQ2): which already-trained, already-frozen classical encoder's checkpoint to reuse. Requires a matching run already saved by run_graphsage_experiment.py with configs/{gat,gcn}[_severity].yaml (model.name set accordingly) under --encoder-experiments-dir. Default 'hetero_graphsage' is identical to every prior phase.")
+    parser.add_argument("--encoder-num-heads", type=int, default=None, help="Override config's model.num_heads when --encoder gat -- must match the num_heads the reused GAT checkpoint was actually trained with (reconstructing the architecture with the wrong head count fails cleanly at load_state_dict, not silently). Ignored for hetero_graphsage/gcn.")
     parser.add_argument("--diagnostics", action="store_true", help="Use quantum.train.train_v4_head_with_diagnostics instead of qgnn_v2.train_v2_head: logs per-epoch train PR-AUC and quantum/reduce-layer gradient norms into training_history.csv. Same optimizer/loss/early-stopping setup either way -- only the logging differs, so results are directly comparable to non-diagnostic runs.")
     parser.add_argument("--head-variant", default="baseline", choices=["baseline", "scale", "scale_bias", "fixed_scale", "layernorm_noaffine", "layernorm_affine"], help="Phase 2b/2c output-scale and normalization investigation (QGNN_V4_PHASE2B_REPORT.md, QGNN_V4_PHASE2C_REPORT.md). 'baseline'=unmodified HybridQuantumHead (default, identical to every prior phase). 'scale'=trainable alpha before the existing Linear(n_qubits,1). 'scale_bias'=trainable alpha+beta. 'fixed_scale'=non-trainable alpha at --alpha-init. 'layernorm_noaffine'/'layernorm_affine'=LayerNorm(n_qubits) on the PauliZ output before Linear(n_qubits,1), without/with a learnable per-qubit scale+bias. Same qubits/layers/ansatz/encoder in every case.")
     parser.add_argument("--alpha-init", type=float, default=1.0, help="Initial (or, for --head-variant fixed_scale, fixed) value of the output-scale alpha. Ignored for --head-variant baseline.")
@@ -186,7 +188,11 @@ def main() -> None:
         config.training.early_stopping_patience = args.patience
     if args.output_subdir:
         config.experiment.output_dir = os.path.join(config.experiment.output_dir, args.output_subdir)
+    config.model.name = args.encoder  # which architecture prepare_frozen_encoder_input/load_frozen_encoder reconstruct before load_state_dict
+    if args.encoder_num_heads:
+        config.model.num_heads = args.encoder_num_heads
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else list(config.experiment.seeds)
+    encoder_tag = "" if args.encoder == "hetero_graphsage" else f"_{args.encoder}"  # keeps GraphSAGE run-dir names unchanged; GAT/GCN runs get a disambiguating suffix
 
     print(f"QGNN-v4: dataset={config.dataset.dataset_id} n_qubits={v4_arch.n_qubits} n_layers={v4_arch.n_layers} ansatz={v4_arch.ansatz} diff_method={v4_arch.diff_method} device={v4_arch.device} epochs={config.training.epochs} patience={config.training.early_stopping_patience}")
 
@@ -195,14 +201,14 @@ def main() -> None:
     for seed in seeds:
         print(f"\n=== model seed {seed} (encoder + heads) ===")
         split_suffix = config.split.strategy if config.split.strategy != "temporal" else None
-        checkpoint_dir = find_latest_graphsage_full_checkpoint(args.encoder_experiments_dir, seed, split_suffix=split_suffix)
-        print(f"  frozen encoder checkpoint: {checkpoint_dir}")
+        checkpoint_dir = find_latest_encoder_checkpoint(args.encoder_experiments_dir, seed, model_tag=args.encoder, split_suffix=split_suffix)
+        print(f"  frozen encoder checkpoint ({args.encoder}): {checkpoint_dir}")
 
         from scm_dataset.modeling.data import load_benchmark
 
         benchmark = load_benchmark(config.dataset.benchmark_path, config.dataset.dataset_id)
         prepared_full = prepare_frozen_encoder_input(config, benchmark, os.path.join(checkpoint_dir, "preprocessing"))
-        encoder = load_frozen_graphsage_encoder(os.path.join(checkpoint_dir, "model.pt"), prepared_full)
+        encoder = load_frozen_encoder(os.path.join(checkpoint_dir, "model.pt"), prepared_full, model_name=args.encoder)
         assert all(not p.requires_grad for p in encoder.parameters()), "frozen encoder must have requires_grad=False on every parameter"
 
         all_times = sorted(prepared_full.examples["time"].unique())
@@ -232,9 +238,9 @@ def main() -> None:
             c_test = classical_eval.metrics_by_split.get("test", {})
             c_params = sum(p.numel() for p in classical_model.parameters())
             print(f"  test: pr_auc={c_test.get('pr_auc')} roc_auc={c_test.get('roc_auc')}  params={c_params}")
-            c_run_dir = new_run_dir(config.experiment.output_dir, f"{args.tag}_matched_classical_seed{seed}")
+            c_run_dir = new_run_dir(config.experiment.output_dir, f"{args.tag}{encoder_tag}_matched_classical_seed{seed}")
             write_json(os.path.join(c_run_dir, "encoder_checkpoint.json"), {"checkpoint_dir": checkpoint_dir})
-            _save_run(c_run_dir, config, classical_train.model, "matched_capacity_classical_v4", v4prepared, classical_train, classical_eval, seed, {"n_qubits": v4_arch.n_qubits, "in_dim": in_dim, "encoder_checkpoint": checkpoint_dir, "total_trainable_parameters": c_params})
+            _save_run(c_run_dir, config, classical_train.model, "matched_capacity_classical_v4", v4prepared, classical_train, classical_eval, seed, {"encoder": args.encoder, "n_qubits": v4_arch.n_qubits, "in_dim": in_dim, "encoder_checkpoint": checkpoint_dir, "total_trainable_parameters": c_params})
             print(f"  saved -> {c_run_dir}")
             if c_test.get("pr_auc") is not None:
                 classical_pr_aucs.append(c_test["pr_auc"])
@@ -266,12 +272,12 @@ def main() -> None:
         print(f"  quantum resource summary: {resource_summary}")
         if init_stats is not None:
             print(f"  quantum param stats: initial={init_stats}  final={final_stats}")
-        q_run_dir = new_run_dir(config.experiment.output_dir, f"{args.tag}_quantum_seed{seed}")
+        q_run_dir = new_run_dir(config.experiment.output_dir, f"{args.tag}{encoder_tag}_quantum_seed{seed}")
         write_json(os.path.join(q_run_dir, "encoder_checkpoint.json"), {"checkpoint_dir": checkpoint_dir})
         write_json(os.path.join(q_run_dir, "quantum_resource_summary.json"), resource_summary)
         if init_stats is not None:
             write_json(os.path.join(q_run_dir, "quantum_init_stats.json"), {"initial": init_stats, "final": final_stats})
-        _save_run(q_run_dir, config, quantum_train.model, "hybrid_quantum_v4", v4prepared, quantum_train, quantum_eval, seed, {"in_dim": in_dim, "encoder_checkpoint": checkpoint_dir, "quantum": resource_summary, "head_variant": args.head_variant, "alpha_init": args.alpha_init, "pca_components": args.pca_components, "quantum_init": args.quantum_init, "gaussian_std": args.gaussian_std, "encoding": encoding})
+        _save_run(q_run_dir, config, quantum_train.model, "hybrid_quantum_v4", v4prepared, quantum_train, quantum_eval, seed, {"encoder": args.encoder, "in_dim": in_dim, "encoder_checkpoint": checkpoint_dir, "quantum": resource_summary, "head_variant": args.head_variant, "alpha_init": args.alpha_init, "pca_components": args.pca_components, "quantum_init": args.quantum_init, "gaussian_std": args.gaussian_std, "encoding": encoding})
         print(f"  saved -> {q_run_dir}")
         if q_test.get("pr_auc") is not None:
             quantum_pr_aucs.append(q_test["pr_auc"])
@@ -288,7 +294,7 @@ def main() -> None:
         # the same --tag would otherwise silently overwrite this convenience
         # summary file (discovered during Phase 3; each per-seed run
         # directory is unaffected, only this aggregate).
-        summary_path = os.path.join(config.experiment.output_dir, f"multiseed_summary_{args.tag}_{config.split.strategy}_seeds_{'-'.join(str(s) for s in seeds)}.json")
+        summary_path = os.path.join(config.experiment.output_dir, f"multiseed_summary_{args.tag}{encoder_tag}_{config.split.strategy}_seeds_{'-'.join(str(s) for s in seeds)}.json")
         write_json(summary_path, summary)
         print(f"\nMulti-seed summary -> {summary_path}")
         print(f"  Matched-Capacity-Classical-v4 PR-AUC: {summary['matched_capacity_classical_pr_auc']}")

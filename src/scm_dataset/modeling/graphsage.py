@@ -79,7 +79,11 @@ def build_model(
     num_layers: int = 2,
     dropout: float = 0.20,
     aggregation: str = "mean",
+    **_ignored,
 ) -> HeteroGraphSAGE:
+    """`**_ignored` absorbs config fields this encoder doesn't use (e.g.
+    `num_heads`, GAT-only) so the shared dispatch in `model_registry.py`
+    can call every encoder's `build_model` with the same keyword set."""
     return HeteroGraphSAGE(
         in_dims=in_dims, edge_types=edge_types, hidden_dim=hidden_dim, num_layers=num_layers,
         dropout=dropout, aggregation=aggregation, readout_node_type="supplier",

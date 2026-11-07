@@ -15,6 +15,7 @@ test split is never touched anywhere in this module.
 from __future__ import annotations
 
 import copy
+import os
 import random
 import time
 from dataclasses import dataclass, field
@@ -23,16 +24,32 @@ import numpy as np
 import pandas as pd
 import torch
 
-from .graphsage import HeteroGraphSAGE, build_model
 from .losses import build_loss, compute_pos_weight
 from .metrics import compute_classification_metrics
+from .model_registry import build_model
 from .pipeline import PreparedData
+
+# Must be set before any CUDA context initializes (torch.use_deterministic_algorithms
+# alone doesn't cover certain cuBLAS ops); harmless on a CPU-only run, but this
+# project's venv has observed to carry a CUDA-enabled torch build even though
+# no tensor here is ever moved off CPU (docs/phases/GAT_GCN_EXTENSION_PLAN.md).
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 
 def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+    # `torch.manual_seed` alone does not make a result reproducible: PyTorch
+    # ships nondeterministic-by-default implementations for some ops (e.g.
+    # `scatter_add_`/`index_add_` on CPU, used internally by torch_geometric's
+    # HeteroConv aggregation and every encoder's propagate() step) that this
+    # project's training loop depends on every forward pass. Discovered when
+    # the SAME seed/config/code produced three different GraphSAGE results
+    # after the environment's torch build changed from +cpu to +cu130 --
+    # the +cpu build happened to take torch's deterministic CPU path by
+    # chance, not because determinism was ever actually enforced here.
+    torch.use_deterministic_algorithms(True)
 
 
 def class_balance_summary(examples: pd.DataFrame) -> dict:
@@ -68,7 +85,7 @@ def _target_array(split_df: pd.DataFrame, t: int, supplier_order: list[str]) -> 
 
 @dataclass
 class TrainResult:
-    model: HeteroGraphSAGE
+    model: torch.nn.Module  # HeteroGraphSAGE | HeteroGAT | HeteroGCN, dispatched by model_registry
     history: pd.DataFrame
     best_epoch: int
     best_val_pr_auc: float
@@ -102,8 +119,8 @@ def train_graphsage(prepared: PreparedData, seed: int, verbose: bool = True) -> 
     edge_types = list(prepared.snapshot_builder.topology.edge_index_dict.keys())
 
     model = build_model(
-        in_dims=in_dims, edge_types=edge_types, hidden_dim=cfg.model.hidden_dim, num_layers=cfg.model.num_layers,
-        dropout=cfg.model.dropout, aggregation=cfg.model.aggregation,
+        cfg.model.name, in_dims=in_dims, edge_types=edge_types, hidden_dim=cfg.model.hidden_dim, num_layers=cfg.model.num_layers,
+        dropout=cfg.model.dropout, aggregation=cfg.model.aggregation, num_heads=cfg.model.num_heads,
     )
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.training.learning_rate, weight_decay=cfg.training.weight_decay)
 

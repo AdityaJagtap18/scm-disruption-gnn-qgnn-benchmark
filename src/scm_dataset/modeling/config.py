@@ -51,11 +51,13 @@ class SplitConfig:
 
 @dataclass
 class ModelConfig:
+    # hetero_graphsage | gat | gcn -- dispatched by model_registry.build_model.
     name: str = "hetero_graphsage"
     hidden_dim: int = 128
     num_layers: int = 2
     dropout: float = 0.20
-    aggregation: str = "mean"
+    aggregation: str = "mean"  # hetero_graphsage only (SAGEConv's neighbor aggregation)
+    num_heads: int = 4  # gat only (attention heads per layer)
 
 
 @dataclass

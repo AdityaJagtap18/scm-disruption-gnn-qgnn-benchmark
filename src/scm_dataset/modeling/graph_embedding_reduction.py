@@ -23,27 +23,34 @@ from __future__ import annotations
 import pandas as pd
 import torch
 
+import torch.nn as nn
+
 from .config import GraphSAGEConfig
 from .data import BenchmarkData
-from .graphsage import HeteroGraphSAGE, build_model
+from .model_registry import build_model
 from .pipeline import PreparedData, prepare_from_benchmark
 from .preprocessing import FeaturePreprocessor, supplier_fit_mask
 from .reduction import PCASupplierReducer
 
 
-def load_frozen_graphsage_encoder(checkpoint_path: str, prepared: PreparedData) -> HeteroGraphSAGE:
-    """Loads an existing GraphSAGE-Full `model.pt`, freezes every
-    parameter, and sets eval mode. `prepared` must come from the SAME
-    config (full feature mode, primary temporal split, matching
-    hidden_dim/num_layers) that originally produced the checkpoint --
-    only used here to supply `in_dims`/`edge_types`, never refit."""
+def load_frozen_encoder(checkpoint_path: str, prepared: PreparedData, model_name: str | None = None) -> nn.Module:
+    """Loads an existing encoder checkpoint (GraphSAGE/GAT/GCN -- any
+    `model_registry`-dispatched encoder), freezes every parameter, and
+    sets eval mode. `prepared` must come from the SAME config (full
+    feature mode, matching split/hidden_dim/num_layers/architecture
+    knobs) that originally produced the checkpoint -- only used here to
+    supply `in_dims`/`edge_types`, never refit. `model_name` defaults to
+    `prepared.config.model.name` (the checkpoint's own architecture);
+    pass it explicitly only when reconstructing a DIFFERENT config's
+    checkpoint against this `prepared`'s graph topology."""
+    name = model_name or prepared.config.model.name
     feature_dims = prepared.snapshot_builder.feature_dims()
     in_dims = {nt.value: dim for nt, dim in feature_dims.items()}
     edge_types = list(prepared.snapshot_builder.topology.edge_index_dict.keys())
     model = build_model(
-        in_dims=in_dims, edge_types=edge_types, hidden_dim=prepared.config.model.hidden_dim,
+        name, in_dims=in_dims, edge_types=edge_types, hidden_dim=prepared.config.model.hidden_dim,
         num_layers=prepared.config.model.num_layers, dropout=prepared.config.model.dropout,
-        aggregation=prepared.config.model.aggregation,
+        aggregation=prepared.config.model.aggregation, num_heads=prepared.config.model.num_heads,
     )
     state = torch.load(checkpoint_path, map_location="cpu")
     model.load_state_dict(state)
@@ -52,6 +59,16 @@ def load_frozen_graphsage_encoder(checkpoint_path: str, prepared: PreparedData) 
         p.requires_grad_(False)
         p.grad = None
     return model
+
+
+def load_frozen_graphsage_encoder(checkpoint_path: str, prepared: PreparedData) -> nn.Module:
+    """Back-compat alias for every existing caller (e.g.
+    `run_qgnn_v4_experiment.py`'s default GraphSAGE path) -- identical
+    behavior to before `load_frozen_encoder` existed, pinned to the
+    `hetero_graphsage` architecture regardless of what `prepared.config`
+    says, so it keeps working unchanged even if `prepared` ever came
+    from a non-GraphSAGE config by mistake."""
+    return load_frozen_encoder(checkpoint_path, prepared, model_name="hetero_graphsage")
 
 
 def prepare_frozen_encoder_input(config: GraphSAGEConfig, benchmark: BenchmarkData, preprocessing_dir: str) -> PreparedData:
@@ -64,7 +81,7 @@ def prepare_frozen_encoder_input(config: GraphSAGEConfig, benchmark: BenchmarkDa
     return prepare_from_benchmark(config, benchmark, preprocessor=preprocessor)
 
 
-def extract_supplier_embeddings(model: HeteroGraphSAGE, prepared: PreparedData, times: list[int]) -> pd.DataFrame:
+def extract_supplier_embeddings(model: nn.Module, prepared: PreparedData, times: list[int]) -> pd.DataFrame:
     """For each `t` in `times`, runs the frozen encoder's `encode()` over
     the full heterogeneous snapshot and records `h_dict["supplier"]`.
     Returns a `(supplier_id, time)`-indexed DataFrame with columns
