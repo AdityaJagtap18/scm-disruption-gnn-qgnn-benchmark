@@ -458,3 +458,65 @@ read of a pre-fix run, not a confirmed result. **Phase 06 (GraphSAGE
 reproducibility) must regenerate this under the determinism fix before any
 RQ1/RQ4 claim comparing GraphSAGE against GAT/GCN on the severity split is
 made.**
+
+**Resolved by Phase 06 below: both the primary and severity GraphSAGE
+references reproduce bit-identically under the determinism fix.** The
+0.4487 +/- 0.0131 severity batch above is confirmed correct; the 0.8478
+batch is confirmed a non-determinism artifact and should be discarded for
+good.
+
+## Phase 06 -- GraphSAGE historical reproducibility (executed 2026-11-07)
+
+Run via `prompts/phases/06_GRAPHSAGE_REPRODUCIBILITY.md`. Full writeup:
+`docs/results/PHASE_06_GRAPHSAGE_REPRODUCIBILITY_EXPERIMENT_REPORT.md`.
+Sign-off: `docs/results/PHASE_06_SIGNOFF.md`.
+
+### Resolving which historical reference is the target
+
+`docs/results/QGNN_V4_CLASSICAL_BASELINE.md` is the unambiguous, fully
+provenanced source for both the primary (PR-AUC 0.8070 +/- 0.0655, ROC-AUC
+0.9871 +/- 0.0083) and severity (PR-AUC 0.4487 +/- 0.0131, ROC-AUC 0.7275
++/- 0.0156) GraphSAGE-Full references used throughout this extension --
+traced to exact per-seed source run directories
+(`experiments/classical_gnn/20260905T0414*-0420*_hetero_graphsage_seed{42-46}`
+primary, `20260905T0435*_hetero_graphsage_severity_seed{42-46}` severity).
+This is a *different* model/experiment lineage than the "GraphSAGE-Hybrid-
+Control" figures in `docs/results/QGNN_V2_DEPTH_BENCHMARK.md` or the
+0.7352/0.9808/0.7216/0.9647 figures this prompt library's originating task
+quoted -- those remain a separate, still-unresolved question from an older
+QGNN-v2-era setup and are out of this phase's scope.
+
+### Reproduction, 5 seeds, under the determinism fix
+
+```
+python scripts/run_graphsage_experiment.py --config configs/graphsage.yaml --all-seeds
+python scripts/run_graphsage_experiment.py --config configs/graphsage_severity.yaml --all-seeds
+```
+
+Configs diffed byte-for-byte against the historical runs' own saved
+`config.yaml`: identical except comments/formatting and two fields
+(`severity_train_max`, `scenario_test_event_types`) confirmed dead --
+absent from the current `SplitConfig` dataclass and not referenced
+anywhere in `pipeline.py`.
+
+**Result: bit-identical reproduction on both splits, every seed.** Primary:
+PR-AUC/ROC-AUC exact match to 6 decimal places for all 5 seeds; `model.pt`
+md5 checksum identical to the historical checkpoint for every seed.
+Severity: same -- exact match, every seed, `model.pt` checksum identical.
+
+This confirms the determinism fix works as intended and that GraphSAGE's
+reference values are genuinely reproducible, not a one-time lucky run --
+closing the open caveat carried since Phase 4a-v1. The three-way
+GraphSAGE/GAT/GCN comparison can now proceed on solid footing for both
+splits:
+
+| Encoder | primary PR-AUC | severity PR-AUC |
+|---|---:|---:|
+| GraphSAGE (confirmed, this phase) | 0.8070 +/- 0.0655 | 0.4487 +/- 0.0131 |
+| GAT | 0.8809 +/- 0.0216 | 0.4338 +/- 0.0236 |
+| GCN | 0.8268 +/- 0.0474 | 0.4310 +/- 0.0189 |
+
+Both GAT and GCN exceed GraphSAGE's confirmed primary-split reference; all
+three land within a similar band on severity/OOD, with GraphSAGE's severity
+PR-AUC descriptively higher than GAT's/GCN's but well within 1-2 pooled
+standard deviations -- no significance test applied yet (Phase 04/05).

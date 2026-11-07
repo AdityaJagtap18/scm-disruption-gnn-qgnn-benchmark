@@ -2,6 +2,13 @@
 
 Filled per `prompts/templates/PHASE_SIGNOFF_TEMPLATE.md`.
 
+> **Addendum (Phase 06, 2026-11-07):** the GraphSAGE reproducibility
+> question this sign-off listed under "Outstanding Risks" is now resolved
+> -- see `docs/results/PHASE_06_SIGNOFF.md`. Both historical GraphSAGE
+> batches named below have been confirmed (one correct, one a
+> non-determinism artifact); this sign-off's own Final Status (`COMPLETE`)
+> is unaffected and left as originally written.
+
 ## Phase ID
 
 01

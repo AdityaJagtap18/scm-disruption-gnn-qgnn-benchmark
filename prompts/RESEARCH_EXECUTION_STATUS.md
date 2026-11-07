@@ -13,7 +13,7 @@
 | 03 | Calibration & post-hoc recalibration | PENDING | Required | — |
 | 04 | Multiple-comparisons correction | PENDING | Required | — |
 | 05 | Effect sizes & confidence intervals | PENDING | Required | — |
-| 06 | GraphSAGE historical reproducibility | PENDING | Required | — |
+| 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
 | 07 | Final results consolidation | PENDING | Required | — |
 
 ## Rules for updating this file
@@ -36,15 +36,14 @@
 
 ## Current phase
 
-Phases 00 and 01 are `COMPLETE`. Phase 01 surfaced an unplanned finding:
-historical GraphSAGE severity-split runs on disk carry the same pre-fix
-non-determinism bug already documented for the primary split (see
-`docs/results/PHASE_01_SIGNOFF.md`'s "Research Findings" and
-`docs/phases/GAT_GCN_EXTENSION_PLAN.md`'s Phase 4b section) — this makes
-Phase 06 (GraphSAGE reproducibility) more consequential than originally
-scoped, since it now blocks any GraphSAGE-vs-GAT-vs-GCN severity/OOD claim,
-not just the primary-split reference. Phases 02, 03, and 06 are all now
-authorized to begin (02/03 depend only on Phase 01's artifacts; 06 is
-independent) — the user should decide which to prioritize next. No phase
-may be marked `IN_PROGRESS` or `COMPLETE` without a corresponding sign-off
-document.
+Phases 00, 01, and 06 are `COMPLETE`. Phase 06 confirmed, by bit-identical
+reproduction across all 5 seeds on both splits, that GraphSAGE's historical
+reference (primary PR-AUC 0.8070 +/- 0.0655; severity PR-AUC 0.4487 +/-
+0.0131) is genuinely reproducible under the determinism fix — resolving the
+non-determinism-artifact risk Phase 01 surfaced (see
+`docs/results/PHASE_06_SIGNOFF.md`). A confirmed three-way GraphSAGE/GAT/GCN
+comparison now exists for both splits, though without significance testing
+(Phase 04/05) or linear-probe/calibration analysis (02/03) yet. Phases 02,
+03, 04, and 05 are all now unblocked for the artifacts that exist so far —
+the user should decide which to prioritize next. No phase may be marked
+`IN_PROGRESS` or `COMPLETE` without a corresponding sign-off document.

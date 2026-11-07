@@ -3,6 +3,15 @@
 Filled per `prompts/templates/EXPERIMENT_REPORT_TEMPLATE.md`, executed per
 `prompts/phases/01_SEVERITY_OOD_EVALUATION.md`.
 
+> **Addendum (Phase 06, 2026-11-07):** the "context only" GraphSAGE severity
+> comparison below has since been resolved. Phase 06 confirmed, by
+> bit-identical reproduction, that the `20260905T0435*` batch (PR-AUC
+> 0.4487 +/- 0.0131) is the correct historical reference, and that the
+> `20260928T1554*` batch (PR-AUC 0.8478) is a confirmed non-determinism
+> artifact, not a competing valid result. See
+> `docs/results/PHASE_06_GRAPHSAGE_REPRODUCIBILITY_EXPERIMENT_REPORT.md`.
+> The rest of this report is left as originally written.
+
 ## Experiment ID
 
 PHASE01-GAT-GCN-SEVERITY-SEEDS42-46
