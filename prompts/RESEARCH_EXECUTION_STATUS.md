@@ -14,7 +14,7 @@
 | 04 | Multiple-comparisons correction | COMPLETE | Required | `docs/results/PHASE_04_SIGNOFF.md` |
 | 05 | Effect sizes & confidence intervals | COMPLETE | Required | `docs/results/PHASE_05_SIGNOFF.md` |
 | 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
-| 07 | Final results consolidation | PENDING | Required | — |
+| 07 | Final results consolidation | COMPLETE | Not required (last phase) | `docs/results/PHASE_07_SIGNOFF.md` |
 
 ## Rules for updating this file
 
@@ -36,14 +36,21 @@
 
 ## Current phase
 
-Phases 00-06 are all now `COMPLETE`. Phase 05 computed an effect size and
-seed-level 95% CI for every one of Phase 04's 15 comparisons, reusing its
-exact family definitions and pairing judgments and pulling (not
-recomputing) its corrected p-values. Headline: several severity-split
-comparisons show large nominal effect sizes that do not survive
-correction, and the only comparison with both a substantial effect size
-and significance surviving correction is the separately-powered n=30
-extension (see `docs/results/PHASE_05_SIGNOFF.md`). **Phase 07 (final
-results consolidation) is now unblocked** — it needs all of 01-06
-complete, which they now are. No phase may be marked `IN_PROGRESS` or
-`COMPLETE` without a corresponding sign-off document.
+**All eight phases (00-07) are now `COMPLETE`.** This research validation
+pipeline has reached its end state. The consolidated, paper-ready results
+document is `docs/results/GAT_GCN_FINAL_RESULTS.md` — every number in it
+traces to a specific artifact from Phases 01-06, independently re-matched
+during Phase 07's cross-reference check
+(`docs/results/PHASE_07_TEST_REPORT.md`). Headline conclusion: the only
+classical-vs-quantum comparison in this entire extension with both a
+substantial effect size and statistical significance surviving
+multiple-comparisons correction is a single, narrow, GAT-specific,
+n=30-seed, primary-split result — no general quantum- or
+classical-superiority claim is supported.
+
+Any further work (e.g. extending this to new datasets, new architectures,
+or the still-separately-unresolved QGNN-v2-era historical figure
+discrepancy noted in `prompts/00_REPOSITORY_AUDIT.md` Section 8) is new
+scope, not a continuation of this table — it would need its own phase
+added here with a documented justification (Rule 6 above), not a silent
+reopening of 00-07.

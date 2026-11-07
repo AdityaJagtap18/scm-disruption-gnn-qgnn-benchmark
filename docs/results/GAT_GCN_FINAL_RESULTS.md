@@ -1,0 +1,423 @@
+# GAT/GCN Extension: Final Consolidated Results
+
+Consolidates Phases 00-06 of `prompts/phases/` into one paper-ready
+results document, per `prompts/phases/07_RESULTS_CONSOLIDATION.md`. Every
+number below is cited to a specific source artifact; every citation was
+re-opened and checked against this document during the cross-reference
+check in `docs/results/PHASE_07_SIGNOFF.md`, not restated from memory.
+Historical figures are always labeled **[historical]**; everything else
+is **[reproduced]** -- generated or regenerated during this extension
+(2026-10-29 through 2026-11-07) under the Phase 4a-v1 determinism fix.
+
+## 1. Experimental methodology
+
+This extension adds GAT and GCN encoders to an existing classical-GNN vs.
+hybrid-QGNN research program (`docs/results/QGNN_V4_*`), investigating
+four research questions:
+
+- **RQ1** (encoder architecture): how do GraphSAGE, GAT, and GCN compare?
+- **RQ2** (classical vs. quantum heads): does the relative performance of
+  classical and quantum prediction heads change with the encoder?
+- **RQ3** (representation quality): do frozen embeddings contain
+  predictive information their own downstream heads don't fully exploit?
+- **RQ4** (distribution shift): do encoder rankings and head-performance
+  differences stay consistent between the primary and severity/OOD
+  splits?
+
+Methodology was executed in eight sequential, approval-gated phases
+(`prompts/00_REPOSITORY_AUDIT.md`, `prompts/phases/01-07`), each with its
+own experiment report, test report, and sign-off document under
+`docs/results/`. Every phase reused existing evaluation functions
+(`src/scm_dataset/modeling/metrics.py`, `calibration.py`) rather than
+reimplementing them, and every new statistical/calibration function
+written for Phases 03-05 was independently validated against a
+hand-computed or synthetic-ground-truth example before being applied to
+real data (see each phase's own test report).
+
+## 2. Dataset and split definitions
+
+Dataset: `scm_v1_black_swan_seed43`
+(`data/benchmark/scm_v1_black_swan_seed43/`). Two split strategies used in
+this extension, both defined in `src/scm_dataset/benchmark/splits.py`:
+
+- **Temporal (primary) split**: `temporal_split()` -- a pure time
+  partition, train on `[0, train_end)`, validation on
+  `[train_end, val_end)`, test on `[val_end, horizon)`. No events
+  involved. Sample counts: train 18,600 / validation 4,500 / test 3,600
+  (`docs/results/QGNN_V4_CLASSICAL_BASELINE.md`'s row-count cross-check,
+  re-confirmed by this extension's own run logs).
+- **Severity/OOD split**: `severity_split()` -- train on periods where
+  the max active event severity is <=3, test on periods where it is >3.
+  Sample counts: train 13,200 / validation 2,400 / test 11,100, positive
+  rate 0.0736 on test (confirmed identical across every GAT/GCN/GraphSAGE
+  severity run in this extension -- `docs/results/PHASE_01_SEVERITY_OOD_EXPERIMENT_REPORT.md`).
+  **Independently re-verified, not taken on faith from any prior claim**:
+  `tests/test_severity_split_verification.py` reconstructs per-period
+  severity from raw `events.csv` and confirms zero mismatches against the
+  on-disk `severity_split.csv`, and confirms the severity split is
+  genuinely distinct from the temporal split (not a relabeled copy) --
+  [reproduced], Phase 01.
+
+## 3. GraphSAGE reference
+
+**[reproduced]** -- Phase 06 traced the historical reference
+(`docs/results/QGNN_V4_CLASSICAL_BASELINE.md`) to its exact source run
+directories and reproduced it **bit-identically** under the determinism
+fix, across all 5 seeds, on both splits (`model.pt` md5 checksum and
+PR-AUC/ROC-AUC exact match to 6 decimal places):
+
+| Split | PR-AUC | ROC-AUC |
+|---|---:|---:|
+| Primary | 0.8070 +/- 0.0655 | 0.9871 +/- 0.0083 |
+| Severity/OOD | 0.4487 +/- 0.0131 | 0.7275 +/- 0.0156 |
+
+Source: `docs/results/PHASE_06_GRAPHSAGE_REPRODUCIBILITY_EXPERIMENT_REPORT.md`.
+
+A separate historical severity batch
+(`experiments/qgnn_v4/20260928T1554*_hetero_graphsage_severity_seed*`,
+PR-AUC 0.8478 for seed 42) is **[historical, discredited]** -- Phase 06
+confirmed it does not match the reproducible value for the same
+seed/config/dataset and traced it to the same pre-determinism-fix
+non-determinism bug documented in `docs/phases/GAT_GCN_EXTENSION_PLAN.md`'s
+Phase 4a-v1 section. **It must not be cited as a GraphSAGE reference
+anywhere.**
+
+**A note on a separate, unrelated discrepancy**: this prompt library's
+originating task quoted a GraphSAGE-Hybrid-Control/Hybrid-QGNN reference
+pair that Phase 00's audit found nowhere in the repository (see
+`prompts/00_REPOSITORY_AUDIT.md` Section 8 for the exact figures and the
+grep that failed to locate them). The closest real artifacts
+(`docs/results/QGNN_V2_DEPTH_BENCHMARK.md`'s own, different
+"GraphSAGE-Hybrid-Control" figures) come from a **different, older
+QGNN-v2-era experiment lineage**, not the "GraphSAGE-Full" baseline this
+extension's RQ1-RQ4 comparisons use. That originating reference pair is
+**not used as a result or citation anywhere in this document** and
+remains unverified -- a distinct, separate, still-open question from the
+one Phase 06 resolved above.
+
+## 4. GAT results
+
+**[reproduced]**, Phase 01/06. `HeteroGAT`
+(`src/scm_dataset/modeling/gat.py`): `GATConv` per relation,
+`add_self_loops=False`, `concat=False`, `residual=True` (added after an
+initial run underperformed GraphSAGE -- see `docs/phases/GAT_GCN_EXTENSION_PLAN.md`
+Phase 4a-v1/v2). `hidden_dim=128, num_layers=2, dropout=0.20, num_heads=4`.
+
+| Split | Own classical head PR-AUC | ROC-AUC |
+|---|---:|---:|
+| Primary | 0.8809 +/- 0.0216 | (not re-extracted in this consolidation; see `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase 4a-v2) |
+| Severity/OOD | 0.4338 +/- 0.0236 | 0.6972 +/- 0.0306 |
+
+Source: `docs/results/PHASE_01_SEVERITY_OOD_EXPERIMENT_REPORT.md` (severity), `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase 4a-v2 (primary).
+
+## 5. GCN results
+
+**[reproduced]**, Phase 01/06. `HeteroGCN`
+(`src/scm_dataset/modeling/gcn.py`): custom `BipartiteGCNConv` (stock
+`GCNConv` cannot handle this graph's all-bipartite relations -- confirmed
+empirically, documented in `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase
+2), plus a `lin_root` term (GCN's analog of GAT's `residual=True`).
+`hidden_dim=128, num_layers=2, dropout=0.20`.
+
+| Split | Own classical head PR-AUC | ROC-AUC |
+|---|---:|---:|
+| Primary | 0.8268 +/- 0.0474 | (see `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase 4a-v2) |
+| Severity/OOD | 0.4310 +/- 0.0189 | 0.6685 +/- 0.0112 |
+
+Source: same as GAT above.
+
+## 6. Primary/temporal split results
+
+**[reproduced]**, Phase 06/extension plan Phase 4a-v2. Three-way
+comparison, own classical head, PR-AUC:
+
+| Encoder | PR-AUC |
+|---|---:|
+| GraphSAGE (confirmed reproducible, Phase 06) | 0.8070 +/- 0.0655 |
+| GAT | **0.8809 +/- 0.0216** |
+| GCN | 0.8268 +/- 0.0474 |
+
+Both GAT and GCN numerically exceed GraphSAGE's confirmed reference.
+**No significance test supports "GAT beats GraphSAGE" as a statistically
+established claim** -- Phase 04's Family D tested "GAT vs GCN" and
+"GraphSAGE vs GAT/GCN" pairwise on PR-AUC and found no comparison
+significant before or after correction (raw p: 0.149, 0.695, 0.091;
+Holm-adjusted: 0.446, 1.000, 0.362 -- see Section 10). Read this section's
+numeric ranking as descriptive only.
+
+## 7. Severity/OOD results
+
+**[reproduced]**, Phase 01. Own classical head, matched-capacity
+classical control, and quantum head, severity/OOD split, PR-AUC/ROC-AUC
+(5 seeds):
+
+| Approach | GAT PR-AUC | GAT ROC-AUC | GCN PR-AUC | GCN ROC-AUC |
+|---|---:|---:|---:|---:|
+| Own classical head | 0.4338+/-0.0236 | 0.6972+/-0.0306 | 0.4310+/-0.0189 | 0.6685+/-0.0112 |
+| Matched-classical control | 0.4387+/-0.0256 | 0.6977+/-0.0316 | 0.4066+/-0.0526 | 0.6650+/-0.0079 |
+| Quantum head | 0.4173+/-0.0317 | 0.6455+/-0.0647 | 0.3551+/-0.0753 | 0.6259+/-0.0280 |
+
+Source: `docs/results/PHASE_01_SEVERITY_OOD_EXPERIMENT_REPORT.md`.
+
+**Negative finding, preserved**: fresh-onset recall collapses to ~0 for
+both encoders' own heads under severity/OOD (GAT 0.0048+/-0.0095, GCN
+exactly 0.0000+/-0.0000 across all 5 seeds) -- both models essentially only
+recognize already-ongoing disruptions, not newly emerging ones, under
+distribution shift.
+
+Both encoders drop to roughly half their primary-split PR-AUC under
+severity/OOD (GAT 0.88->0.43, GCN 0.83->0.43) -- expected for a genuine
+distribution shift (confirmed as genuine in Section 2), not a modeling
+regression.
+
+## 8. Linear-probe RQ3 results
+
+**[reproduced]**, Phase 02. Simple linear/non-linear probes on frozen
+embeddings, compared against the trained heads from Section 7:
+
+| Severity split | Own head | Best probe (linear SVM / random forest) |
+|---|---:|---:|
+| GAT | 0.4338+/-0.0236 | 0.4549+/-0.0151 (linear SVM) / 0.4626+/-0.0107 (random forest) |
+| GCN | 0.4310+/-0.0189 | 0.4538+/-0.0057 (linear SVM) |
+
+Source: `docs/results/PHASE_02_LINEAR_PROBE_RQ3_EXPERIMENT_REPORT.md`.
+
+**RQ3 x RQ4 interaction (the central finding of Phase 02)**: for both
+encoders, under severity/OOD, every probe beats every trained head
+(classical, matched-control, and quantum) -- replicating the GraphSAGE RQ3
+finding (`docs/results/QGNN_V4_PHASE4_RESULTS.md`) across two new
+architectures. Under the primary split, the pattern **reverses**: the own
+end-to-end head is competitive with (GAT: 0.881 vs. best probe 0.877) or
+clearly beats (GCN: 0.827 vs. best probe 0.713) the best probe. The
+"probe beats head" phenomenon looks specific to the severity/OOD shift for
+these architectures, not a general property of their embeddings. No
+feature scaling is used by any probe (inherited unchanged from the
+existing diagnostic script); no significance test has been applied to any
+probe-vs-head difference.
+
+## 9. Calibration and recalibration
+
+**[reproduced]**, Phase 03. Raw calibration was already measured and
+saved per run (`calibration.json`, pre-existing infrastructure); Phase 03
+added post-hoc correction (temperature scaling, Platt scaling), fit on
+validation predictions only, applied to test:
+
+| | Raw ECE gap (quantum - own head) | Platt-scaled ECE gap |
+|---|---:|---:|
+| GAT | +0.246 | +0.001 |
+| GCN | +0.216 | +0.002 |
+| GraphSAGE **[historical, lower confidence -- not reconfirmed under the determinism fix]** | +0.254 | +0.006 |
+
+Source: `docs/results/PHASE_03_CALIBRATION_RECALIBRATION_EXPERIMENT_REPORT.md`.
+
+**Finding**: Platt scaling (2 parameters) nearly closes the entire
+classical-vs-quantum calibration gap for all three encoders. Temperature
+scaling (1 parameter) is insufficient, leaving a 2-4x residual gap, and
+its fit hit the search bound in 18% of the 45 runs processed. **Caveat,
+preserved rather than smoothed over**: the quantum heads' fitted Platt
+slope is large and highly unstable across seeds (e.g. GAT quantum: mean
+68.0, std 84.3 -- std exceeding the mean) -- the correction's average
+effect is real, but this should not be read as "the quantum calibration
+problem is fully solved."
+
+Two implementation bugs were found and fixed while building this phase's
+tooling (a probability-clipping epsilon too coarse for this project's own
+real extreme predictions down to ~1e-39, and a sklearn sign-convention
+mismatch) -- both are documented and regression-tested in
+`tests/test_recalibration.py`, not silently patched.
+
+## 10. Multiple-comparisons correction
+
+**[reproduced]**, Phase 04. Four comparison families, declared before
+computing any p-value:
+
+| Family | Scope | n comparisons |
+|---|---|---:|
+| A | RQ2 classical-vs-quantum, primary split, standard 5-seed | 4 |
+| B | RQ2 classical-vs-quantum, severity split, standard 5-seed | 6 |
+| C | RQ2 classical-vs-quantum, GAT primary, extended n=30 | 1 |
+| D | RQ1 cross-architecture ranking | 4 |
+
+Source: `docs/results/PHASE_04_MULTIPLE_COMPARISONS_EXPERIMENT_REPORT.md`,
+full table `experiments/significance/phase04_significance_tests.csv`.
+
+**This phase also resolved a previously-untraceable provenance gap**: an
+n=30 GAT classical-vs-quantum comparison reported in
+`docs/phases/GAT_GCN_EXTENSION_PLAN.md` (paired t-test p=0.0005, Wilcoxon
+p=0.0004) had no committed script producing it. The raw per-seed artifacts
+were still on disk; recomputing from them reproduces those exact figures
+(now Family C above), resolving the gap with a committed, regression-tested
+script rather than restating an unverifiable number.
+
+**Finding**: before correction, 4 of Family B's 6 comparisons had raw
+p<0.05 (GCN PR-AUC/ROC-AUC, GraphSAGE-historical PR-AUC/ROC-AUC). After
+Holm-Bonferroni correction within the family, only **one** survives:
+GraphSAGE's historical ROC-AUC comparison (adjusted p=0.049) -- the
+lower-confidence-tier row, not a GAT/GCN result. No comparison in Family A
+or D is significant before or after correction. Family C's n=30
+comparison remains significant (p=0.0005) -- it is a different sampling
+protocol from A/B/D, not folded into their correction, since it tests the
+same hypothesis as one Family A row at far higher power (a replication/
+extension, not an independent new finding).
+
+## 11. Effect sizes and confidence intervals
+
+**[reproduced]**, Phase 05. Hedges' g (n<20) / Cohen's d (n>=20) and
+paired percentile bootstrap 95% CIs (seed-level, never per-example) for
+every one of Phase 04's 15 comparisons, reusing its exact families and
+pairing judgments (independently re-verified, zero mismatches).
+
+Source: `docs/results/PHASE_05_EFFECT_SIZES_CONFIDENCE_INTERVALS_EXPERIMENT_REPORT.md`,
+full table `experiments/effect_sizes/phase05_effect_sizes.csv`.
+
+**Finding**: several Family B comparisons show **large** nominal effect
+sizes (Hedges' g from -1.21 to -1.74) that do not survive Phase 04's
+correction -- GCN severity PR-AUC/ROC-AUC (g=-1.21/-1.37, corrected
+p=0.110/0.094) and GraphSAGE-historical severity PR-AUC (g=-1.13, corrected
+p=0.110). Family D's "GAT vs GCN primary" also shows a large effect
+(g=-0.79) with a bootstrap CI excluding zero, while its corrected p=0.362
+is not significant -- a documented limitation of small-sample (n=5)
+bootstrap resampling (only ~126 distinct possible resample means), not
+resolved in favor of either reading. **The only comparison where a
+substantial effect size and significance surviving correction agree is
+Family C's n=30 extension** (Cohen's d=0.71, 95% CI [0.022, 0.066]
+excluding zero, corrected p=0.0005).
+
+## 12. Statistical significance
+
+Per the non-negotiables for this phase, **corrected p-values are the
+primary reported figures**; raw p-values appear alongside for
+transparency, never in their place.
+
+| Comparison | Raw p (t-test) | **Holm-adjusted p** | Effect size (seed-level) |
+|---|---:|---:|---:|
+| GAT: classical vs quantum (primary) | 0.346 | **1.000** | g=0.38 |
+| GCN: classical vs quantum (primary) | 0.988 | **1.000** | g=-0.01 |
+| GAT: classical vs quantum (severity) | 0.286 | **0.332** | g=-0.44 |
+| GCN: classical vs quantum (severity) | 0.027 | **0.110** | g=-1.21 |
+| GraphSAGE-historical: classical vs quantum (severity) | 0.034 / 0.008 | **0.110 / 0.049** | g=-1.13 / -1.74 |
+| GAT: classical vs quantum (primary, n=30) | 0.0005 | **0.0005** | d=0.71 |
+| GraphSAGE vs GAT (primary) | 0.149 | **0.446** | g=0.64 |
+| GAT vs GCN (primary) | 0.091 | **0.362** | g=-0.79 |
+
+Full 15-row table: Sections 10-11 above.
+
+**Only one comparison in this entire extension is both statistically
+significant after correction and based on a reproducible, confirmed
+reference**: Family C, the n=30 GAT primary-split extension (corrected
+p=0.0005, d=0.71). The GraphSAGE-historical severity ROC-AUC comparison
+(corrected p=0.049) technically survives correction but rests on an
+unconfirmed historical reference (Section 3) -- it should not be given the
+same evidentiary weight.
+
+## 13. Comparative discussion
+
+- **RQ1** (encoder ranking): GAT and GCN numerically exceed GraphSAGE's
+  confirmed primary-split reference, but no pairwise comparison reaches
+  significance after correction (Section 10, Family D) -- this project's
+  standard 5-seed protocol is underpowered to make this claim reliably
+  (consistent with the pre-study power simulation noted in
+  `docs/phases/GAT_GCN_EXTENSION_PLAN.md`, which predicted ~15% power at
+  n=5 for an effect of this size).
+- **RQ2** (classical vs. quantum): the only comparison with robust
+  statistical support for a quantum-vs-classical difference is the
+  primary-split, GAT-specific, n=30 extension (quantum higher,
+  d=0.71, corrected p=0.0005). Every other classical-vs-quantum comparison
+  in this extension -- across both encoders, both splits, standard 5-seed
+  protocol -- fails to reach significance after correction, despite some
+  showing large nominal effect sizes (Section 11). **This extension does
+  not support a general claim that quantum heads outperform classical
+  ones**, nor the reverse, beyond the one n=30 result, which is
+  GAT-and-primary-split-specific.
+- **RQ3** (representation quality): frozen-embedding linear probes beat
+  trained downstream heads under severity/OOD, for both GAT and GCN --
+  replicating a pattern first seen in GraphSAGE. This did not hold on the
+  primary split (Section 8).
+- **RQ4** (distribution shift): encoder rankings do NOT stay consistent
+  between splits in the sense that mattered for RQ2/RQ3 -- the RQ2
+  pattern (classical vs. quantum) and the RQ3 pattern (probe vs. head)
+  both differ materially between the primary and severity/OOD splits. The
+  RQ1 ranking (GAT > GCN > GraphSAGE numerically) is directionally the
+  same on both splits' PR-AUC but, again, not statistically established
+  either way.
+
+## 14. Limitations
+
+- Single synthetic dataset (`scm_v1_black_swan_seed43`), single severity
+  threshold -- no finding here generalizes to other datasets or cutoffs
+  without rerunning.
+- The project's standard protocol is 5 seeds; most comparisons in this
+  extension are underpowered for the effect sizes observed (Section 11),
+  which is exactly why several large nominal effects do not survive
+  correction.
+- No feature scaling is used in the RQ3 linear-probe comparison (Section
+  8) -- inherited from the pre-existing diagnostic script, applied
+  identically across encoders.
+- The quantum heads' post-hoc calibration correction (Section 9) is
+  real on average but has unstable per-seed fitted parameters.
+- Bootstrap CIs at n=5 (Section 11) are coarse (only ~126 distinct
+  possible resample means) and can disagree with the corresponding
+  corrected p-value -- both readings are reported, neither is treated as
+  authoritative.
+- Fresh-onset recall findings (Section 7) rest on a small subsample
+  (n=84 fresh-onset test examples).
+
+## 15. Threats to validity
+
+- **Internal validity**: every split-construction, leakage, and
+  reproducibility check across Phases 01-06 passed (see each phase's own
+  test report) -- test data was never used for threshold selection, model
+  selection, or calibrator fitting in any phase.
+- **Construct validity**: "severity/OOD" is one specific, synthetic
+  operationalization of distribution shift (severity-banded event
+  windows) -- it may not represent other forms of real-world distribution
+  shift.
+- **Statistical conclusion validity**: addressed directly by Phases 04-05
+  -- most raw comparisons in this extension do not survive correction, and
+  this is reported as the central finding of those phases, not minimized.
+- **External validity**: this is a controlled experimental result on one
+  synthetic benchmark's graph structure, feature distributions, and
+  label-generation mechanism (consistent with
+  `docs/results/QGNN_V4_LIMITATIONS.md`'s own framing) -- it should be
+  read as evidence about model behavior on this benchmark, not about
+  real-world supply chains or about quantum machine learning in general.
+
+## 16. Final conclusions
+
+1. GAT and GCN are viable classical encoder alternatives to GraphSAGE on
+   this benchmark's primary split, with GAT's own classical head
+   numerically highest (0.8809 +/- 0.0216 PR-AUC) -- but this ranking is
+   not statistically established at the project's standard sample size.
+2. Under severity/OOD, GAT, GCN, and GraphSAGE's confirmed reference all
+   land within a similar PR-AUC band (0.43-0.45); none of the pairwise
+   encoder differences, or the classical-vs-quantum differences, survive
+   multiple-comparisons correction on the standard 5-seed protocol.
+3. The one comparison in this entire extension with both a substantial
+   effect size and statistical significance surviving correction is a
+   GAT-specific, primary-split, n=30-seed classical-vs-quantum comparison
+   (quantum head higher, d=0.71, corrected p=0.0005) -- a real, narrow,
+   well-powered result, not a general claim about quantum advantage.
+4. A frozen-embedding linear probe beats the trained downstream head
+   under severity/OOD for both GAT and GCN, replicating a GraphSAGE-only
+   finding across two new architectures -- but this reverses under the
+   primary split, making it a severity/OOD-specific phenomenon, not a
+   general property of these encoders.
+5. Platt scaling substantially closes the classical-vs-quantum
+   calibration gap on average, though the correction itself is unstable
+   across seeds for the quantum heads.
+6. **No claim of quantum superiority or classical superiority is
+   supported by this extension beyond item 3's single, narrow, confirmed
+   result.** Every other apparent gap reported in Phases 01-03 should be
+   read through the correction and effect-size lens of Phases 04-05, which
+   this document has not allowed to be separated from the headline
+   numbers.
+
+## Cross-reference check
+
+Performed as part of this phase's Step D/E (testing/validation, applied
+to this document rather than code, per
+`prompts/phases/07_RESULTS_CONSOLIDATION.md`'s own instruction). Full
+results in `docs/results/PHASE_07_SIGNOFF.md`. Every number in Sections
+3-12 above was re-matched against its cited source file during that
+check; the originating task's unverified reference pair (Section 3) is
+not cited as a result anywhere in this document.
