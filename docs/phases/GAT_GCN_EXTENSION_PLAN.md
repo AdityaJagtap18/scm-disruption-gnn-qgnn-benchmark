@@ -560,3 +560,32 @@ the original GraphSAGE-only finding in `docs/results/QGNN_V4_PHASE4_RESULTS.md`.
 No feature scaling is used by any of the 4 probes (inherited unchanged from
 the existing script) and no significance test has been applied to any of
 these differences -- both noted as open items, not fixed in this phase.
+
+## Phase 03 -- calibration and post-hoc recalibration (executed 2026-11-07)
+
+Run via `prompts/phases/03_CALIBRATION_RECALIBRATION.md`. Full writeup:
+`docs/results/PHASE_03_CALIBRATION_RECALIBRATION_EXPERIMENT_REPORT.md`.
+Sign-off: `docs/results/PHASE_03_SIGNOFF.md`.
+
+New module `src/scm_dataset/modeling/recalibration.py`: temperature
+scaling (1-parameter NLL fit) and Platt scaling (reuses sklearn's own
+`_SigmoidCalibration`), both fit on validation predictions only, applied to
+test. Two real bugs were found and fixed while building this (a clipping
+epsilon too coarse for this project's own real extreme probabilities
+down to ~1e-39, and sklearn's `_SigmoidCalibration` sign convention) --
+both are now regression-tested in `tests/test_recalibration.py`.
+
+**Finding: Platt scaling nearly closes the entire classical-vs-quantum
+calibration gap under severity/OOD, for all three encoders:**
+
+| | Raw ECE gap (quantum - own head) | Platt-scaled ECE gap |
+|---|---:|---:|
+| GAT | +0.246 | +0.001 |
+| GCN | +0.216 | +0.002 |
+| GraphSAGE (context, unconfirmed under det. fix) | +0.254 | +0.006 |
+
+Temperature scaling alone is insufficient (leaves a 2-4x residual gap).
+The quantum heads' fitted Platt slope is large and highly unstable across
+seeds (std often exceeding the mean) -- the correction's average effect is
+real, but its per-seed stability is not, so this should not be read as
+"the quantum calibration problem is fully solved."

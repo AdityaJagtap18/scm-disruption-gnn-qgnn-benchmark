@@ -10,7 +10,7 @@
 | 00 | Repository audit | COMPLETE | Required | `prompts/00_REPOSITORY_AUDIT.md` |
 | 01 | GAT/GCN severity & OOD evaluation | COMPLETE | Required | `docs/results/PHASE_01_SIGNOFF.md` |
 | 02 | Linear-probe RQ3 for GAT/GCN | COMPLETE | Required | `docs/results/PHASE_02_SIGNOFF.md` |
-| 03 | Calibration & post-hoc recalibration | PENDING | Required | — |
+| 03 | Calibration & post-hoc recalibration | COMPLETE | Required | `docs/results/PHASE_03_SIGNOFF.md` |
 | 04 | Multiple-comparisons correction | PENDING | Required | — |
 | 05 | Effect sizes & confidence intervals | PENDING | Required | — |
 | 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
@@ -36,15 +36,16 @@
 
 ## Current phase
 
-Phases 00, 01, 02, and 06 are `COMPLETE`. Phase 06 confirmed, by
+Phases 00, 01, 02, 03, and 06 are `COMPLETE`. Phase 06 confirmed, by
 bit-identical reproduction across all 5 seeds on both splits, that
-GraphSAGE's historical reference (primary PR-AUC 0.8070 +/- 0.0655;
-severity PR-AUC 0.4487 +/- 0.0131) is genuinely reproducible under the
+GraphSAGE's historical reference is genuinely reproducible under the
 determinism fix. Phase 02 confirmed the GraphSAGE RQ3 "probe beats head"
 pattern replicates for both GAT and GCN under severity/OOD, and reverses
-under the primary split (see `docs/results/PHASE_02_SIGNOFF.md`). A
-confirmed three-way GraphSAGE/GAT/GCN comparison exists for both splits,
-though without significance testing (Phase 04/05) or calibration analysis
-(03) yet. Phases 03, 04, and 05 are all now unblocked — the user should
-decide which to prioritize next. No phase may be marked `IN_PROGRESS` or
+under the primary split. Phase 03 found that Platt scaling (not
+temperature scaling) nearly closes the entire classical-vs-quantum
+calibration gap under severity/OOD for all three encoders, though the
+fitted correction is itself unstable across seeds for the quantum heads
+(see `docs/results/PHASE_03_SIGNOFF.md`). Phases 04 and 05 are the only
+phases still pending before Phase 07 can start — the user should decide
+which to prioritize next. No phase may be marked `IN_PROGRESS` or
 `COMPLETE` without a corresponding sign-off document.
