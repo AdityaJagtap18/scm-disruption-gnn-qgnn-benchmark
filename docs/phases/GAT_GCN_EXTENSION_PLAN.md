@@ -589,3 +589,38 @@ The quantum heads' fitted Platt slope is large and highly unstable across
 seeds (std often exceeding the mean) -- the correction's average effect is
 real, but its per-seed stability is not, so this should not be read as
 "the quantum calibration problem is fully solved."
+
+## Phase 04 -- multiple-comparisons correction (executed 2026-11-07)
+
+Run via `prompts/phases/04_MULTIPLE_COMPARISONS.md`. Full writeup:
+`docs/results/PHASE_04_MULTIPLE_COMPARISONS_EXPERIMENT_REPORT.md`.
+Sign-off: `docs/results/PHASE_04_SIGNOFF.md`.
+
+**Resolved the n=30 GAT comparison's provenance gap** (flagged unresolved
+in Phase 00's audit): no committed script existed for this doc's own
+p=0.0005/p=0.0004 figures above, but the raw per-seed artifacts were still
+on disk. Recomputing `scipy.stats.ttest_rel`/`wilcoxon` directly from them
+reproduces those exact figures (t=3.8850, p=0.00055; W=68.0, p=0.00038),
+now a committed, regression-tested script
+(`scripts/run_significance_tests.py`).
+
+New module `src/scm_dataset/modeling/significance.py`: paired t-test,
+Wilcoxon signed-rank (both wrap scipy), Holm-Bonferroni and Bonferroni
+correction (implemented directly, validated against a hand-computed
+reference). Four comparison families declared before computing anything:
+primary-split RQ2 (A), severity-split RQ2 (B), the n=30 extension (C, kept
+separate since it's a power follow-up to one specific Family A row, not
+an independent test), and RQ1 cross-architecture ranking (D).
+
+**Finding: most apparent severity-split significance does not survive
+correction.** 4 of Family B's 6 raw comparisons had p<0.05 (GAT's did
+not; GCN's PR-AUC/ROC-AUC and GraphSAGE's PR-AUC/ROC-AUC did); after
+Holm-Bonferroni correction within the family, only GraphSAGE's historical
+ROC-AUC comparison survives (adjusted p=0.049) -- and that is the
+lower-confidence-tier row (historical, not reconfirmed by Phase 06), not a
+GAT/GCN result. Neither Family A (primary, standard protocol) nor Family D
+(cross-architecture ranking) has any significant comparison, before or
+after correction. The only comparison surviving correction robustly is
+Family C's n=30 extension (p=0.0005) -- the one test in this whole
+extension deliberately run at the power this project's own simulation
+said was needed.

@@ -11,7 +11,7 @@
 | 01 | GAT/GCN severity & OOD evaluation | COMPLETE | Required | `docs/results/PHASE_01_SIGNOFF.md` |
 | 02 | Linear-probe RQ3 for GAT/GCN | COMPLETE | Required | `docs/results/PHASE_02_SIGNOFF.md` |
 | 03 | Calibration & post-hoc recalibration | COMPLETE | Required | `docs/results/PHASE_03_SIGNOFF.md` |
-| 04 | Multiple-comparisons correction | PENDING | Required | — |
+| 04 | Multiple-comparisons correction | COMPLETE | Required | `docs/results/PHASE_04_SIGNOFF.md` |
 | 05 | Effect sizes & confidence intervals | PENDING | Required | — |
 | 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
 | 07 | Final results consolidation | PENDING | Required | — |
@@ -36,16 +36,14 @@
 
 ## Current phase
 
-Phases 00, 01, 02, 03, and 06 are `COMPLETE`. Phase 06 confirmed, by
-bit-identical reproduction across all 5 seeds on both splits, that
-GraphSAGE's historical reference is genuinely reproducible under the
-determinism fix. Phase 02 confirmed the GraphSAGE RQ3 "probe beats head"
-pattern replicates for both GAT and GCN under severity/OOD, and reverses
-under the primary split. Phase 03 found that Platt scaling (not
-temperature scaling) nearly closes the entire classical-vs-quantum
-calibration gap under severity/OOD for all three encoders, though the
-fitted correction is itself unstable across seeds for the quantum heads
-(see `docs/results/PHASE_03_SIGNOFF.md`). Phases 04 and 05 are the only
-phases still pending before Phase 07 can start — the user should decide
-which to prioritize next. No phase may be marked `IN_PROGRESS` or
-`COMPLETE` without a corresponding sign-off document.
+Phases 00, 01, 02, 03, 04, and 06 are `COMPLETE`. Phase 04 resolved the
+previously-untraceable n=30 GAT comparison's provenance (reproduced
+exactly from raw per-seed artifacts) and found that most apparent
+severity-split classical-vs-quantum significance does not survive
+Holm-Bonferroni correction — only a lower-confidence historical GraphSAGE
+row and the separately-powered n=30 extension remain significant (see
+`docs/results/PHASE_04_SIGNOFF.md`). Phase 05 is the only phase still
+pending before Phase 07 can start — it should reuse Phase 04's comparison
+families and pairing judgments rather than re-deriving them. No phase may
+be marked `IN_PROGRESS` or `COMPLETE` without a corresponding sign-off
+document.
