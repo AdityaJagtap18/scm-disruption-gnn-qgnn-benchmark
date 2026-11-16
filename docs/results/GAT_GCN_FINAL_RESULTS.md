@@ -31,6 +31,17 @@ is **[reproduced]** -- generated or regenerated during this extension
   (loss-function variation) were explicitly **not** run, and no claim is
   made about their effect either way -- only that the evidence gathered
   does not justify running them at this time.
+- **2026-11-16 (Phase 10)**: embedding-level analysis found severity/OOD
+  test-time class separability roughly 2.3-2.7x lower than train-time
+  (not observed under the primary split), and found a primary-trained
+  frozen encoder's embeddings transfer substantially higher severity-test
+  PR-AUC (via a freshly severity-train-fit probe) than the severity-
+  trained encoder's own embeddings -- see Section 19 below and
+  `docs/results/PHASE_10_REPRESENTATION_ANALYSIS_REPORT.md`. A confirmed
+  16.2% time-window overlap between primary-train and severity-test is
+  disclosed; the transfer finding persists after excluding it. No causal
+  claim is made connecting these observations to the probe-vs-head gap
+  (Phase 02).
 
 ## 1. Experimental methodology
 
@@ -556,6 +567,40 @@ any future dataset-generation work (Phase 11, if and when approved),
 which would need multiple independent events per held-out severity band
 before a horizon or loss intervention could be meaningfully tested.
 
+## 19. Phase 10 addendum: representation robustness
+
+**[newly generated/historical, as labeled]**, Phase 10. Full writeup:
+`docs/results/PHASE_10_REPRESENTATION_ANALYSIS_REPORT.md`.
+
+**Embedding separability** (new statistic, `normalized_centroid_distance`
+-- explicitly not Cohen's d, see the source module's docstring): both GAT
+and GCN show test-time class separability roughly 2.3-2.7x lower than
+train-time under the severity split (GAT 21.04 train vs. 9.14 test; GCN
+20.69 train vs. 7.57 test), while the primary split shows no comparable
+drop (GAT 17.84 vs. 18.03; GCN 20.86 vs. 20.19). **Embedding distribution
+shift is reported as a separate statistic**: roughly 2x larger under
+severity (GAT 1.31, GCN 1.71) than under primary (GAT 0.67, GCN 0.91).
+
+**Representation transfer** (Workstream C): a primary-trained frozen
+encoder's embeddings, with new linear probes fit exclusively on
+severity-train (leakage-checked: exact row counts confirmed
+programmatically), reach severity-test PR-AUC of 0.70-0.80 (GAT) and
+0.57-0.67 (GCN) across the three probe types -- substantially higher than
+the severity-trained encoder's own embeddings (Phase 02's preserved
+baseline: GAT 0.4626, GCN 0.4538). **A confirmed 16.2% time-window
+overlap** between primary-train (`t=0-72`) and severity-test (`t=67-103`)
+is disclosed; recomputing on only the non-overlapping 83.8% of rows
+still shows the elevated pattern (PR-AUC drops by only ~0.02-0.03), so
+the finding is not primarily an artifact of that overlap.
+
+**No causal claim**: these observations (lower test-time separability,
+larger distribution shift, and better cross-split transfer, all under
+severity/OOD specifically) are directionally consistent with each other
+and with Section 8's probe-vs-head gap, but Phase 10 ran no controlled
+intervention that would establish which, if any, causes another --
+reported as a coherent set of descriptive findings, not a causal
+mechanism.
+
 ## Cross-reference check
 
 Performed as part of this phase's Step D/E (testing/validation, applied
@@ -570,4 +615,7 @@ were independently cross-checked against
 step. Section 18's event-level attribution and probability figures were
 independently cross-checked against `docs/results/PHASE_09_TEST_REPORT.md`
 during Phase 09's own validation step; no horizon/loss claim in Section
-18 overstates what was actually tested.
+18 overstates what was actually tested. Section 19's separability/shift/
+transfer figures and the 16.2% overlap-window disclosure were
+independently cross-checked against `docs/results/PHASE_10_TEST_REPORT.md`
+during Phase 10's own validation step.

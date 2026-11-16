@@ -17,7 +17,7 @@
 | 07 | Final results consolidation | COMPLETE | Not required (last phase of the original 00-07 roadmap) | `docs/results/PHASE_07_SIGNOFF.md` |
 | 08 | Quantum advantage validation | COMPLETE | Required | `docs/results/PHASE_08_SIGNOFF.md` |
 | 09 | Early disruption detection | COMPLETE (closed on negative/explanatory finding; B/C not run) | Required | `docs/results/PHASE_09_SIGNOFF.md` |
-| 10 | Representation robustness | PENDING | Required | — |
+| 10 | Representation robustness | COMPLETE | Required | `docs/results/PHASE_10_SIGNOFF.md` |
 | 11 | Dataset and generalization robustness | PENDING | Required | — |
 | 12 | Calibration and risk prioritization | PENDING | Required | — |
 | 13 | PennyLane NVIDIA GPU implementation | PENDING | Required | — |
@@ -82,6 +82,20 @@ does not justify running them, but this is explicitly not a claim that
 either would fail if tested. The dataset's small event count (3 events
 driving the entire test-period outcome) is flagged as a limitation
 carried forward to any future phase reusing this dataset.
+
+**Phase 10 (representation robustness) is `COMPLETE`.** Embedding-level
+analysis found class separability roughly 2.3-2.7x lower at severity-
+split test time than train time (no comparable drop under the primary
+split), reported separately from an also-elevated train-test
+distribution-shift statistic. A primary-trained frozen encoder's
+embeddings, probed fresh on severity-train only (leakage-checked), reach
+substantially higher severity-test PR-AUC than the severity-trained
+encoder's own embeddings (Phase 02's preserved baseline) -- a pattern
+that persists after disclosing and excluding a confirmed 16.2%
+primary-train/severity-test time-window overlap (see
+`docs/results/PHASE_10_SIGNOFF.md`). No causal claim connects these
+observations to the probe-vs-head gap; they are reported as directionally
+consistent, descriptive findings only.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a
