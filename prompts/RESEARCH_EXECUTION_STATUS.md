@@ -16,7 +16,7 @@
 | 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
 | 07 | Final results consolidation | COMPLETE | Not required (last phase of the original 00-07 roadmap) | `docs/results/PHASE_07_SIGNOFF.md` |
 | 08 | Quantum advantage validation | COMPLETE | Required | `docs/results/PHASE_08_SIGNOFF.md` |
-| 09 | Early disruption detection | IN_PROGRESS (Workstreams A/D complete; B/C awaiting decision) | Required | `docs/results/PHASE_09_SIGNOFF.md` |
+| 09 | Early disruption detection | COMPLETE (closed on negative/explanatory finding; B/C not run) | Required | `docs/results/PHASE_09_SIGNOFF.md` |
 | 10 | Representation robustness | PENDING | Required | — |
 | 11 | Dataset and generalization robustness | PENDING | Required | — |
 | 12 | Calibration and risk prioritization | PENDING | Required | — |
@@ -68,15 +68,20 @@ is now also the most stable under outlier-sensitivity checks (see
 comparisons were found to be sign-unstable under leave-one-out removal.
 No encoder-head interaction claim is made or supported.
 
-**Phase 09 (early disruption detection) is now in progress.** Workstreams
-A and D are complete: the fresh-onset/severity-OOD failure traces to zero
-training-distribution exposure to the two event instances driving the
-test-period failures, not a horizon-lag or class-imbalance problem (see
-`docs/results/PHASE_09_SIGNOFF.md`). Neither Workstream B (horizon
-variation) nor C (loss-function variation) is evidence-supported as a
-fix. **Awaiting your decision**: accept the negative finding and close
-Phase 09, approve a minimal 5-run confirmatory check, or approve the
-originally-scoped 50-run B/C sweep anyway.
+**Phase 09 (early disruption detection) is `COMPLETE`, closed on a
+negative/explanatory finding.** Event-level attribution traced the
+test-period outcome to this dataset's 6-event composition: the 360
+"caught" positives all trace to one training-range-severity event whose
+recovery tail persists into the test window (recognition of an
+already-trained-on pattern, not OOD detection); the 457 missed positives
+(including all 84 fresh-onset examples) all trace to the two events whose
+severity band has zero training-split representation (see
+`docs/results/PHASE_09_SIGNOFF.md`). Workstreams B (horizon variation)
+and C (loss-function variation) were **not run** -- the evidence gathered
+does not justify running them, but this is explicitly not a claim that
+either would fail if tested. The dataset's small event count (3 events
+driving the entire test-period outcome) is flagged as a limitation
+carried forward to any future phase reusing this dataset.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a

@@ -23,6 +23,14 @@ is **[reproduced]** -- generated or regenerated during this extension
   n=30, GraphSAGE 5-seed [new]) -- see Section 17 below. Phase 04's
   original Family A correction is **not** retroactively modified; the new
   GraphSAGE comparison is reported standalone, per Phase 08's sign-off.
+- **2026-11-16 (Phase 09, closed)**: diagnosed the fresh-onset/severity-OOD
+  detection failure down to the event level (this dataset's 6 total
+  events) -- see Section 18 below and
+  `docs/results/PHASE_09_EARLY_WARNING_REPORT.md`. Closed with a
+  negative/explanatory finding; Workstreams B (horizon variation) and C
+  (loss-function variation) were explicitly **not** run, and no claim is
+  made about their effect either way -- only that the evidence gathered
+  does not justify running them at this time.
 
 ## 1. Experimental methodology
 
@@ -502,6 +510,52 @@ Phase 04's original Family A correction artifact is unmodified by this
 addendum; the new GraphSAGE comparison is reported standalone (family
 size 1), not merged into that correction, per Phase 08's sign-off.
 
+## 18. Phase 09 addendum: early disruption detection (closed, negative/explanatory finding)
+
+**[newly generated/historical, as labeled]**, Phase 09. Full writeup:
+`docs/results/PHASE_09_EARLY_WARNING_REPORT.md`. Phase 09 is **closed**
+on this finding -- no horizon-variation or loss-function experiments were
+run, and none are planned.
+
+**Dataset composition**: `scm_v1_black_swan_seed43` has exactly 6
+generating events. Event-level attribution of every severity-split
+test-positive example traces:
+
+- All 360 "caught" positives to `event_2` (geopolitical, severity 2),
+  which started at t=46 **during training** and has a 39-period recovery
+  tail spanning the entire test window -- recognition of an
+  already-trained-on pattern persisting into the test period, not
+  detection under distribution shift.
+- All 457 "missed" positives (373 already-ongoing + **all 84 fresh-onset**)
+  to `event_3`/`event_4`, the only two events whose severity exceeds the
+  training threshold (<=3) -- these have no counterpart anywhere in
+  training.
+
+**Confidence pattern**: the caught and missed examples' risk
+probabilities have **zero overlap** (caught median 0.9997; missed median
+1.52e-6) -- a confidently-wrong, not borderline or miscalibrated,
+pattern. Workstream D's new operational metrics (precision-at-recall,
+recall-at-precision, false-alarms-per-window; `evaluate.py` unmodified)
+corroborate this: recall at 50% precision is exactly 0.0 in every seed
+examined, both GAT and GCN.
+
+**Why no further experiments were run**: the diagnostic evidence points
+to a training-data event-coverage gap (zero representation of the
+relevant severity band) as the explanation consistent with what was
+observed. **This is not a claim that horizon variation or alternative
+loss functions would fail if tested** -- neither was run, and this
+document makes no claim about their actual effect either way. The
+narrower, evidenced claim is that the gathered evidence does not justify
+running those experiments now.
+
+**Critical limitation, carried forward explicitly**: the entire
+severity-split test-period outcome traces to 3 of this dataset's 6
+events. This is far too small a sample to support any claim beyond this
+specific benchmark's specific event instances -- a direct implication for
+any future dataset-generation work (Phase 11, if and when approved),
+which would need multiple independent events per held-out severity band
+before a horizon or loss intervention could be meaningfully tested.
+
 ## Cross-reference check
 
 Performed as part of this phase's Step D/E (testing/validation, applied
@@ -513,4 +567,7 @@ check; the originating task's unverified reference pair (Section 3) is
 not cited as a result anywhere in this document. Section 17's figures
 were independently cross-checked against
 `docs/results/PHASE_08_TEST_REPORT.md` during Phase 08's own validation
-step.
+step. Section 18's event-level attribution and probability figures were
+independently cross-checked against `docs/results/PHASE_09_TEST_REPORT.md`
+during Phase 09's own validation step; no horizon/loss claim in Section
+18 overstates what was actually tested.
