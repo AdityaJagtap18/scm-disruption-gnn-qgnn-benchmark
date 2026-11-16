@@ -9,6 +9,21 @@ Historical figures are always labeled **[historical]**; everything else
 is **[reproduced]** -- generated or regenerated during this extension
 (2026-10-29 through 2026-11-07) under the Phase 4a-v1 determinism fix.
 
+## Change log
+
+- **2026-11-07**: Initial consolidation (Phase 07), covering Phases 00-06.
+- **2026-11-16**: Added full primary-split ROC-AUC/Brier/ECE to Sections
+  4-6 (previously left as "not re-extracted").
+- **2026-11-16 (Phase 08)**: GraphSAGE's primary-split classical-vs-quantum
+  pair, previously historical-only, independently reconfirmed (exact
+  match under the determinism fix -- see
+  `docs/results/PHASE_08_QUANTUM_ADVANTAGE_VALIDATION_REPORT.md`). Added
+  median/IQR and jackknife outlier-sensitivity analysis for all four
+  classical-vs-quantum primary comparisons (GAT 5-seed, GCN 5-seed, GAT
+  n=30, GraphSAGE 5-seed [new]) -- see Section 17 below. Phase 04's
+  original Family A correction is **not** retroactively modified; the new
+  GraphSAGE comparison is reported standalone, per Phase 08's sign-off.
+
 ## 1. Experimental methodology
 
 This extension adds GAT and GCN encoders to an existing classical-GNN vs.
@@ -441,6 +456,52 @@ same evidentiary weight.
    this document has not allowed to be separated from the headline
    numbers.
 
+## 17. Phase 08 addendum: quantum advantage validation
+
+**[reproduced/newly generated]**, Phase 08. Full writeup:
+`docs/results/PHASE_08_QUANTUM_ADVANTAGE_VALIDATION_REPORT.md`.
+
+The n=30 GAT provenance audit (Section 10) was independently re-verified:
+60 run directories, all complete, one consistent base config, one
+consistent quantum-circuit config, and perfect per-seed checkpoint pairing
+(0/30 mismatches) across both arms.
+
+**GraphSAGE's primary-split classical-vs-quantum pair is now confirmed,
+not merely historical** -- a five-seed rerun using the exact Phase 06
+configuration reproduces the 2026-09-14 historical batch exactly, every
+seed, both arms (unlike the severity-split batch from the same date,
+which Phase 01/06 found corrupted by non-determinism, this primary-split
+pair was never actually affected).
+
+### Median/IQR and jackknife outlier-sensitivity (new this phase)
+
+| Comparison | n | Mean diff | Median diff | Effect size | Raw p | Sign flips on leave-one-out? |
+|---|---:|---:|---:|---:|---:|---|
+| GAT (primary, 5-seed) | 5 | +0.0258 | +0.0362 | g=0.38 | 0.346 | No |
+| GCN (primary, 5-seed) | 5 | -0.0007 | **-0.0577** | g=-0.01 | 0.988 | **Yes** (seed 44) |
+| GAT (primary, n=30) | 30 | +0.0445 | +0.0442 | d=0.71 | 0.0005 | No |
+| GraphSAGE (primary, 5-seed) **[new]** | 5 | +0.0369 | +0.0550 | g=0.27 | 0.489 | **Yes** (seed 42) |
+
+GCN's and GraphSAGE's 5-seed comparisons both flip sign when their single
+most influential seed is removed -- their already-non-significant raw
+p-values are not stable null results, they are unstable estimates. The
+n=30 GAT result is, by contrast, the most stable comparison in this
+entire extension under this check (smallest jackknife deviation of any
+row). This strengthens, rather than changes, Section 16's conclusion:
+the n=30 GAT comparison remains the one quantitatively robust
+classical-vs-quantum result in this extension.
+
+**Encoder-head interaction, explicitly qualified**: Workstream C produced
+a 3x2 PR-AUC grid (GraphSAGE/GAT/GCN x classical/quantum), but this is
+three independent pairwise comparisons, not an interaction test -- no
+omnibus or interaction model was fit. **No claim that "the quantum head's
+effectiveness depends on encoder architecture" is supported by this
+analysis.**
+
+Phase 04's original Family A correction artifact is unmodified by this
+addendum; the new GraphSAGE comparison is reported standalone (family
+size 1), not merged into that correction, per Phase 08's sign-off.
+
 ## Cross-reference check
 
 Performed as part of this phase's Step D/E (testing/validation, applied
@@ -449,4 +510,7 @@ to this document rather than code, per
 results in `docs/results/PHASE_07_SIGNOFF.md`. Every number in Sections
 3-12 above was re-matched against its cited source file during that
 check; the originating task's unverified reference pair (Section 3) is
-not cited as a result anywhere in this document.
+not cited as a result anywhere in this document. Section 17's figures
+were independently cross-checked against
+`docs/results/PHASE_08_TEST_REPORT.md` during Phase 08's own validation
+step.

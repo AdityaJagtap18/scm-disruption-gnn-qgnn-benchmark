@@ -97,6 +97,57 @@ def bootstrap_ci_paired(arm_a, arm_b, n_boot: int = 10000, ci: float = 0.95, see
     return float(lo), float(hi)
 
 
+def median_iqr(values) -> dict:
+    """Median and interquartile range (Q1, Q3, IQR) for a single array,
+    using numpy's default linear-interpolation quantile method. A robust
+    alternative to mean/std -- added for Phase 08's Workstream B, which
+    asks for median/IQR alongside the mean/std already reported in
+    Phases 04-05."""
+    v = np.asarray(values, dtype=float)
+    q1, median, q3 = np.quantile(v, [0.25, 0.5, 0.75])
+    return {"median": float(median), "q1": float(q1), "q3": float(q3), "iqr": float(q3 - q1)}
+
+
+def paired_median_iqr(arm_a, arm_b) -> dict:
+    """Median/IQR for each arm individually and for the paired
+    differences `b - a`."""
+    a = np.asarray(arm_a, dtype=float)
+    b = np.asarray(arm_b, dtype=float)
+    return {"arm_a": median_iqr(a), "arm_b": median_iqr(b), "diff": median_iqr(b - a)}
+
+
+def jackknife_mean_diff_sensitivity(arm_a, arm_b) -> dict:
+    """Leave-one-out (jackknife) outlier-sensitivity check on the paired
+    mean difference `mean(b - a)`: recomputes the mean difference with
+    each seed held out in turn, one at a time. Reports the full-sample
+    value, every leave-one-out value (indexed the same way as the input
+    arrays -- the caller maps index back to its seed), the largest
+    absolute deviation any single held-out seed causes, which index that
+    is, and whether removing any single seed flips the sign of the mean
+    difference (a strong instability signal at small n)."""
+    a = np.asarray(arm_a, dtype=float)
+    b = np.asarray(arm_b, dtype=float)
+    diffs = b - a
+    n = len(diffs)
+    full_value = float(diffs.mean())
+    loo_values = []
+    for i in range(n):
+        mask = np.ones(n, dtype=bool)
+        mask[i] = False
+        loo_values.append(float(diffs[mask].mean()))
+    loo_values = np.array(loo_values)
+    deviations = np.abs(loo_values - full_value)
+    most_influential_index = int(np.argmax(deviations))
+    sign_flip = bool(full_value != 0 and np.any(np.sign(loo_values) != np.sign(full_value)))
+    return {
+        "full_sample_mean_diff": full_value,
+        "leave_one_out_values": loo_values.tolist(),
+        "max_abs_deviation": float(deviations.max()),
+        "most_influential_index": most_influential_index,
+        "sign_flips_when_any_single_seed_removed": sign_flip,
+    }
+
+
 def bootstrap_ci_unpaired(arm_a, arm_b, n_boot: int = 10000, ci: float = 0.95, seed: int = 0) -> tuple[float, float]:
     """Percentile bootstrap CI for the mean difference of two
     INDEPENDENTLY resampled groups (each resampled on its own, not

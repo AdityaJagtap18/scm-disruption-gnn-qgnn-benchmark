@@ -14,6 +14,9 @@ from scm_dataset.modeling.effect_size import (
     effect_size_paired,
     hedges_g_correction_factor,
     hedges_g_paired,
+    jackknife_mean_diff_sensitivity,
+    median_iqr,
+    paired_median_iqr,
 )
 
 RNG = np.random.default_rng(0)
@@ -149,3 +152,62 @@ def test_bootstrap_ci_differs_with_different_seed_for_small_n():
     ci_1 = bootstrap_ci_paired(a, b, n_boot=200, seed=1)
     ci_2 = bootstrap_ci_paired(a, b, n_boot=200, seed=2)
     assert ci_1 != ci_2
+
+
+# ---------------------------------------------------------------------------
+# Median/IQR and jackknife outlier sensitivity (Phase 08 Workstream B)
+# ---------------------------------------------------------------------------
+
+
+def test_median_iqr_matches_hand_computed_example():
+    # [1..9]: median=5 (index 4), Q1=3 (index 2), Q3=7 (index 6) under
+    # numpy's default linear-interpolation quantile method -- verified by
+    # hand: position = q*(n-1), n=9 -> Q1 pos=2, median pos=4, Q3 pos=6,
+    # all exact integer positions for this evenly-spaced example.
+    result = median_iqr([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    assert result == {"median": 5.0, "q1": 3.0, "q3": 7.0, "iqr": 4.0}
+
+
+def test_paired_median_iqr_reports_all_three_distributions():
+    a = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    b = [v + 2 for v in a]
+    result = paired_median_iqr(a, b)
+    assert result["arm_a"]["median"] == 5.0
+    assert result["arm_b"]["median"] == 7.0
+    assert result["diff"]["median"] == 2.0
+    assert result["diff"]["iqr"] == 0.0  # constant +2 offset -> zero spread in the diffs
+
+
+def test_jackknife_full_sample_value_matches_plain_mean():
+    a = RNG.normal(0.8, 0.05, size=7)
+    b = a + RNG.normal(0.03, 0.01, size=7)
+    result = jackknife_mean_diff_sensitivity(a, b)
+    assert abs(result["full_sample_mean_diff"] - float(np.mean(np.asarray(b) - np.asarray(a)))) < 1e-9
+
+
+def test_jackknife_detects_a_planted_influential_outlier():
+    # 4 points with a tiny, consistent diff, plus one point with a huge
+    # diff -- removing that one point should be the most influential by
+    # far, and should be correctly identified by index.
+    a = [0.80, 0.81, 0.79, 0.80, 0.80]
+    b = [0.81, 0.82, 0.80, 0.81, 0.99]  # index 4 is the planted outlier
+    result = jackknife_mean_diff_sensitivity(a, b)
+    assert result["most_influential_index"] == 4
+    assert result["max_abs_deviation"] > 0.03  # removing it should swing the mean substantially
+
+
+def test_jackknife_no_sign_flip_for_a_large_consistent_effect():
+    a = RNG.normal(0.80, 0.02, size=10)
+    b = a + RNG.normal(0.10, 0.01, size=10)  # effect far larger than the noise
+    result = jackknife_mean_diff_sensitivity(a, b)
+    assert result["sign_flips_when_any_single_seed_removed"] is False
+
+
+def test_jackknife_sign_flip_detected_for_a_planted_borderline_case():
+    # 4 points near zero diff plus one point driving the only positive
+    # mean -- removing that one point flips the sign.
+    a = [0.80, 0.80, 0.80, 0.80, 0.80]
+    b = [0.799, 0.801, 0.799, 0.801, 0.85]
+    result = jackknife_mean_diff_sensitivity(a, b)
+    assert result["sign_flips_when_any_single_seed_removed"] is True
+    assert result["most_influential_index"] == 4

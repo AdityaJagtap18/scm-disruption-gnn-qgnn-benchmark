@@ -14,7 +14,15 @@
 | 04 | Multiple-comparisons correction | COMPLETE | Required | `docs/results/PHASE_04_SIGNOFF.md` |
 | 05 | Effect sizes & confidence intervals | COMPLETE | Required | `docs/results/PHASE_05_SIGNOFF.md` |
 | 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
-| 07 | Final results consolidation | COMPLETE | Not required (last phase) | `docs/results/PHASE_07_SIGNOFF.md` |
+| 07 | Final results consolidation | COMPLETE | Not required (last phase of the original 00-07 roadmap) | `docs/results/PHASE_07_SIGNOFF.md` |
+| 08 | Quantum advantage validation | COMPLETE | Required | `docs/results/PHASE_08_SIGNOFF.md` |
+| 09 | Early disruption detection | PENDING | Required | — |
+| 10 | Representation robustness | PENDING | Required | — |
+| 11 | Dataset and generalization robustness | PENDING | Required | — |
+| 12 | Calibration and risk prioritization | PENDING | Required | — |
+| 13 | PennyLane NVIDIA GPU implementation | PENDING | Required | — |
+| 14 | NVIDIA CUDA-Q technology assessment | PENDING | Required | — |
+| 15 | Cross-backend comparative evaluation | PENDING | Required | — |
 
 ## Rules for updating this file
 
@@ -34,23 +42,40 @@
    marked with a status and a documented justification, not silently
    omitted from this table.
 
+## Roadmap note
+
+Phases 00-07 were the original research validation pipeline (complete,
+see below). Phases 08-15 are a separately-approved extension (a new
+master prompt: FDE Research Engineering roadmap covering quantum
+advantage validation, early disruption detection, representation
+robustness, dataset generalization, calibration/risk prioritization, and
+NVIDIA GPU-accelerated quantum simulation via PennyLane/CUDA-Q). Each of
+08-15 is individually approval-gated, per that roadmap's own phase-gating
+rules (Section 10 of the master prompt) — completing one does not
+authorize starting the next without explicit approval.
+
 ## Current phase
 
-**All eight phases (00-07) are now `COMPLETE`.** This research validation
-pipeline has reached its end state. The consolidated, paper-ready results
-document is `docs/results/GAT_GCN_FINAL_RESULTS.md` — every number in it
-traces to a specific artifact from Phases 01-06, independently re-matched
-during Phase 07's cross-reference check
-(`docs/results/PHASE_07_TEST_REPORT.md`). Headline conclusion: the only
-classical-vs-quantum comparison in this entire extension with both a
-substantial effect size and statistical significance surviving
-multiple-comparisons correction is a single, narrow, GAT-specific,
-n=30-seed, primary-split result — no general quantum- or
-classical-superiority claim is supported.
+**Phases 00-08 are `COMPLETE`.** Phase 08 independently re-verified the
+n=30 GAT provenance audit, reconfirmed GraphSAGE's primary-split
+classical-vs-quantum pair (previously historical-only) by exact
+reproduction under the determinism fix, and added median/IQR and
+jackknife outlier-sensitivity analysis -- strengthening rather than
+changing the headline conclusion: the n=30 GAT comparison remains the one
+quantitatively robust classical-vs-quantum result in this extension, and
+is now also the most stable under outlier-sensitivity checks (see
+`docs/results/PHASE_08_SIGNOFF.md`). GCN's and GraphSAGE's 5-seed primary
+comparisons were found to be sign-unstable under leave-one-out removal.
+No encoder-head interaction claim is made or supported.
 
-Any further work (e.g. extending this to new datasets, new architectures,
-or the still-separately-unresolved QGNN-v2-era historical figure
-discrepancy noted in `prompts/00_REPOSITORY_AUDIT.md` Section 8) is new
-scope, not a continuation of this table — it would need its own phase
-added here with a documented justification (Rule 6 above), not a silent
-reopening of 00-07.
+Phase 09 (early disruption detection) is next in the extended roadmap and
+requires separate explicit approval before any work begins.
+
+The original 00-07 pipeline's own closing note stands for that scope:
+every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a
+specific artifact, re-matched during cross-reference checks; no general
+quantum- or classical-superiority claim is supported beyond the single
+narrow n=30 result (now further corroborated by Phase 08). The
+still-separately-unresolved QGNN-v2-era historical figure discrepancy
+(`prompts/00_REPOSITORY_AUDIT.md` Section 8) remains out of scope for both
+00-07 and 08-15 unless a future phase explicitly takes it up.
