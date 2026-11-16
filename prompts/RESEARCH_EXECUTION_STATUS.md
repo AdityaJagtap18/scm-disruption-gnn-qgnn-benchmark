@@ -16,7 +16,7 @@
 | 06 | GraphSAGE historical reproducibility | COMPLETE | Required | `docs/results/PHASE_06_SIGNOFF.md` |
 | 07 | Final results consolidation | COMPLETE | Not required (last phase of the original 00-07 roadmap) | `docs/results/PHASE_07_SIGNOFF.md` |
 | 08 | Quantum advantage validation | COMPLETE | Required | `docs/results/PHASE_08_SIGNOFF.md` |
-| 09 | Early disruption detection | PENDING | Required | — |
+| 09 | Early disruption detection | IN_PROGRESS (Workstreams A/D complete; B/C awaiting decision) | Required | `docs/results/PHASE_09_SIGNOFF.md` |
 | 10 | Representation robustness | PENDING | Required | — |
 | 11 | Dataset and generalization robustness | PENDING | Required | — |
 | 12 | Calibration and risk prioritization | PENDING | Required | — |
@@ -68,8 +68,15 @@ is now also the most stable under outlier-sensitivity checks (see
 comparisons were found to be sign-unstable under leave-one-out removal.
 No encoder-head interaction claim is made or supported.
 
-Phase 09 (early disruption detection) is next in the extended roadmap and
-requires separate explicit approval before any work begins.
+**Phase 09 (early disruption detection) is now in progress.** Workstreams
+A and D are complete: the fresh-onset/severity-OOD failure traces to zero
+training-distribution exposure to the two event instances driving the
+test-period failures, not a horizon-lag or class-imbalance problem (see
+`docs/results/PHASE_09_SIGNOFF.md`). Neither Workstream B (horizon
+variation) nor C (loss-function variation) is evidence-supported as a
+fix. **Awaiting your decision**: accept the negative finding and close
+Phase 09, approve a minimal 5-run confirmatory check, or approve the
+originally-scoped 50-run B/C sweep anyway.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a
