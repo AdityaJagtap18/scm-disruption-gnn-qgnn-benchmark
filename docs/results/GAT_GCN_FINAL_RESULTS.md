@@ -103,12 +103,18 @@ one Phase 06 resolved above.
 initial run underperformed GraphSAGE -- see `docs/phases/GAT_GCN_EXTENSION_PLAN.md`
 Phase 4a-v1/v2). `hidden_dim=128, num_layers=2, dropout=0.20, num_heads=4`.
 
-| Split | Own classical head PR-AUC | ROC-AUC |
-|---|---:|---:|
-| Primary | 0.8809 +/- 0.0216 | (not re-extracted in this consolidation; see `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase 4a-v2) |
-| Severity/OOD | 0.4338 +/- 0.0236 | 0.6972 +/- 0.0306 |
+| Split | Own classical head PR-AUC | ROC-AUC | Brier | ECE |
+|---|---:|---:|---:|---:|
+| Primary | 0.8809 +/- 0.0216 | 0.9936 +/- 0.0010 | 0.0197 +/- 0.0081 | 0.0221 +/- 0.0109 |
+| Severity/OOD | 0.4338 +/- 0.0236 | 0.6972 +/- 0.0306 | 0.0919 +/- 0.0295 | 0.0957 +/- 0.0307 |
 
-Source: `docs/results/PHASE_01_SEVERITY_OOD_EXPERIMENT_REPORT.md` (severity), `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase 4a-v2 (primary).
+GAT's own head is the best-calibrated model in this entire extension on
+the primary split (ECE 0.022, roughly half GraphSAGE's reference ECE of
+0.049) -- extracted directly from
+`experiments/classical_gnn/20261030T0*_gat_seed{42-46}/{metrics,calibration}.json`
+for this consolidation, not previously tabulated anywhere.
+
+Source: `docs/results/PHASE_01_SEVERITY_OOD_EXPERIMENT_REPORT.md` (severity), `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase 4a-v2 and the primary-split run artifacts above (primary).
 
 ## 5. GCN results
 
@@ -119,23 +125,46 @@ empirically, documented in `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase
 2), plus a `lin_root` term (GCN's analog of GAT's `residual=True`).
 `hidden_dim=128, num_layers=2, dropout=0.20`.
 
-| Split | Own classical head PR-AUC | ROC-AUC |
-|---|---:|---:|
-| Primary | 0.8268 +/- 0.0474 | (see `docs/phases/GAT_GCN_EXTENSION_PLAN.md` Phase 4a-v2) |
-| Severity/OOD | 0.4310 +/- 0.0189 | 0.6685 +/- 0.0112 |
+| Split | Own classical head PR-AUC | ROC-AUC | Brier | ECE |
+|---|---:|---:|---:|---:|
+| Primary | 0.8268 +/- 0.0474 | 0.9891 +/- 0.0036 | 0.0370 +/- 0.0117 | 0.0439 +/- 0.0141 |
+| Severity/OOD | 0.4310 +/- 0.0189 | 0.6685 +/- 0.0112 | 0.0885 +/- 0.0119 | 0.0926 +/- 0.0119 |
 
-Source: same as GAT above.
+Source: `experiments/classical_gnn/20261030T0*_gcn_seed{42-46}/{metrics,calibration}.json` (primary), same as GAT above (severity).
 
 ## 6. Primary/temporal split results
 
-**[reproduced]**, Phase 06/extension plan Phase 4a-v2. Three-way
-comparison, own classical head, PR-AUC:
+**[reproduced]**, Phase 06/extension plan Phase 4a-v2, extracted in full
+for this consolidation from
+`experiments/classical_gnn/20261030T0*_{gat,gcn}_seed{42-46}/`,
+`experiments/classical_gnn/20261107T0*_hetero_graphsage_seed{42-46}/`,
+and `experiments/qgnn_v4/20261030T041*_{gat,gcn}_primary_{gat,gcn}_{matched_classical,quantum}_seed{42-46}/`.
 
-| Encoder | PR-AUC |
-|---|---:|
-| GraphSAGE (confirmed reproducible, Phase 06) | 0.8070 +/- 0.0655 |
-| GAT | **0.8809 +/- 0.0216** |
-| GCN | 0.8268 +/- 0.0474 |
+### Own classical head, three-way comparison
+
+| Encoder | PR-AUC | ROC-AUC | F1 | Precision | Recall | Brier | ECE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GraphSAGE (confirmed reproducible, Phase 06) | 0.8070+/-0.0655 | 0.9871+/-0.0083 | 0.6771+/-0.0355 | 0.5220+/-0.0421 | 0.9678+/-0.0164 | 0.0418+/-0.0119 | 0.0493+/-0.0103 |
+| GAT | **0.8809+/-0.0216** | **0.9936+/-0.0010** | **0.8173+/-0.0695** | 0.7688+/-0.1268 | 0.9025+/-0.0985 | **0.0197+/-0.0081** | **0.0221+/-0.0109** |
+| GCN | 0.8268+/-0.0474 | 0.9891+/-0.0036 | 0.7091+/-0.0499 | 0.5604+/-0.0643 | 0.9744+/-0.0153 | 0.0370+/-0.0117 | 0.0439+/-0.0141 |
+
+GAT's own head is both the highest-PR-AUC and the best-calibrated model
+of the three on this split -- its ECE is roughly half GraphSAGE's.
+
+### Classical control vs. quantum head, per encoder
+
+| Approach | GAT PR-AUC | GAT ECE | GCN PR-AUC | GCN ECE |
+|---|---:|---:|---:|---:|
+| Matched-classical control | 0.8828+/-0.0103 | 0.1438+/-0.1387 | 0.8182+/-0.0339 | 0.1496+/-0.0699 |
+| Quantum head | **0.9086+/-0.0410** | 0.3651+/-0.0681 | 0.8174+/-0.0800 | 0.3436+/-0.1157 |
+
+Both quantum heads post the highest raw PR-AUC of any arm on this split,
+but at a steep, consistent calibration cost (ECE 8-16x their matched
+classical controls) and high F1/precision instability (std exceeding half
+the mean for both encoders) -- the same classical-vs-quantum calibration
+gap Phase 03 addressed for the severity split also holds here, though
+Phase 03's correction was only applied to the severity-split runs (Section
+9); it was not re-run for these primary-split arms.
 
 Both GAT and GCN numerically exceed GraphSAGE's confirmed reference.
 **No significance test supports "GAT beats GraphSAGE" as a statistically
