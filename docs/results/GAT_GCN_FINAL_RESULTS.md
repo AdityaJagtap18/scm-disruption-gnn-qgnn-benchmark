@@ -42,6 +42,18 @@ is **[reproduced]** -- generated or regenerated during this extension
   disclosed; the transfer finding persists after excluding it. No causal
   claim is made connecting these observations to the probe-vs-head gap
   (Phase 02).
+- **2026-11-16 (Phase 11, Workstreams D and B)**: surveyed public
+  supply-chain disruption datasets (no clean external match found;
+  SupplyGraph identified as the closest structural candidate for a
+  future, narrower sanity check) and recomputed (not regenerated)
+  seed43's severity-split at thresholds 2, 3, and 4, finding the
+  train/test split is byte-identical across that range due to a real gap
+  in this dataset's event severities -- Phase 09's root-cause diagnosis
+  does not change, because the split itself cannot change in that range.
+  Judged Workstream A (training on the already-existing, differently-
+  composed `seed44` dataset) justified; not yet launched, pending
+  separate approval -- see Section 20 below and
+  `docs/results/PHASE_11_GENERALIZATION_REPORT.md`.
 
 ## 1. Experimental methodology
 
@@ -601,6 +613,42 @@ intervention that would establish which, if any, causes another --
 reported as a coherent set of descriptive findings, not a causal
 mechanism.
 
+## 20. Phase 11 addendum: dataset and generalization robustness (Workstreams D and B; A conditionally approved, not yet launched)
+
+**[newly generated, as labeled]**, Phase 11. Full writeup:
+`docs/results/PHASE_11_GENERALIZATION_REPORT.md`. Workstream C remains
+deferred entirely.
+
+**Workstream D (external dataset survey)**: no surveyed public dataset
+is a clean, free, graph-structured, real-world dataset with a native
+disruption label comparable to this project's `supplier_disrupted`
+target. SupplyGraph (arXiv 2401.15299) is the closest structural match
+(real, graph-structured) but has no native disruption label and is far
+smaller (41 nodes vs. this project's 2,670); the thematically closest
+match (an IEEE DataPort supplier-disruption dataset) is tiny and
+access-restricted. A prior, undocumented local artifact
+(`data/processed/dataco_graph*.pt`) was found and explicitly **not**
+treated as prior validation, for lack of any traceable provenance.
+
+**Workstream B (severity-threshold sensitivity)**: recomputed (not
+regenerated) `severity_split()` at `train_max_severity` in {2, 3, 4}
+against seed43's existing `events.csv`. **The train/test period split is
+byte-identical across all three thresholds** -- a direct, provable
+consequence of a severity gap in this dataset's 6 events (severities
+cluster at {1,2} and {5}; nothing at 3 or 4). Phase 09's root-cause
+attribution (360 caught positives to `event_2`, 457 missed to
+`event_3`/`event_4`) does not change across this range, because the
+split it depends on cannot change across this range -- this is not
+evidence that severity-threshold tuning was tried and found ineffective.
+
+**Workstream A decision**: judged justified. `scm_v1_black_swan_seed44`
+already exists, fully packaged, with 9 events (severities
+{1,2,2,3,3,3,3,3,4}, including a `natural_disaster` type absent from
+seed43) -- a genuinely different composition, requiring no new data
+generation. **Not yet launched** -- conditionally approved pending
+pre-training split-integrity validation and separate explicit approval
+to proceed.
+
 ## Cross-reference check
 
 Performed as part of this phase's Step D/E (testing/validation, applied
@@ -618,4 +666,8 @@ during Phase 09's own validation step; no horizon/loss claim in Section
 18 overstates what was actually tested. Section 19's separability/shift/
 transfer figures and the 16.2% overlap-window disclosure were
 independently cross-checked against `docs/results/PHASE_10_TEST_REPORT.md`
-during Phase 10's own validation step.
+during Phase 10's own validation step. Section 20's threshold-split
+identity claim and seed44 event composition were independently
+cross-checked against `docs/results/PHASE_11_TEST_REPORT.md` during
+Phase 11's own validation step; the external-dataset survey's "verified"
+vs. "potential" distinction is preserved as stated there.

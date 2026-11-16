@@ -18,7 +18,7 @@
 | 08 | Quantum advantage validation | COMPLETE | Required | `docs/results/PHASE_08_SIGNOFF.md` |
 | 09 | Early disruption detection | COMPLETE (closed on negative/explanatory finding; B/C not run) | Required | `docs/results/PHASE_09_SIGNOFF.md` |
 | 10 | Representation robustness | COMPLETE | Required | `docs/results/PHASE_10_SIGNOFF.md` |
-| 11 | Dataset and generalization robustness | PENDING | Required | — |
+| 11 | Dataset and generalization robustness | IN_PROGRESS (Workstreams D/B complete; A conditionally approved, not launched; C deferred) | Required | `docs/results/PHASE_11_SIGNOFF.md` |
 | 12 | Calibration and risk prioritization | PENDING | Required | — |
 | 13 | PennyLane NVIDIA GPU implementation | PENDING | Required | — |
 | 14 | NVIDIA CUDA-Q technology assessment | PENDING | Required | — |
@@ -96,6 +96,20 @@ primary-train/severity-test time-window overlap (see
 `docs/results/PHASE_10_SIGNOFF.md`). No causal claim connects these
 observations to the probe-vs-head gap; they are reported as directionally
 consistent, descriptive findings only.
+
+**Phase 11 (dataset and generalization robustness) is `IN_PROGRESS`.**
+Workstreams D (external dataset survey) and B (severity-threshold
+sensitivity) are complete: no surveyed public dataset cleanly matches
+this project's graph-structured, disruption-labeled setup; seed43's
+severity-split is byte-identical across thresholds 2/3/4 (a provable
+consequence of a severity gap in its 6 events), so Phase 09's root-cause
+diagnosis does not change across that range -- not because the
+intervention failed, but because the underlying split cannot change.
+Workstream A (training on the already-existing `seed44` dataset, 9
+events with a different severity profile) is judged justified but **not
+yet launched** -- it requires pre-training split-integrity validation
+plus your separate explicit approval (see
+`docs/results/PHASE_11_SIGNOFF.md`). Workstream C remains fully deferred.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a
