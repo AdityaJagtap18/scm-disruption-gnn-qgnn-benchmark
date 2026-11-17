@@ -56,6 +56,21 @@ is **[reproduced]** -- generated or regenerated during this extension
   and seed44 results are reported separately throughout. Workstream C
   (graph-structure variation) remains deferred. See Section 20 below and
   `docs/results/PHASE_11_GENERALIZATION_REPORT.md`.
+- **2026-11-17 (Phase 12)**: extended Phase 03's recalibration to the
+  primary split (reusing `recalibration.py` unchanged), computed
+  severity-grouped ECE/Brier with group sample counts always reported,
+  re-derived Phase 10's cross-split transfer-probe predictions to
+  evaluate calibration transfer, and computed Spearman ranking stability
+  as three separate, never-combined comparisons (seeds, splits,
+  before/after recalibration). Found Platt scaling substantially improves
+  calibration without ever degrading ranking (r=1.0 empirically, 220/220
+  checks); the quantum-head arm is consistently the least well-calibrated
+  and least rank-stable of the three arms examined; transfer probes are
+  better calibrated on severity-test than the within-split-trained head
+  on the same population; and operational precision@K degrades
+  substantially from the primary to the severity split for every encoder
+  in both seed43 and seed44. See Section 21 below and
+  `docs/results/PHASE_12_CALIBRATION_AND_RISK_PRIORITIZATION.md`.
 
 ## 1. Experimental methodology
 
@@ -670,6 +685,69 @@ positive is already-ongoing) -- this split cannot be used to assess
 fresh-onset detection on this dataset. Workstream C (graph-structure
 variation) remains deferred, a documented decision, not a silent
 omission.
+
+## 21. Phase 12 addendum: calibration and risk prioritization
+
+**[newly generated, as labeled]**, Phase 12. Full writeup:
+`docs/results/PHASE_12_CALIBRATION_AND_RISK_PRIORITIZATION.md`. Reused
+Phases 01/02/03/06/10/11's existing artifacts; no new training,
+checkpoint modification, architecture, or dataset.
+
+Four items, each kept to its own table/file per the explicit safeguard
+never to blend probability calibration with ranking quality, or
+different ranking comparisons with each other:
+
+**1. Primary-split recalibration** (`recalibration.py` reused unchanged):
+Platt scaling brings every seed43 arm's primary-split test ECE into a
+narrow 0.026-0.046 band (from a raw range of 0.022-0.365), most
+dramatically for the quantum-head arm (raw ECE 0.28-0.37 -> 0.026-0.033).
+seed44's own-head arms start markedly worse calibrated raw than seed43's
+(ECE 0.18-0.24 vs. 0.02-0.04) but close most of the gap after Platt
+scaling (down to 0.04-0.05).
+
+**2. Severity-grouped calibration**: each dataset's severity-test window
+contains only two distinct severity levels (seed43: 2 and 5; seed44: 3
+and 4) -- a direct consequence of the same severity gap Phase 11
+Workstream B already established for seed43. Within each dataset,
+calibration is similar across its two available groups; no group fell
+below the 30-example small-group threshold (smallest group: 1200 rows),
+though the roughly 8x group-size imbalance is still noted as a
+dataset-composition property, not a model property.
+
+**3. Calibration transfer**: Phase 10's cross-split transfer probes
+(frozen primary-trained embeddings + a freshly severity-train-fit
+sklearn probe), re-derived to recover row-level predictions never
+persisted by Phase 10 itself, are *better calibrated* on severity-test
+(ECE 0.038-0.058) than the end-to-end severity-trained GNN head on the
+identical population (ECE 0.093-0.098) -- directionally consistent with,
+but reported separately from, Phase 10's PR-AUC finding (a different,
+ranking-quality property). No causal claim connects the two.
+
+**4. Spearman ranking stability** (three separate comparisons, never
+combined): (a) across training seeds, own-head and matched-classical
+arms rank suppliers consistently (r=0.85-0.97 mean) while the
+quantum-head arm is markedly less stable (r=0.38-0.72 mean, individual
+pairs as low as 0.14); (b) across training splits (primary vs. severity,
+supplier-level), classical arms show moderate agreement (r=0.63-0.84)
+and the quantum-head arm weak agreement (r=0.27-0.50); (c) before/after
+recalibration, Spearman r=1.0 for every one of 220 checks -- empirically
+confirming recalibration never degrades ranking on any run tested.
+
+**Operational metrics** (precision@K/recall@K, lead time, false alarms;
+pre-existing, reused unmodified): precision@5% falls substantially from
+the primary to the severity split for every own-head encoder in both
+datasets (e.g. seed43 GAT 0.901 -> 0.647; seed44 GAT 0.326 -> 0.120),
+quantifying at the ranking-metric level what Phases 01/09 already found
+via PR-AUC/recall. Mean warning lead time stays flat at ~4 periods (the
+configured horizon) across splits and datasets.
+
+No causal claim connects the quantum-head arm's calibration, cross-seed
+ranking-stability, and cross-split ranking-agreement weaknesses to any
+specific architectural property -- three separate, directionally
+consistent descriptive findings about the same arm. seed44 has no
+quantum-head or matched-classical-control arm (no qgnn_v4 pipeline was
+run on it in Phase 11), so the quantum-head findings above are
+seed43-specific.
 
 ## Cross-reference check
 

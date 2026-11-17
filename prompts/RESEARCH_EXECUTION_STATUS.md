@@ -19,7 +19,7 @@
 | 09 | Early disruption detection | COMPLETE (closed on negative/explanatory finding; B/C not run) | Required | `docs/results/PHASE_09_SIGNOFF.md` |
 | 10 | Representation robustness | COMPLETE | Required | `docs/results/PHASE_10_SIGNOFF.md` |
 | 11 | Dataset and generalization robustness | COMPLETE (Workstreams D/B/A complete; C deferred -- documented decision) | Required | `docs/results/PHASE_11_SIGNOFF.md` |
-| 12 | Calibration and risk prioritization | PENDING | Required | — |
+| 12 | Calibration and risk prioritization | COMPLETE | Required | `docs/results/PHASE_12_SIGNOFF.md` |
 | 13 | PennyLane NVIDIA GPU implementation | PENDING | Required | — |
 | 14 | NVIDIA CUDA-Q technology assessment | PENDING | Required | — |
 | 15 | Cross-backend comparative evaluation | PENDING | Required | — |
@@ -112,6 +112,26 @@ both encoders on seed44's severity split too) -- see
 `docs/results/PHASE_11_SIGNOFF.md`. Workstream C (graph-structure
 variation) remains deferred, a documented decision carried forward for a
 possible future phase.
+
+**Phase 12 (calibration and risk prioritization) is `COMPLETE`.** Extended
+Phase 03's recalibration pipeline to primary-split predictions (reusing
+`recalibration.py` unchanged); computed severity-grouped ECE/Brier with
+group sample counts always reported; re-derived Phase 10's cross-split
+transfer-probe predictions to evaluate calibration transfer against the
+within-split severity-trained model; and computed Spearman ranking
+stability as three separate, never-combined comparisons (across seeds,
+across training splits, before/after recalibration). Found: post-hoc
+(especially Platt) recalibration substantially improves calibration
+without ever degrading ranking (r=1.0 empirically, 220/220 checks); the
+quantum-head arm is consistently the least well-calibrated and least
+rank-stable of the three arms examined; transfer probes on frozen
+primary-trained embeddings are better calibrated on severity-test than
+the within-split-trained head on the same population; and operational
+ranking quality (precision@K) degrades substantially from the primary to
+the severity split for every encoder in both seed43 and seed44 (see
+`docs/results/PHASE_12_CALIBRATION_AND_RISK_PRIORITIZATION.md`). seed44
+has no quantum-head/matched-classical-control arm (no qgnn_v4 pipeline
+was run on it), so several cross-arm findings remain seed43-specific.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a
