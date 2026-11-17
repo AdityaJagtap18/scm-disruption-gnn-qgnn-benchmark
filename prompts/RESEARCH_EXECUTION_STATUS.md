@@ -20,7 +20,7 @@
 | 10 | Representation robustness | COMPLETE | Required | `docs/results/PHASE_10_SIGNOFF.md` |
 | 11 | Dataset and generalization robustness | COMPLETE (Workstreams D/B/A complete; C deferred -- documented decision) | Required | `docs/results/PHASE_11_SIGNOFF.md` |
 | 12 | Calibration and risk prioritization | COMPLETE | Required | `docs/results/PHASE_12_SIGNOFF.md` |
-| 13 | PennyLane NVIDIA GPU implementation | PENDING | Required | — |
+| 13 | PennyLane NVIDIA GPU implementation | COMPLETE (closed on negative/explanatory finding) | Required | `docs/results/PHASE_13_SIGNOFF.md` |
 | 14 | NVIDIA CUDA-Q technology assessment | PENDING | Required | — |
 | 15 | Cross-backend comparative evaluation | PENDING | Required | — |
 
@@ -132,6 +132,21 @@ the severity split for every encoder in both seed43 and seed44 (see
 `docs/results/PHASE_12_CALIBRATION_AND_RISK_PRIORITIZATION.md`). seed44
 has no quantum-head/matched-classical-control arm (no qgnn_v4 pipeline
 was run on it), so several cross-arm findings remain seed43-specific.
+
+**Phase 13 (PennyLane NVIDIA GPU implementation) is `COMPLETE`, closed on
+a negative/explanatory finding.** Validated that `lightning.gpu`+
+`adjoint` is numerically equivalent to this project's actual `default.
+qubit`+`backprop` configuration (float64 machine precision, all four
+supported ansatze), then benchmarked both across 4-12 qubits and batch
+sizes 1-256: `lightning.gpu` was never faster, 1.6x to ~340x slower
+throughout, due to GPU per-call latency and the Lightning device
+family's lack of native input-batching (confirmed empirically and via
+PennyLane community/staff guidance). No batching fix exists in the
+installed PennyLane version; the one plugin that historically supported
+GPU-resident batched execution (`default.qubit.torch`) no longer exists.
+**Recommendation: do not adopt a GPU-backed PennyLane device for this
+project's quantum head at its current circuit size** -- the existing
+config is left unchanged. See `docs/results/PHASE_13_PENNYLANE_GPU_REPORT.md`.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a

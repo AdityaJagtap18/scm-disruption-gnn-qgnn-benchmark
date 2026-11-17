@@ -71,6 +71,16 @@ is **[reproduced]** -- generated or regenerated during this extension
   substantially from the primary to the severity split for every encoder
   in both seed43 and seed44. See Section 21 below and
   `docs/results/PHASE_12_CALIBRATION_AND_RISK_PRIORITIZATION.md`.
+- **2026-11-17 (Phase 13, closed -- negative/explanatory finding)**:
+  validated that `lightning.gpu`+`adjoint` is numerically equivalent to
+  this project's actual `default.qubit`+`backprop` quantum-head
+  configuration (float64 machine precision), then benchmarked both
+  across 4-12 qubits and batch sizes 1-256: GPU simulation via PennyLane's
+  `lightning.gpu` was never faster, 1.6x-340x slower throughout, with no
+  batching fix available in the installed PennyLane stack. Recommends
+  against adopting a GPU-backed device at this project's current circuit
+  size; no config was changed. See Section 22 below and
+  `docs/results/PHASE_13_PENNYLANE_GPU_REPORT.md`.
 
 ## 1. Experimental methodology
 
@@ -748,6 +758,44 @@ consistent descriptive findings about the same arm. seed44 has no
 quantum-head or matched-classical-control arm (no qgnn_v4 pipeline was
 run on it in Phase 11), so the quantum-head findings above are
 seed43-specific.
+
+## 22. Phase 13 addendum: PennyLane NVIDIA GPU implementation (closed -- negative/explanatory finding)
+
+**[newly generated, as labeled]**, Phase 13. Full writeup:
+`docs/results/PHASE_13_PENNYLANE_GPU_REPORT.md`. No existing config,
+checkpoint, or model was modified; no training run was executed.
+
+An NVIDIA GeForce RTX 5060 Ti (16 GB) and `pennylane-lightning-gpu` were
+already present/installed in this environment. **Numerical equivalence**:
+`lightning.gpu`+`adjoint` reproduces this project's actual `default.
+qubit`+`backprop` quantum head (`quantum/circuit.py`) to float64 machine
+precision across all four supported ansatze (gradient agreement ~1e-15).
+**Performance**: benchmarked both across 4-12 qubits and batch sizes
+1-256 using the exact circuit builder this project trains with --
+`lightning.gpu` was **never faster** than `default.qubit`+`backprop`,
+ranging from 1.6x slower (batch=1, 4 qubits) to ~340x slower (batch=256,
+4 qubits). Two compounding causes: per-call GPU kernel-launch/transfer
+latency exceeds this tiny circuit's CPU cost even with no batching
+involved, and the Lightning device family lacks native input-batching
+(PennyLane's broadcasting falls back to a serial per-sample loop for
+`lightning.qubit`/`lightning.gpu`, confirmed both by this phase's own
+near-linear-in-batch-size timing data and by PennyLane community/staff
+guidance). **No batching fix available**: the one plugin that
+historically supported GPU-resident batched execution
+(`default.qubit.torch`) no longer exists in the installed PennyLane
+version (0.45.1), confirmed directly.
+
+**Recommendation: do not adopt a GPU-backed PennyLane device for this
+project's quantum head at its current circuit size** (6 qubits). The
+existing `configs/qgnn_v4.yaml` configuration (`default.qubit`+
+`backprop`) remains the fastest validated option and was left unchanged.
+This is not a general claim that GPU-accelerated quantum simulation is
+never useful -- only that it is not useful for this project's circuit at
+its current scale with the currently-installed tooling. A theoretical
+crossover point (commonly cited past ~20-25 qubits, where exact
+dense-statevector simulation becomes memory/compute-bound) was not
+tested, since it is far outside this project's current or planned
+circuit size.
 
 ## Cross-reference check
 
