@@ -1,14 +1,13 @@
-# Experiment Report -- Phase 11: Dataset and Generalization Robustness (Workstreams D and B)
+# Experiment Report -- Phase 11: Dataset and Generalization Robustness (Workstreams D, B, and A)
 
-Filled per `prompts/templates/EXPERIMENT_REPORT_TEMPLATE.md`. Approved
-scope for this report: Workstreams D and B only. Workstream A (seed44
-training) is addressed below as a **decision**, not executed. Workstream
-C remains deferred, not addressed here. No new training, no data
-regeneration, no label changes.
+Filled per `prompts/templates/EXPERIMENT_REPORT_TEMPLATE.md`. Covers
+Workstreams D, B, and A (seed44 training, approved and executed after
+the decision below). Workstream C remains deferred, not addressed here.
+No data regeneration, no label changes, no hyperparameter tuning.
 
 ## Experiment ID
 
-PHASE11-GENERALIZATION-WORKSTREAMS-D-B
+PHASE11-GENERALIZATION-WORKSTREAMS-D-B-A
 
 ## Research Hypothesis
 
@@ -164,16 +163,78 @@ severities, not a general property that would also hold for seed44 (which
 has a different severity profile and should be checked on its own terms
 if and when training proceeds).
 
-## Next steps (not yet approved -- listed for the next approval decision)
+## Workstream A: seed44 training (executed, approved after the decision above)
 
-Before launching any seed44 training: (1) validate seed44's event
-composition and split integrity the same way Phase 01 validated seed43's
-(independent severity-split reconstruction, zero-mismatch check,
-leakage/sample-count checks), (2) confirm `configs/{gat,gcn}[_severity].yaml`
-can point at `dataset_id: scm_v1_black_swan_seed44` without any other
-change (preserving existing configuration, no tuning), (3) run the
-20 training runs, (4) report seed43 and seed44 results **separately**,
-never blended into a single combined statistic.
+### Pre-training validation
+
+Before any training: `scm_v1_black_swan_seed44`'s `severity_split.csv`
+and `temporal_split.csv` were independently reconstructed in-memory from
+its own `events.csv` (via `severity_split()`/`temporal_split()`) and
+matched the on-disk files with **zero mismatches** across all 104
+periods, for both splits. Severity-vs-temporal period-label agreement is
+81.7% (confirming severity is a genuinely distinct split, not a relabeled
+temporal split, the same check Phase 01 ran for seed43). Feature schema
+confirmed identical to seed43's. Four new config files
+(`configs/{gat,gcn}[_severity]_seed44.yaml`) were created, each an exact
+mirror of its seed43 counterpart except `dataset.dataset_id` -- confirmed
+by diff, no hyperparameter changed.
+
+### Commands executed
+
+```
+python scripts/run_graphsage_experiment.py --config configs/gat_seed44.yaml --all-seeds
+python scripts/run_graphsage_experiment.py --config configs/gat_severity_seed44.yaml --all-seeds
+python scripts/run_graphsage_experiment.py --config configs/gcn_seed44.yaml --all-seeds
+python scripts/run_graphsage_experiment.py --config configs/gcn_severity_seed44.yaml --all-seeds
+```
+
+20 runs total (2 encoders x 2 splits x 5 seeds), exactly the approved
+scope. Leakage check: zero train/validation/test time-period overlap
+confirmed for every configuration (same check used throughout this
+extension).
+
+### Results -- seed43 and seed44 reported separately, never blended
+
+| Encoder | Split | Dataset | PR-AUC | ROC-AUC | Fresh-onset recall |
+|---|---|---|---:|---:|---:|
+| GAT | Primary | seed43 (historical, Phase 06/10) | 0.8809 +/- 0.0216 | 0.9936 +/- 0.0010 | n/a (no fresh-onset in this split) |
+| GAT | Primary | **seed44 (new)** | **0.3971 +/- 0.2045** | 0.9564 +/- 0.0205 | n/a (0 fresh-onset examples in test, structural) |
+| GAT | Severity | seed43 (historical, Phase 01) | 0.4338 +/- 0.0236 | 0.6972 +/- 0.0306 | 0.0048 +/- 0.0095 |
+| GAT | Severity | **seed44 (new)** | **0.1262 +/- 0.0116** | 0.6422 +/- 0.0415 | **0.0000 +/- 0.0000** |
+| GCN | Primary | seed43 (historical, Phase 06/10) | 0.8268 +/- 0.0474 | 0.9891 +/- 0.0036 | n/a |
+| GCN | Primary | **seed44 (new)** | **0.9243 +/- 0.0639** | 0.9978 +/- 0.0019 | n/a (0 fresh-onset examples in test, structural) |
+| GCN | Severity | seed43 (historical, Phase 01) | 0.4310 +/- 0.0189 | 0.6685 +/- 0.0112 | 0.0000 +/- 0.0000 |
+| GCN | Severity | **seed44 (new)** | **0.1884 +/- 0.0117** | 0.7797 +/- 0.0138 | 0.0083 +/- 0.0167 |
+
+### What does and does not generalize
+
+**Does not generalize**: absolute PR-AUC magnitude, and the GAT-vs-GCN
+ranking. seed44's severity-split PR-AUC (0.13-0.19) is roughly a third of
+seed43's (0.43); seed44's primary-split PR-AUC for GAT (0.40) is less
+than half seed43's GAT (0.88). **The encoder ranking reverses on seed44**:
+GCN clearly exceeds GAT on both seed44 splits (primary: 0.924 vs. 0.397;
+severity: 0.188 vs. 0.126), the opposite of seed43 (where GAT led on
+both). GAT's seed44 primary-split PR-AUC is also far more volatile across
+seeds (std 0.2045, individual seeds ranging 0.20-0.79) than its seed43
+counterpart (std 0.0216) or GCN's seed44 result (std 0.0639).
+
+**Does generalize**: the fresh-onset detection failure. Fresh-onset
+recall is 0.0000 for GAT and 0.0083 (effectively zero -- 1 example caught
+across 5 seeds x 144 fresh-onset examples) for GCN on seed44's severity
+split -- the same qualitative failure Phase 09 found on seed43, now
+observed on an independently-composed 9-event dataset with a different
+severity profile (including a severity-4 event seed43 never had).
+
+**A seed44-specific structural property, not previously seen on seed43**:
+seed44's *primary*-split test window contains **zero fresh-onset
+examples at all** (confirmed via `disruption_onset_breakdown`, every
+seed, both encoders) -- every one of the 156 test positives is
+already-ongoing, and both encoders achieve exactly 1.0 recall on them at
+every seed. This is a property of seed44's specific event timing
+relative to the primary split's test window boundary, not a property
+either encoder learned differently; it means seed44's primary split
+cannot be used to assess fresh-onset detection at all (only its severity
+split can, as used above).
 
 ## Findings labeling
 
@@ -188,6 +249,9 @@ never blended into a single combined statistic.
 - seed44's existence and event composition: **newly generated** (first
   direct inspection in this extension); its own events were not
   previously analyzed in any prior phase.
+- Workstream A's seed44 training results: **newly generated**, this
+  phase. seed43's comparison figures: **historical** (Phases 01/06/10,
+  reused unmodified, not retrained).
 
 ## Artifact References
 
@@ -196,3 +260,6 @@ never blended into a single combined statistic.
 - `src/scm_dataset/benchmark/splits.py::severity_split`
 - `tests/test_severity_threshold_sensitivity.py`
 - `data/processed/dataco_graph{,_base,_enriched}.pt` (orphaned, not used as evidence)
+- `configs/{gat,gcn}[_severity]_seed44.yaml`
+- `experiments/classical_gnn/202611*_{gat,gcn}[_severity]_seed44_seed<N>/{metrics,predictions,calibration}.json|csv`
+- `experiments/classical_gnn/multiseed_summary_{gat,gcn}[_severity]_seed44_seeds_42-43-44-45-46.json`

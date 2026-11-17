@@ -1,114 +1,129 @@
-# Phase Sign-off -- Phase 11 (Workstreams D and B)
+# Phase Sign-off -- Phase 11 (Final)
 
-Filled per `prompts/templates/PHASE_SIGNOFF_TEMPLATE.md`. **This sign-off
-covers Workstreams D and B only.** Workstream A (seed44 training) is
-conditionally approved pending the pre-training validation listed in the
-experiment report's "Next steps" and your explicit go-ahead to launch;
-Workstream C remains deferred. Phase 11 as a whole is not yet closed.
+Filled per `prompts/templates/PHASE_SIGNOFF_TEMPLATE.md`. Phase 11 is
+closed by this sign-off. Workstreams D, B, and A are complete. **Workstream
+C is permanently deferred** for this phase -- a documented decision, not
+a silent omission (per the status tracker's own rules).
 
 ## Phase ID
 
-11 (Workstreams D, B)
+11
 
 ## Phase Objective
 
-Survey public supply-chain disruption datasets as a path toward external
-validation (Workstream D), and recompute (not regenerate) seed43's
-event/severity group counts at thresholds 2, 3, and 4 to assess whether
-severity-threshold choice would change Phase 09's root-cause diagnosis
-(Workstream B) -- then produce a decision on whether Workstream A
-(seed44 training) is justified.
+Determine whether this extension's seed43-based conclusions are specific
+to that one synthetic dataset instance: survey external datasets
+(Workstream D), check severity-threshold sensitivity (Workstream B), and
+-- if justified -- train GAT/GCN on an independently-composed second
+dataset, seed44 (Workstream A), reporting both datasets' results
+separately.
 
 ## Files Modified
 
+- `docs/results/GAT_GCN_FINAL_RESULTS.md` (change log + Section 20)
 - `prompts/RESEARCH_EXECUTION_STATUS.md`
 
 ## Files Created
 
 - `tests/test_severity_threshold_sensitivity.py`
+- `configs/gat_seed44.yaml`, `configs/gat_severity_seed44.yaml`,
+  `configs/gcn_seed44.yaml`, `configs/gcn_severity_seed44.yaml`
 - `docs/results/PHASE_11_GENERALIZATION_REPORT.md`
 - `docs/results/PHASE_11_TEST_REPORT.md`
 - `docs/results/PHASE_11_SIGNOFF.md` (this file)
 
 ## Scripts Executed
 
-No training scripts. Ad hoc read-only Python (not committed --
-in-memory `severity_split()` reconstruction, no file writes to
-`data/benchmark/`) plus:
-
 ```
+python scripts/run_graphsage_experiment.py --config configs/gat_seed44.yaml --all-seeds
+python scripts/run_graphsage_experiment.py --config configs/gat_severity_seed44.yaml --all-seeds
+python scripts/run_graphsage_experiment.py --config configs/gcn_seed44.yaml --all-seeds
+python scripts/run_graphsage_experiment.py --config configs/gcn_severity_seed44.yaml --all-seeds
 pytest tests/ -q
 ```
 
-Plus `WebSearch` queries for Workstream D (not a script; logged in the
-experiment report's Sources).
+Plus ad hoc read-only Python (Workstream B's in-memory recomputation) and
+`WebSearch` queries (Workstream D) -- neither modified any file.
 
 ## Tests Passed
 
-3/3 new tests, plus 3/3 real-data checks (survey assessment,
-seed44 event-composition inspection, orphaned-artifact check). Full
-suite: 423 passed, 0 failed. See `docs/results/PHASE_11_TEST_REPORT.md`.
+3/3 new unit tests, plus 7 real-data checks (3 for Workstreams D/B, 4 for
+Workstream A: pre-training split validation, config-diff, leakage,
+artifact completeness). Full suite: 423 passed, 0 failed, both before and
+after Workstream A's training. See `docs/results/PHASE_11_TEST_REPORT.md`.
 
 ## Tests Failed
 
-None in the final state. (One real-data check required a correction --
-an initial miscount of seed44's severity distribution, caught before
-finalizing the report, not a code defect.)
+None in the final state. (One real-data check in Workstream D required a
+correction -- an initial miscount of seed44's severity distribution,
+caught before finalizing the report, not a code defect.)
 
 ## Artifacts Generated
 
-None beyond the documents and test file listed above. No on-disk
-benchmark data (`events.csv`, any `*_split.csv`, any label) was
-regenerated or modified, per instruction.
+- 20 new run directories under `experiments/classical_gnn/` (2 encoders x
+  2 splits x 5 seeds on seed44).
+- 4 new `multiseed_summary_*.json` files.
+- No existing artifact (seed43's runs, Phase 02's probe baseline, or any
+  prior phase's output) was modified or overwritten.
 
 ## Research Findings
 
-- **No surveyed external dataset is a clean, free, graph-structured,
-  real-world dataset with a native disruption label comparable to this
-  project's setup.** SupplyGraph (real, graph-structured) lacks a native
-  disruption label and is far smaller in scale; the closest thematic
-  match (IEEE DataPort) is tiny and access-restricted; one apparent "risk
-  assessment" candidate (Mendeley `gystn6d3r4`) is itself simulated, not
-  real-world. A credible path forward (SupplyGraph as an informal,
-  structurally-different sanity check, not a label-comparable
-  replication) is identified, not a ready drop-in replacement.
-- **Severity-threshold choice (2 vs. 3 vs. 4) produces a byte-identical
-  train/test split for seed43** -- a direct, provable consequence of a
-  severity gap in this dataset's 6 events (severities cluster at {1,2}
-  and {5}; nothing at 3 or 4). Phase 09's root-cause diagnosis does not
-  change across this range, **because the underlying split cannot
-  change** across this range, not because the intervention was tested
-  and found ineffective.
-- **Workstream A (seed44 training) is judged justified**: seed44 already
-  exists, fully packaged, with a materially different 9-event
-  composition (including a `natural_disaster` event type absent from
-  seed43) -- a genuine, zero-new-generation opportunity to test whether
-  seed43's findings are dataset-specific.
-- A prior, undocumented local artifact (`data/processed/dataco_graph*.pt`)
-  was found and explicitly not treated as prior validation, for lack of
-  any traceable provenance.
+- **No external dataset survey candidate cleanly matches** this
+  project's graph-structured, real-world, disruption-labeled setup
+  (Workstream D) -- SupplyGraph is the closest structural candidate for a
+  future, narrower sanity check, not a replacement.
+- **Severity-threshold choice (2 vs. 3 vs. 4) does not and cannot change
+  seed43's train/test split** (Workstream B), a direct consequence of a
+  severity gap in its 6 events -- not evidence the intervention was tried
+  and failed.
+- **Absolute PR-AUC magnitude and the GAT-vs-GCN architecture ranking do
+  NOT generalize from seed43 to seed44** (Workstream A): seed44's
+  severity-split PR-AUC is roughly a third of seed43's, and GCN clearly
+  exceeds GAT on both of seed44's splits -- the reverse of seed43, where
+  GAT led on both.
+- **The fresh-onset detection failure (Phase 09's core finding) DOES
+  generalize to seed44**: fresh-onset recall is ~0 for both encoders on
+  an independently-composed 9-event dataset with a different severity
+  profile (including a severity-4 event seed43 never had).
+- **A new, seed44-specific structural property was found**: its primary-
+  split test window contains zero fresh-onset examples at all, making
+  that split unusable for fresh-onset assessment on this dataset (only
+  its severity split can be used for that purpose).
 
 ## Outstanding Risks
 
-- Workstream A has not yet been launched -- it requires your explicit
-  approval plus the pre-training validation (seed44 split-integrity
-  check, config verification) named in the experiment report.
-- Workstream C remains fully deferred; no structural dataset variant has
-  been generated or even scoped in detail yet.
-- The Workstream D survey's "potential candidates" (the Dryad dataset and
-  others surfaced incidentally) were not individually assessed and would
-  need their own pass if external validation work is approved later.
+- Workstream C (graph-structure variation: supplier count, density,
+  tiers) remains entirely unaddressed by this phase -- a genuine gap in
+  "distinguishing benchmark-specific from generalizable findings" that
+  only a structural variant could close. Documented as deferred, not
+  resolved.
+- Workstream D's "potential candidates" (named but not individually
+  assessed) would need their own pass if external validation is pursued
+  later.
+- Only one additional dataset (seed44) was tested; two data points are
+  not enough to establish a general trend in how much PR-AUC magnitude or
+  encoder ranking varies across this benchmark family -- the finding is
+  "these two specific instances differ substantially," not "generalization
+  is now characterized."
 
 ## Final Status
 
-Workstreams D and B: `COMPLETE`. Phase 11 overall: **awaiting your
-decision** on whether to launch Workstream A's 20 training runs.
+`COMPLETE`
+
+Workstreams D, B, and A were executed within approved scope; Workstream
+C is a documented deferral, not a silent omission. seed43 and seed44
+results are reported separately throughout, never blended. No existing
+configuration or artifact was modified; no hyperparameter was tuned for
+seed44. The phase's exit criteria (distinguish benchmark-specific from
+generalizable findings) are met: PR-AUC magnitude and encoder ranking are
+now known to be benchmark-specific; the fresh-onset failure is now known
+to generalize across at least these two dataset instances.
 
 ## Approval to Proceed
 
 `REQUIRED`
 
-Your decision needed: approve Workstream A's launch (after the named
-pre-training validation), decline it and close Phase 11 on Workstreams
-D/B alone, or request changes to the proposed seed44 validation/training
-plan.
+Phase 12 (calibration and risk prioritization) is next in the extended
+roadmap and requires separate explicit approval before any work begins.
+Workstream C remains available to revisit in a future phase if a
+structural-variation study is wanted.

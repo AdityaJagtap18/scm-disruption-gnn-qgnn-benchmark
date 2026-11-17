@@ -42,17 +42,19 @@ is **[reproduced]** -- generated or regenerated during this extension
   disclosed; the transfer finding persists after excluding it. No causal
   claim is made connecting these observations to the probe-vs-head gap
   (Phase 02).
-- **2026-11-16 (Phase 11, Workstreams D and B)**: surveyed public
-  supply-chain disruption datasets (no clean external match found;
-  SupplyGraph identified as the closest structural candidate for a
-  future, narrower sanity check) and recomputed (not regenerated)
-  seed43's severity-split at thresholds 2, 3, and 4, finding the
-  train/test split is byte-identical across that range due to a real gap
-  in this dataset's event severities -- Phase 09's root-cause diagnosis
-  does not change, because the split itself cannot change in that range.
-  Judged Workstream A (training on the already-existing, differently-
-  composed `seed44` dataset) justified; not yet launched, pending
-  separate approval -- see Section 20 below and
+- **2026-11-16/17 (Phase 11, closed -- Workstreams D, B, and A)**:
+  surveyed public supply-chain disruption datasets (no clean external
+  match found) and recomputed (not regenerated) seed43's severity-split
+  at thresholds 2, 3, and 4 (byte-identical across that range, a real
+  property of this dataset's events, not a tested-and-failed
+  intervention). Trained GAT/GCN on the already-existing, differently-
+  composed `seed44` dataset (20 runs, 2 encoders x 2 splits x 5 seeds):
+  **PR-AUC magnitude and the GAT-vs-GCN ranking do not generalize**
+  (GCN clearly exceeds GAT on both seed44 splits, reversing seed43's
+  pattern), but **the fresh-onset detection failure does generalize**
+  (recall ~0 for both encoders on seed44's severity split too). seed43
+  and seed44 results are reported separately throughout. Workstream C
+  (graph-structure variation) remains deferred. See Section 20 below and
   `docs/results/PHASE_11_GENERALIZATION_REPORT.md`.
 
 ## 1. Experimental methodology
@@ -613,7 +615,7 @@ intervention that would establish which, if any, causes another --
 reported as a coherent set of descriptive findings, not a causal
 mechanism.
 
-## 20. Phase 11 addendum: dataset and generalization robustness (Workstreams D and B; A conditionally approved, not yet launched)
+## 20. Phase 11 addendum: dataset and generalization robustness (closed -- Workstreams D, B, and A; C deferred)
 
 **[newly generated, as labeled]**, Phase 11. Full writeup:
 `docs/results/PHASE_11_GENERALIZATION_REPORT.md`. Workstream C remains
@@ -641,13 +643,33 @@ attribution (360 caught positives to `event_2`, 457 missed to
 split it depends on cannot change across this range -- this is not
 evidence that severity-threshold tuning was tried and found ineffective.
 
-**Workstream A decision**: judged justified. `scm_v1_black_swan_seed44`
-already exists, fully packaged, with 9 events (severities
-{1,2,2,3,3,3,3,3,4}, including a `natural_disaster` type absent from
-seed43) -- a genuinely different composition, requiring no new data
-generation. **Not yet launched** -- conditionally approved pending
-pre-training split-integrity validation and separate explicit approval
-to proceed.
+**Workstream A (seed44 training, approved and executed)**:
+`scm_v1_black_swan_seed44` already exists, fully packaged, with 9 events
+(severities {1,2,2,3,3,3,3,3,4}, including a `natural_disaster` type
+absent from seed43). Pre-training validation confirmed zero mismatches
+reconstructing both of its splits independently. 20 runs (2 encoders x 2
+splits x 5 seeds), leakage-checked, using configs identical to seed43's
+except `dataset_id`:
+
+| Encoder | Split | seed43 PR-AUC | seed44 PR-AUC | seed44 fresh-onset recall |
+|---|---|---:|---:|---:|
+| GAT | Primary | 0.8809 +/- 0.0216 | **0.3971 +/- 0.2045** | n/a (no fresh-onset examples in this split) |
+| GAT | Severity | 0.4338 +/- 0.0236 | **0.1262 +/- 0.0116** | **0.0000 +/- 0.0000** |
+| GCN | Primary | 0.8268 +/- 0.0474 | **0.9243 +/- 0.0639** | n/a |
+| GCN | Severity | 0.4310 +/- 0.0189 | **0.1884 +/- 0.0117** | 0.0083 +/- 0.0167 |
+
+**Does not generalize**: PR-AUC magnitude (seed44's severity PR-AUC is
+roughly a third of seed43's) and the GAT-vs-GCN ranking (GCN clearly
+exceeds GAT on both of seed44's splits -- the reverse of seed43, where
+GAT led on both). **Does generalize**: the fresh-onset detection failure
+-- recall is ~0 for both encoders on seed44's severity split too, despite
+its different, larger event set. **A new, seed44-specific property**:
+its primary-split test window contains zero fresh-onset examples at all
+(both encoders reach exactly 1.0 recall there, trivially, since every
+positive is already-ongoing) -- this split cannot be used to assess
+fresh-onset detection on this dataset. Workstream C (graph-structure
+variation) remains deferred, a documented decision, not a silent
+omission.
 
 ## Cross-reference check
 
@@ -667,7 +689,8 @@ during Phase 09's own validation step; no horizon/loss claim in Section
 transfer figures and the 16.2% overlap-window disclosure were
 independently cross-checked against `docs/results/PHASE_10_TEST_REPORT.md`
 during Phase 10's own validation step. Section 20's threshold-split
-identity claim and seed44 event composition were independently
-cross-checked against `docs/results/PHASE_11_TEST_REPORT.md` during
-Phase 11's own validation step; the external-dataset survey's "verified"
-vs. "potential" distinction is preserved as stated there.
+identity claim, seed44 event composition, and seed44 training figures
+were independently cross-checked against
+`docs/results/PHASE_11_TEST_REPORT.md` during Phase 11's own validation
+step; the external-dataset survey's "verified" vs. "potential"
+distinction is preserved as stated there.
