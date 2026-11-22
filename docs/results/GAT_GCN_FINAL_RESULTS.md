@@ -81,6 +81,16 @@ is **[reproduced]** -- generated or regenerated during this extension
   against adopting a GPU-backed device at this project's current circuit
   size; no config was changed. See Section 22 below and
   `docs/results/PHASE_13_PENNYLANE_GPU_REPORT.md`.
+- **2026-11-22 (Phase 14, closed -- negative/explanatory finding)**:
+  assessed NVIDIA's CUDA-Q (`cudaq` 0.17.0) in an isolated environment
+  (never installed into this project's own `.venv`). Found its forward-
+  pass per-call overhead lower than PennyLane's `lightning.gpu`, but no
+  PyTorch-native adjoint-equivalent gradient method -- an explicitly-
+  labeled estimate projects a full training step ~4.4x more expensive
+  than even the already-rejected `lightning.gpu`, since its parameter-
+  shift-family gradients scale with parameter count. Recommends against
+  adopting CUDA-Q; no config changed. See Section 23 below and
+  `docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md`.
 
 ## 1. Experimental methodology
 
@@ -796,6 +806,43 @@ crossover point (commonly cited past ~20-25 qubits, where exact
 dense-statevector simulation becomes memory/compute-bound) was not
 tested, since it is far outside this project's current or planned
 circuit size.
+
+## 23. Phase 14 addendum: NVIDIA CUDA-Q technology assessment (closed -- negative/explanatory finding)
+
+**[newly generated, as labeled]**, Phase 14. Full writeup:
+`docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md`. `cudaq` was
+never installed into this project's own environment; every hands-on
+check ran in an isolated, throwaway venv.
+
+**Installation/compatibility**: CUDA-Q (`cudaq` 0.17.0, the successor to
+the now-deprecated `cuda-quantum` PyPI package) installs cleanly and its
+`nvidia` target runs correctly on this project's GPU (the same RTX 5060
+Ti used in Phase 13). **Batching**: its dedicated "Circuit Batching"
+feature parallelizes across multiple simulated QPUs/GPUs, not within one
+GPU call, and does not apply on this single-GPU machine. **Gradients**:
+`cudaq.gradients` exposes only `CentralDifference`, `ForwardDifference`,
+and `ParameterShift` -- no PyTorch-native, adjoint-equivalent method, and
+no method whose cost is independent of parameter count.
+
+**Forward-pass timing** (measured, after discarding an initial
+contaminated run caused by three benchmark processes accidentally
+competing for the same GPU): CUDA-Q's GPU per-call overhead at this
+project's circuit size is lower than PennyLane's `lightning.gpu`
+(~0.6-1.0 ms/call vs. an implied ~11 ms/call, Phase 13). **Gradient-cost
+estimate** (explicitly labeled as an estimate, not a measurement -- no
+working gradient bridge was built): at this project's actual circuit (42
+differentiable parameters), parameter-shift needs 85 circuit evaluations
+per sample for one forward+backward step, projecting to ~13.1s for
+batch=256 -- **~424x slower than `default.qubit`+`backprop` and ~4.4x
+slower than even the already-rejected `lightning.gpu`**. The lower
+per-call overhead that looked promising in Section 4 is outweighed by
+parameter-shift's scaling with parameter count, which `lightning.gpu`'s
+adjoint method does not have.
+
+**Recommendation: do not adopt CUDA-Q for this project.** Combined with
+Phase 13's PennyLane finding, this project now has two independently-
+evaluated negative findings for GPU-accelerated quantum simulation at
+its current circuit scale. No project file was changed by this phase.
 
 ## Cross-reference check
 

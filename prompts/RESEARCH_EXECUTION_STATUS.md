@@ -21,7 +21,7 @@
 | 11 | Dataset and generalization robustness | COMPLETE (Workstreams D/B/A complete; C deferred -- documented decision) | Required | `docs/results/PHASE_11_SIGNOFF.md` |
 | 12 | Calibration and risk prioritization | COMPLETE | Required | `docs/results/PHASE_12_SIGNOFF.md` |
 | 13 | PennyLane NVIDIA GPU implementation | COMPLETE (closed on negative/explanatory finding) | Required | `docs/results/PHASE_13_SIGNOFF.md` |
-| 14 | NVIDIA CUDA-Q technology assessment | PENDING | Required | — |
+| 14 | NVIDIA CUDA-Q technology assessment | COMPLETE (closed on negative/explanatory finding) | Required | `docs/results/PHASE_14_SIGNOFF.md` |
 | 15 | Cross-backend comparative evaluation | PENDING | Required | — |
 
 ## Rules for updating this file
@@ -147,6 +147,24 @@ GPU-resident batched execution (`default.qubit.torch`) no longer exists.
 **Recommendation: do not adopt a GPU-backed PennyLane device for this
 project's quantum head at its current circuit size** -- the existing
 config is left unchanged. See `docs/results/PHASE_13_PENNYLANE_GPU_REPORT.md`.
+
+**Phase 14 (NVIDIA CUDA-Q technology assessment) is `COMPLETE`, closed on
+a negative/explanatory finding.** Installed and tested CUDA-Q (`cudaq`
+0.17.0) in an isolated environment that never touched this project's
+own `.venv`. Found CUDA-Q's forward-pass per-call overhead on this
+project's circuit is lower than PennyLane's `lightning.gpu` (~0.6-1.0
+ms/call vs. an implied ~11 ms/call), but it has no PyTorch-native,
+backprop/adjoint-equivalent gradient method -- only parameter-shift-
+family methods whose cost scales with parameter count. An explicitly
+labeled estimate (not a measurement) projects a full training step at
+~4.4x more expensive than even the already-rejected `lightning.gpu` at
+this project's 42-parameter circuit. CUDA-Q's dedicated batching feature
+parallelizes across GPUs/QPUs, not within one GPU call, and does not
+apply on this single-GPU machine. A benchmark-contamination incident
+(three concurrent processes competing for one GPU) was caught and
+corrected mid-phase; only the clean re-run's numbers are reported.
+**Recommendation: do not adopt CUDA-Q for this project** -- no project
+file was changed. See `docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md`.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a
