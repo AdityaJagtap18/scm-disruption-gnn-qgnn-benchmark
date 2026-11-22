@@ -1,0 +1,7 @@
+model,total_trainable_parameters,reduce_parameters,core_parameters,out_parameters,core_type,compares_to,target_params
+angle_quantum,817,774,36,7,quantum_circuit,,
+matched_classical,781,774,0,7,relu_no_params,,
+amplitude_quantum,796,774,18,4,quantum_circuit,,
+nonlinear3_h1,791,774,13,4,nonlinear_mlp_hidden1_output3,amplitude_quantum,796
+nonlinear3_h2,801,774,23,4,nonlinear_mlp_hidden2_output3,amplitude_quantum,796
+nonlinear6_h2,813,774,32,7,nonlinear_mlp_hidden2_output6,angle_quantum,817
