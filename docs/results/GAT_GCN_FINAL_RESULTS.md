@@ -91,6 +91,14 @@ is **[reproduced]** -- generated or regenerated during this extension
   shift-family gradients scale with parameter count. Recommends against
   adopting CUDA-Q; no config changed. See Section 23 below and
   `docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md`.
+- **2026-11-22 (Phase 15, closed -- final phase of the extended
+  roadmap)**: consolidated Phases 13-14's backend findings into one
+  cross-backend table and ran a CUDA-Q internal cross-target numerical
+  check (nvidia vs. qpp-cpu agree to ~3e-7). Unified recommendation:
+  keep `default.qubit`+`backprop`, confirmed fastest across every
+  backend examined across Phases 13-15. No config changed. See Section
+  24 below and
+  `docs/results/PHASE_15_CROSS_BACKEND_COMPARATIVE_EVALUATION.md`.
 
 ## 1. Experimental methodology
 
@@ -843,6 +851,45 @@ adjoint method does not have.
 Phase 13's PennyLane finding, this project now has two independently-
 evaluated negative findings for GPU-accelerated quantum simulation at
 its current circuit scale. No project file was changed by this phase.
+
+## 24. Phase 15 addendum: cross-backend comparative evaluation (closed -- final phase of the extended roadmap)
+
+**[newly generated, as labeled]**, Phase 15. Full writeup:
+`docs/results/PHASE_15_CROSS_BACKEND_COMPARATIVE_EVALUATION.md`. No
+detailed Phase 15 prompt file exists in this repository; the user
+approved reading it as the consolidation phase for Phases 13-14,
+mirroring Phase 07's role for Phases 00-06. No project file was modified
+by this phase.
+
+**Consolidated table** (read-only merge of Phase 13's and Phase 14's
+existing benchmark CSVs, no new heavy benchmarking): at this project's
+circuit size (6 qubits, batch=256), measured forward+backward time
+ranks `default.qubit`+`backprop` (0.031s) < `lightning.qubit`+
+`adjoint` (0.747s) < `lightning.gpu`+`adjoint` (2.95s) < CUDA-Q
+`nvidia`+parameter-shift (13.71s, **estimated**, not measured) <
+CUDA-Q `qpp-cpu`+parameter-shift (348.18s, **estimated**). Measured and
+estimated figures are kept in clearly separate columns throughout, never
+blended.
+
+**CUDA-Q internal cross-target check** (new in this phase): CUDA-Q's own
+`nvidia` (fp32 cuStateVec GPU) and `qpp-cpu` (CPU) targets agree
+numerically to ~3e-7 on this project's actual circuit across 10 random
+parameter sets -- consistent with their documented fp32/fp64 precision
+difference, confirming CUDA-Q is internally self-consistent even though
+it is not being adopted. No full cross-SDK (CUDA-Q vs. PennyLane)
+gate-for-gate equivalence check was attempted, since it would require
+hand-building a matching ansatz in CUDA-Q's kernel DSL for no
+decision-relevant benefit.
+
+**Unified recommendation, closing the Phase 13-15 investigation: keep
+the existing `default.qubit`+`backprop` configuration.** This is now
+confirmed, not merely assumed, across every PennyLane and CUDA-Q
+backend examined in this three-phase sub-arc. No further GPU/quantum-
+simulator-backend work is recommended for this project unless its
+circuit scale changes substantially or a new SDK emerges with both
+native input-batching and a PyTorch-compatible backprop/adjoint-
+equivalent gradient method -- neither of which exists in the software
+examined here. This closes the extended roadmap (Phases 08-15).
 
 ## Cross-reference check
 

@@ -22,7 +22,7 @@
 | 12 | Calibration and risk prioritization | COMPLETE | Required | `docs/results/PHASE_12_SIGNOFF.md` |
 | 13 | PennyLane NVIDIA GPU implementation | COMPLETE (closed on negative/explanatory finding) | Required | `docs/results/PHASE_13_SIGNOFF.md` |
 | 14 | NVIDIA CUDA-Q technology assessment | COMPLETE (closed on negative/explanatory finding) | Required | `docs/results/PHASE_14_SIGNOFF.md` |
-| 15 | Cross-backend comparative evaluation | PENDING | Required | — |
+| 15 | Cross-backend comparative evaluation | COMPLETE | Not required (final phase of the extended roadmap) | `docs/results/PHASE_15_SIGNOFF.md` |
 
 ## Rules for updating this file
 
@@ -165,6 +165,19 @@ apply on this single-GPU machine. A benchmark-contamination incident
 corrected mid-phase; only the clean re-run's numbers are reported.
 **Recommendation: do not adopt CUDA-Q for this project** -- no project
 file was changed. See `docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md`.
+
+**Phase 15 (cross-backend comparative evaluation) is `COMPLETE`,
+closing the extended roadmap (Phases 08-15).** Consolidated Phases
+13-14's separately-gathered backend findings into one cross-backend
+table (read-only merge, no new heavy benchmarking) and ran one
+additional lightweight check: CUDA-Q's own `nvidia` and `qpp-cpu`
+targets agree numerically to ~3e-7, consistent with their documented
+fp32/fp64 precision difference. **Unified recommendation: keep the
+existing `default.qubit`+`backprop` configuration** -- confirmed the
+fastest backend across every PennyLane and CUDA-Q configuration
+examined across Phases 13-15, by 1.6x to nearly three orders of
+magnitude depending on comparison. No project file needed to change.
+See `docs/results/PHASE_15_CROSS_BACKEND_COMPARATIVE_EVALUATION.md`.
 
 The original 00-07 pipeline's own closing note stands for that scope:
 every number in `docs/results/GAT_GCN_FINAL_RESULTS.md` traces to a
