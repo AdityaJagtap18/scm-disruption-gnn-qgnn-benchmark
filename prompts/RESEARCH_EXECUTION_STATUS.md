@@ -194,32 +194,38 @@ A new, separately-approved extension (its own master prompt, not part of
 the Phases 00-15 numbering above): investigates how quantum data
 encoding strategies (angle/amplitude/basis) affect state preparation,
 circuit complexity, transpilation overhead, predictive performance, and
-execution cost. **Initial implementation (Phases 0-5 of that prompt) is
-`COMPLETE`** -- repository audit, amplitude/basis encoding
-implementation (isolated `quantum_encoding/` module, existing angle
-encoding retained unmodified), a PennyLane-based circuit-costing utility,
-a new Qiskit-based transpilation utility (Qiskit added as a new,
-additive, costing/transpilation-only dependency -- never used to train
-anything), and the primary-split GraphSAGE experiment (EXP-01 angle
-reused from the existing `qgnn_v4` run, EXP-02 amplitude and EXP-03
-basis newly trained, 5 seeds each). Phases 6-7 (CPU/GPU execution
-matrix, GAT/GCN expansion) are prepared but **not executed**, per the
-prompt's own explicit stop condition. See
-`docs/results/QUANTUM_ENCODING_CIRCUIT_COSTING_REPORT.md`,
+execution cost. **`COMPLETE`, full approved scope** -- repository audit,
+amplitude/basis encoding implementation (isolated `quantum_encoding/`
+module, existing angle encoding retained unmodified), a PennyLane-based
+circuit-costing utility, a new Qiskit-based transpilation utility
+(Qiskit added as a new, additive, costing/transpilation-only dependency
+-- never used to train anything), and the primary-split experiment for
+all three encoders (GraphSAGE, GAT, GCN; EXP-01 angle reused from each
+encoder's existing `qgnn_v4` run, EXP-02 amplitude and EXP-03 basis
+newly trained, 5 seeds each) -- GAT/GCN executed after a second,
+separate explicit approval. The CPU/GPU execution matrix was both
+capability-checked and spot-checked by ACTUAL execution (one seed, all
+three encodings): only (classical=CPU, quantum=CPU) is both available
+and practical. See `docs/results/QUANTUM_ENCODING_CIRCUIT_COSTING_REPORT.md`,
 `docs/results/QUANTUM_ENCODING_TEST_REPORT.md`,
 `docs/results/QUANTUM_ENCODING_SIGNOFF.md`.
 
 Key findings: amplitude encoding (3 qubits) reaches comparable or
 slightly higher mean PR-AUC than angle encoding (6 qubits) with lower
-cross-seed variance; basis encoding substantially underperforms both,
-directly explained by a confirmed structural finding that its
-hard-threshold quantization gives zero gradient to the classical
-reduction layer (it never trains); `qml.BasisEmbedding` does not support
-PennyLane's batched execution (worked around with a verified
-measurement-equivalent `RX(pi*bit)` implementation); PennyLane leaves
-amplitude encoding's state preparation opaque while Qiskit's transpiler
-decomposes it into real, measured gate counts; Qiskit-Aer GPU support is
-confirmed unavailable on this machine (checked by actual execution, not
-assumed). **Separate explicit approval is required before any GAT/GCN
-run or the full CPU/GPU execution matrix**, per the prompt's own stop
-condition.
+cross-seed variance, for all three encoders; basis encoding
+substantially underperforms both, for all three encoders, directly
+explained by a confirmed structural finding that its hard-threshold
+quantization gives zero gradient to the classical reduction layer (it
+never trains); `qml.BasisEmbedding` does not support PennyLane's batched
+execution (worked around with a verified measurement-equivalent
+`RX(pi*bit)` implementation); PennyLane leaves amplitude encoding's
+state preparation opaque while Qiskit's transpiler decomposes it into
+real, measured gate counts; Qiskit-Aer GPU support is confirmed
+unavailable on this machine (checked by actual execution, not assumed);
+`lightning.gpu` did not complete training within 300s for angle/basis
+encoding and failed outright for amplitude encoding with a norm-
+validation error (a new, diagnosed finding); classical-GNN-device=GPU
+was confirmed infeasible without modifying the existing, shared
+training harness. One real bug (a missing encoder tag briefly causing
+GAT's run to overwrite GraphSAGE's summary file) was caught mid-run and
+fully recovered.

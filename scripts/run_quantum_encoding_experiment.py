@@ -92,6 +92,9 @@ def main() -> None:
     parser.add_argument("--tag", default="exp")
     parser.add_argument("--seeds", default=None, help="Comma-separated model seeds; defaults to the config's experiment.seeds.")
     parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--device", default=None, help="Override the config's quantum_encoding.device (e.g. lightning.gpu) -- "
+                                                          "Phase 6 CPU/GPU execution-matrix spot check only; default.qubit "
+                                                          "remains every other run's device, unchanged.")
     parser.add_argument("--encoder-experiments-dir", default="experiments/classical_gnn")
     parser.add_argument("--encoder", default="hetero_graphsage", choices=["hetero_graphsage", "gat", "gcn"],
                         help="Phase 7 (future architecture expansion) interface: which already-trained, already-frozen "
@@ -99,15 +102,22 @@ def main() -> None:
                              "exactly. Default 'hetero_graphsage' is the only encoder this phase's own Phase 5 run uses; "
                              "GAT/GCN are wired in for later use but NOT executed by this phase, per the approved "
                              "stop condition ('do not run GAT/GCN experiments during the initial implementation').")
+    parser.add_argument("--encoder-num-heads", type=int, default=None,
+                        help="Override config's model.num_heads when --encoder gat -- must match the num_heads the "
+                             "reused GAT checkpoint was actually trained with. Ignored for hetero_graphsage/gcn.")
     args = parser.parse_args()
 
     config = load_config(args.config)
     with open(args.config) as f:
         raw = yaml.safe_load(f) or {}
     qe_cfg = raw.get("quantum_encoding", {"n_layers": 2, "ansatz": "strongly_entangling", "diff_method": "backprop", "device": "default.qubit"})
+    if args.device:
+        qe_cfg = dict(qe_cfg, device=args.device, diff_method="adjoint" if args.device in ("lightning.gpu", "lightning.qubit") else qe_cfg["diff_method"])
     if args.epochs:
         config.training.epochs = args.epochs
     config.model.name = args.encoder  # which architecture prepare_frozen_encoder_input/load_frozen_encoder reconstruct before load_state_dict
+    if args.encoder_num_heads:
+        config.model.num_heads = args.encoder_num_heads
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else list(config.experiment.seeds)
     n_qubits = n_qubits_for_encoding(args.encoding)
 
@@ -130,6 +140,8 @@ def main() -> None:
     write_json(f"experiments/quantum_encoding/transpilation/{args.encoding}_transpilation.json", transpilation_results)
     print(f"  circuit metrics: n_qubits={costing['measured']['n_qubits']} "
           f"total_gates={costing['measured']['total_gate_count']} depth={costing['measured']['circuit_depth']}")
+
+    encoder_tag = "" if args.encoder == "hetero_graphsage" else f"_{args.encoder}"  # keeps GraphSAGE run-dir/summary names unchanged; GAT/GCN get a disambiguating suffix so they never collide with GraphSAGE's or each other's summary files
 
     pr_aucs = []
     for seed in seeds:
@@ -168,7 +180,6 @@ def main() -> None:
         print(f"  training_time_s={train_result.training_duration_seconds:.2f} inference_time_s={inference_time:.4f} "
               f"circuit_construction_time_s={circuit_construction_time:.4f} peak_cpu_rss_kb={peak_rss_kb}")
 
-        encoder_tag = "" if args.encoder == "hetero_graphsage" else f"_{args.encoder}"  # keeps GraphSAGE run-dir names unchanged; GAT/GCN (Phase 7, not yet run) get a disambiguating suffix
         run_dir = new_run_dir(config.experiment.output_dir, f"{args.tag}{encoder_tag}_{args.encoding}_seed{seed}")
         write_json(os.path.join(run_dir, "encoder_checkpoint.json"), {"checkpoint_dir": checkpoint_dir})
         write_json(os.path.join(run_dir, "quantum_resource_summary.json"), resource_summary)
@@ -193,7 +204,7 @@ def main() -> None:
             "encoding_type": args.encoding, "n_qubits": n_qubits, "seeds": seeds,
             "pr_auc": {"mean": float(np.mean(pr_aucs)), "std": float(np.std(pr_aucs)), "min": float(np.min(pr_aucs)), "max": float(np.max(pr_aucs))},
         }
-        summary_path = os.path.join(config.experiment.output_dir, f"multiseed_summary_{args.tag}_{args.encoding}_seeds_{'-'.join(str(s) for s in seeds)}.json")
+        summary_path = os.path.join(config.experiment.output_dir, f"multiseed_summary_{args.tag}{encoder_tag}_{args.encoding}_seeds_{'-'.join(str(s) for s in seeds)}.json")
         write_json(summary_path, summary)
         print(f"\nMulti-seed summary -> {summary_path}")
         print(f"  {args.encoding} PR-AUC: {summary['pr_auc']}")

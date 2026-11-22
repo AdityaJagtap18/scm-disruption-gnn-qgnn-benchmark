@@ -33,8 +33,13 @@ PLOTS_DIR = os.path.join(OUT_DIR, "plots")
 REPORTS_DIR = os.path.join(OUT_DIR, "reports")
 SEEDS = [42, 43, 44, 45, 46]
 
-ANGLE_EXISTING_RUN_PATTERN = os.path.join(REPO_ROOT, "experiments", "qgnn_v4", "20261116T*_primary_phase08_rerun_quantum_seed{seed}")
-NEW_RUN_PATTERN = os.path.join(OUT_DIR, "results", "*_primary_{encoding}_seed{seed}")
+ANGLE_EXISTING_RUN_PATTERNS = {
+    "hetero_graphsage": os.path.join(REPO_ROOT, "experiments", "qgnn_v4", "20261116T*_primary_phase08_rerun_quantum_seed{seed}"),
+    "gat": os.path.join(REPO_ROOT, "experiments", "qgnn_v4", "202610*_gat_primary_gat_quantum_seed{seed}"),
+    "gcn": os.path.join(REPO_ROOT, "experiments", "qgnn_v4", "202610*_gcn_primary_gcn_quantum_seed{seed}"),
+}
+NEW_RUN_PATTERN = os.path.join(OUT_DIR, "results", "*_primary{encoder_tag}_{encoding}_seed{seed}")
+ENCODERS = ["hetero_graphsage", "gat", "gcn"]
 
 
 def _load_json(path: str) -> dict:
@@ -49,27 +54,33 @@ def _latest(pattern: str) -> str | None:
 
 def collect_predictive_metrics() -> dict:
     results = {}
-    for encoding in ["angle", "amplitude", "basis"]:
-        pr_aucs, roc_aucs, accuracies, f1s = [], [], [], []
-        reused = encoding == "angle"
-        for seed in SEEDS:
-            pattern = ANGLE_EXISTING_RUN_PATTERN.format(seed=seed) if reused else NEW_RUN_PATTERN.format(encoding=encoding, seed=seed)
-            run_dir = _latest(pattern)
-            if run_dir is None:
-                continue
-            m = _load_json(os.path.join(run_dir, "metrics.json"))["by_split"]["test"]
-            pr_aucs.append(m.get("pr_auc"))
-            roc_aucs.append(m.get("roc_auc"))
-            accuracies.append(m.get("accuracy"))
-            f1s.append(m.get("f1"))
-        results[encoding] = {
-            "reused_existing_run": reused,
-            "n_seeds": len(pr_aucs),
-            "pr_auc": {"mean": float(np.mean(pr_aucs)), "std": float(np.std(pr_aucs)), "values": pr_aucs} if pr_aucs else None,
-            "roc_auc": {"mean": float(np.mean(roc_aucs)), "std": float(np.std(roc_aucs)), "values": roc_aucs} if roc_aucs else None,
-            "accuracy": {"mean": float(np.mean(accuracies)), "std": float(np.std(accuracies))} if accuracies else None,
-            "f1": {"mean": float(np.mean(f1s)), "std": float(np.std(f1s))} if f1s else None,
-        }
+    for encoder in ENCODERS:
+        encoder_tag = "" if encoder == "hetero_graphsage" else f"_{encoder}"
+        results[encoder] = {}
+        for encoding in ["angle", "amplitude", "basis"]:
+            pr_aucs, roc_aucs, accuracies, f1s = [], [], [], []
+            reused = encoding == "angle"
+            for seed in SEEDS:
+                if reused:
+                    pattern = ANGLE_EXISTING_RUN_PATTERNS[encoder].format(seed=seed)
+                else:
+                    pattern = NEW_RUN_PATTERN.format(encoder_tag=encoder_tag, encoding=encoding, seed=seed)
+                run_dir = _latest(pattern)
+                if run_dir is None:
+                    continue
+                m = _load_json(os.path.join(run_dir, "metrics.json"))["by_split"]["test"]
+                pr_aucs.append(m.get("pr_auc"))
+                roc_aucs.append(m.get("roc_auc"))
+                accuracies.append(m.get("accuracy"))
+                f1s.append(m.get("f1"))
+            results[encoder][encoding] = {
+                "reused_existing_run": reused,
+                "n_seeds": len(pr_aucs),
+                "pr_auc": {"mean": float(np.mean(pr_aucs)), "std": float(np.std(pr_aucs)), "values": pr_aucs} if pr_aucs else None,
+                "roc_auc": {"mean": float(np.mean(roc_aucs)), "std": float(np.std(roc_aucs)), "values": roc_aucs} if roc_aucs else None,
+                "accuracy": {"mean": float(np.mean(accuracies)), "std": float(np.std(accuracies))} if accuracies else None,
+                "f1": {"mean": float(np.mean(f1s)), "std": float(np.std(f1s))} if f1s else None,
+            }
     return results
 
 
@@ -88,12 +99,14 @@ def collect_circuit_and_transpilation_metrics() -> dict:
 def make_plots(predictive: dict, circuit: dict) -> None:
     os.makedirs(PLOTS_DIR, exist_ok=True)
     encodings = ["angle", "amplitude", "basis"]
+    encoders = ENCODERS
     colors = {"angle": "#4c72b0", "amplitude": "#55a868", "basis": "#c44e52"}
+    graphsage = predictive["hetero_graphsage"]
 
-    # 1. PR-AUC by encoding
+    # 1. PR-AUC by encoding (GraphSAGE)
     fig, ax = plt.subplots(figsize=(6, 4))
-    means = [predictive[e]["pr_auc"]["mean"] for e in encodings]
-    stds = [predictive[e]["pr_auc"]["std"] for e in encodings]
+    means = [graphsage[e]["pr_auc"]["mean"] for e in encodings]
+    stds = [graphsage[e]["pr_auc"]["std"] for e in encodings]
     ax.bar(encodings, means, yerr=stds, color=[colors[e] for e in encodings], capsize=5)
     ax.set_ylabel("PR-AUC (test, mean +/- std over 5 seeds)")
     ax.set_title("PR-AUC by encoding (primary split, frozen GraphSAGE)")
@@ -101,15 +114,33 @@ def make_plots(predictive: dict, circuit: dict) -> None:
     fig.savefig(os.path.join(PLOTS_DIR, "01_pr_auc_by_encoding.png"), dpi=120)
     plt.close(fig)
 
-    # 2. ROC-AUC by encoding
+    # 2. ROC-AUC by encoding (GraphSAGE)
     fig, ax = plt.subplots(figsize=(6, 4))
-    means = [predictive[e]["roc_auc"]["mean"] for e in encodings]
-    stds = [predictive[e]["roc_auc"]["std"] for e in encodings]
+    means = [graphsage[e]["roc_auc"]["mean"] for e in encodings]
+    stds = [graphsage[e]["roc_auc"]["std"] for e in encodings]
     ax.bar(encodings, means, yerr=stds, color=[colors[e] for e in encodings], capsize=5)
     ax.set_ylabel("ROC-AUC (test, mean +/- std over 5 seeds)")
     ax.set_title("ROC-AUC by encoding (primary split, frozen GraphSAGE)")
     fig.tight_layout()
     fig.savefig(os.path.join(PLOTS_DIR, "02_roc_auc_by_encoding.png"), dpi=120)
+    plt.close(fig)
+
+    # 8. PR-AUC by encoding x encoder (GraphSAGE/GAT/GCN)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    x = np.arange(len(encodings))
+    width = 0.25
+    encoder_labels = {"hetero_graphsage": "GraphSAGE", "gat": "GAT", "gcn": "GCN"}
+    for i, encoder in enumerate(encoders):
+        means = [predictive[encoder][e]["pr_auc"]["mean"] if predictive[encoder][e]["pr_auc"] else 0 for e in encodings]
+        stds = [predictive[encoder][e]["pr_auc"]["std"] if predictive[encoder][e]["pr_auc"] else 0 for e in encodings]
+        ax.bar(x + (i - 1) * width, means, width, yerr=stds, label=encoder_labels[encoder], capsize=3)
+    ax.set_xticks(x)
+    ax.set_xticklabels(encodings)
+    ax.set_ylabel("PR-AUC (test, mean +/- std over 5 seeds)")
+    ax.set_title("PR-AUC by encoding and encoder (Phase 7 expansion)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(os.path.join(PLOTS_DIR, "08_pr_auc_by_encoding_and_encoder.png"), dpi=120)
     plt.close(fig)
 
     # 3/4/5. Original vs transpiled gate count / depth / two-qubit gate count (opt level 1)
@@ -178,10 +209,14 @@ def main() -> None:
     with open(out_path, "w") as f:
         json.dump(consolidated, f, indent=2, default=str)
     print(f"Wrote consolidated results -> {out_path}")
-    print(f"Wrote 7 plots -> {PLOTS_DIR}")
-    for encoding, m in predictive.items():
-        print(f"  {encoding}: PR-AUC={m['pr_auc']['mean']:.4f}+/-{m['pr_auc']['std']:.4f} "
-              f"(reused_existing_run={m['reused_existing_run']})")
+    print(f"Wrote 8 plots -> {PLOTS_DIR}")
+    for encoder, encodings_dict in predictive.items():
+        for encoding, m in encodings_dict.items():
+            if m["pr_auc"] is None:
+                print(f"  {encoder}/{encoding}: no data found")
+                continue
+            print(f"  {encoder}/{encoding}: PR-AUC={m['pr_auc']['mean']:.4f}+/-{m['pr_auc']['std']:.4f} "
+                  f"(reused_existing_run={m['reused_existing_run']}, n_seeds={m['n_seeds']})")
 
 
 if __name__ == "__main__":
