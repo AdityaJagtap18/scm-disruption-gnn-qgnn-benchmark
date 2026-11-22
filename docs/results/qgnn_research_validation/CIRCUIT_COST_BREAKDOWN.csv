@@ -1,0 +1,4 @@
+config,n_qubits,pennylane_total_gates,pennylane_depth,qiskit_original_two_qubit_gates,qiskit_transpiled_two_qubit_gates,qiskit_transpiled_depth,qiskit_transpiled_total_gates,pr_auc_graphsage,pr_auc_gat,pr_auc_gcn
+native_angle,6,30,12,12,38,47,98,0.8253203608631626,0.8919904324285105,0.784910672364909
+native_amplitude,3,13,9,6,20,38,63,0.859510975846638,0.889179099423113,0.8274775707327101
+controlled_amplitude_6q,6,25,12,12,217,392,501,0.8511573558788644,0.8820517726874433,0.819781564855866
