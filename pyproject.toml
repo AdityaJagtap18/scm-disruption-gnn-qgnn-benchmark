@@ -29,6 +29,14 @@ quantum = [
     "pennylane>=0.38",
     "pennylane-lightning>=0.38",
 ]
+quantum_encoding = [
+    # Isolated, additive dependency for circuit costing/transpilation
+    # metrics only (quantum_encoding module) -- PennyLane (the `quantum`
+    # group above) remains the only library that trains any model in
+    # this project; Qiskit is never used to build a trainable circuit.
+    "qiskit>=1.0",
+    "qiskit-aer>=0.14",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
