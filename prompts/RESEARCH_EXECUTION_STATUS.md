@@ -229,3 +229,51 @@ was confirmed infeasible without modifying the existing, shared
 training harness. One real bug (a missing encoder tag briefly causing
 GAT's run to overwrite GraphSAGE's summary file) was caught mid-run and
 fully recovered.
+
+## Separate extension: QGNN Research Validation, Statistical Robustness, Quantum Representation Analysis & Temporal Generalization
+
+A third, separately-approved master prompt (its own numbering, Stages
+0-6, not part of either roadmap above): deepens the Quantum Encoding
+extension's own findings with proper statistical power (n=30),
+parameter-matched classical controls, quantum-representation analysis,
+a controlled qubit-budget experiment, and temporal-generalization
+testing. **`COMPLETE`, full approved scope**, all six stages
+individually approved before execution:
+
+- **Stage 0** (baseline inventory/integrity audit): confirmed GAT/GCN
+  already had usable n=30 Phase 08 data for 3 of 9 planned comparisons,
+  halving Stage 1's actual new-training scope.
+- **Stage 1** (150 new training runs, n=30, seeds 47-76): amplitude
+  encoding beats matched-capacity classical controls for all three
+  encoders (significant after Holm correction); does not reliably beat
+  angle encoding for any encoder.
+- **Stage 2** (270 new training runs, parameter-matched nonlinear
+  classical controls): amplitude beats its nonlinear control for
+  GraphSAGE/GAT fully, GCN partially; angle beats its own nonlinear
+  control only for GAT.
+- **Stage 3** (quantum representation analysis, read-only against
+  Stage 1's saved models): amplitude's quantum representations are more
+  separable (silhouette score) and more robust to perturbation than
+  angle's, for all three encoders.
+- **Stage 4** (90 new training runs, controlled qubit-budget
+  experiment): proved amplitude's resource efficiency is a consequence
+  of its smaller NATIVE qubit count, not a general property -- forcing
+  it to 6 qubits (angle's budget) produces a 5-8x gate-count explosion
+  with no PR-AUC benefit.
+- **Stage 5** (120 new training runs, rolling-origin temporal splits,
+  n=5 -- documented, approved power limitation): inconclusive on
+  whether the amplitude advantage persists across temporal windows; all
+  four arms move in near-lockstep, dominated by training-data
+  availability rather than encoding choice.
+- **Stage 6** (consolidation, no new training/computation): synthesized
+  Stages 0-5 into `docs/results/qgnn_research_validation/QGNN_FINAL_RESEARCH_VALIDATION_REPORT.md`
+  (12 research questions answered, six separate comparative tables,
+  four-tier evidence classification), `QGNN_RESEARCH_RESULTS.csv`,
+  `QGNN_RESEARCH_LIMITATIONS.md`, `QGNN_PAPER_RESULTS_TABLES.md`, and
+  `QGNN_RESEARCH_REPRODUCIBILITY.md`. No quantum computational-advantage
+  claim is made anywhere in this effort -- every circuit is classically
+  simulated on `default.qubit`+`backprop`, confirmed the fastest
+  practical backend across the separate Phases 13-15 benchmarking.
+
+See `docs/results/qgnn_research_validation/` for every stage's own
+report, statistics CSV, and sign-off.

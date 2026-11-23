@@ -891,6 +891,53 @@ native input-batching and a PyTorch-compatible backprop/adjoint-
 equivalent gradient method -- neither of which exists in the software
 examined here. This closes the extended roadmap (Phases 08-15).
 
+## 25. Addendum: Quantum Encoding, Circuit Costing & Transpilation (separate master prompt, complete)
+
+A separately-approved master prompt (not part of the Phases 00-15
+numbering above): isolated amplitude and basis encoding into a new
+`quantum_encoding/` module (existing angle encoding retained
+unmodified), built a PennyLane-based circuit-costing utility and a new,
+additive Qiskit-based transpilation utility (never used to train
+anything), and ran the primary-split experiment for all three encoders.
+Amplitude encoding (3 qubits) reached comparable or slightly higher
+mean PR-AUC than angle encoding (6 qubits) with lower cross-seed
+variance, for all three encoders; basis encoding substantially
+underperformed both, traced to a confirmed zero-gradient bug in its
+hard-threshold quantization (deferred, not fixed). A CPU/GPU execution
+matrix, spot-checked by actual execution, found only
+(classical=CPU, quantum=CPU) both available and practical;
+`lightning.gpu` failed outright for amplitude encoding and did not
+complete within 300s for angle/basis. Full writeup:
+`docs/results/QUANTUM_ENCODING_CIRCUIT_COSTING_REPORT.md`,
+`docs/results/QUANTUM_ENCODING_TEST_REPORT.md`,
+`docs/results/QUANTUM_ENCODING_SIGNOFF.md`.
+
+## 26. Addendum: QGNN Research Validation, Statistical Robustness, Quantum Representation Analysis & Temporal Generalization (separate master prompt, complete)
+
+A third, separately-approved master prompt (Stages 0-6): raised the
+Quantum Encoding extension's findings to n=30 statistical power, added
+parameter-matched classical controls, quantum-representation analysis,
+a controlled qubit-budget experiment, and rolling-origin temporal
+generalization testing. Key findings: amplitude encoding significantly
+outperforms matched-capacity classical controls for all three encoders
+(Holm-corrected, Cohen's d 0.57-0.87) but does NOT reliably outperform
+angle encoding for any encoder; amplitude's quantum representations are
+more separable and more robust to perturbation than angle's for all
+three encoders; amplitude's resource efficiency is a consequence of its
+smaller NATIVE qubit count, not a general property of the encoding
+strategy (a controlled 6-qubit amplitude variant costs 5-8x more gates
+than native amplitude, with no PR-AUC benefit); temporal generalization
+is inconclusive (n=5, documented power limitation) -- absolute
+performance across rolling-origin windows is dominated by training-data
+availability, not encoding choice. No quantum computational-advantage
+claim is made; every circuit is classically simulated on
+`default.qubit`+`backprop`. Full writeup:
+`docs/results/qgnn_research_validation/QGNN_FINAL_RESEARCH_VALIDATION_REPORT.md`
+(12 research questions, six comparative tables, four-tier evidence
+classification), `QGNN_RESEARCH_RESULTS.csv`,
+`QGNN_RESEARCH_LIMITATIONS.md`, `QGNN_PAPER_RESULTS_TABLES.md`,
+`QGNN_RESEARCH_REPRODUCIBILITY.md` (all in the same directory).
+
 ## Cross-reference check
 
 Performed as part of this phase's Step D/E (testing/validation, applied
