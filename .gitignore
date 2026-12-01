@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+.env
+*.env
 *.egg-info/
 .eggs/
 build/
