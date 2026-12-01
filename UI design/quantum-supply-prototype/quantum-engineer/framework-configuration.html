@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Framework Configuration — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .fw-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; transition: border-color 120ms ease, box-shadow 120ms ease; }
+  .fw-card:hover { border-color: var(--accent-300); }
+  .fw-card.selected { border-color: var(--accent-400); box-shadow: 0 0 0 3px var(--accent-100); }
+  .fw-card .fw-head { display: flex; align-items: center; justify-content: space-between; }
+  .fw-feature-list { margin-top: var(--space-3); display: flex; flex-direction: column; gap: 6px; }
+  .fw-feature-list li { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--text-secondary); }
+  .fw-feature-list svg { width: 13px; height: 13px; color: var(--status-success-fg); }
+  .target-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3); }
+  .target-card .ti { width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--n-75); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
+  .target-card .ti svg { width: 17px; height: 17px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item active" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
+        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
+        <a class="sidebar-item" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
+        <a class="sidebar-item" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution &amp; Analysis</div>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Framework Configuration</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Framework Configuration</h1>
+            <p class="page-subtitle">Choose the quantum SDK and default execution target used across circuit design and experiments.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary" id="saveDefaults"><i data-lucide="check"></i>Save as default</button></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);" id="fwGrid">
+          <div class="fw-card selected" data-fw="PennyLane">
+            <div class="fw-head"><span class="font-semibold">PennyLane</span><span class="badge badge-success">Connected</span></div>
+            <p class="text-xs text-secondary" style="margin-top:4px;">Differentiable quantum programming with native PyTorch/TensorFlow interop.</p>
+            <ul class="fw-feature-list">
+              <li><i data-lucide="check"></i>Autograd &amp; parameter-shift gradients</li>
+              <li><i data-lucide="check"></i>Lightning-GPU simulator</li>
+              <li><i data-lucide="check"></i>Hybrid classical–quantum layers</li>
+            </ul>
+          </div>
+          <div class="fw-card" data-fw="Qiskit">
+            <div class="fw-head"><span class="font-semibold">Qiskit</span><span class="badge badge-success">Connected</span></div>
+            <p class="text-xs text-secondary" style="margin-top:4px;">IBM's quantum SDK with broad hardware access and transpilation tooling.</p>
+            <ul class="fw-feature-list">
+              <li><i data-lucide="check"></i>Aer high-performance simulator</li>
+              <li><i data-lucide="check"></i>IBM Quantum hardware access</li>
+              <li><i data-lucide="check"></i>Mature transpiler &amp; noise models</li>
+            </ul>
+          </div>
+          <div class="fw-card" data-fw="CUDA-Q">
+            <div class="fw-head"><span class="font-semibold">CUDA-Q</span><span class="badge badge-warning">Limited</span></div>
+            <p class="text-xs text-secondary" style="margin-top:4px;">NVIDIA's platform for GPU-accelerated quantum–classical kernels.</p>
+            <ul class="fw-feature-list">
+              <li><i data-lucide="check"></i>Multi-GPU state-vector simulation</li>
+              <li><i data-lucide="check"></i>Tight integration with CUDA kernels</li>
+              <li><i data-lucide="x" style="color:var(--status-danger-fg);"></i>No real QPU access in this environment</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Default execution target</div></div>
+            <div class="panel-body stack" style="gap:var(--space-3);">
+              <label class="target-card"><input type="radio" name="target" class="radio" checked><div class="ti"><i data-lucide="cpu"></i></div><div><div class="font-medium text-sm">CPU Simulator</div><div class="text-xs text-tertiary">Exact state-vector, up to ~24 qubits</div></div></label>
+              <label class="target-card"><input type="radio" name="target" class="radio"><div class="ti"><i data-lucide="zap"></i></div><div><div class="font-medium text-sm">GPU Simulator</div><div class="text-xs text-tertiary">CUDA-accelerated, up to ~32 qubits</div></div></label>
+              <label class="target-card"><input type="radio" name="target" class="radio"><div class="ti"><i data-lucide="dices"></i></div><div><div class="font-medium text-sm">Shot-based Simulator</div><div class="text-xs text-tertiary">Sampling noise included, matches hardware statistics</div></div></label>
+              <label class="target-card"><input type="radio" name="target" class="radio"><div class="ti"><i data-lucide="server-cog"></i></div><div><div class="font-medium text-sm">Real Quantum Hardware</div><div class="text-xs text-tertiary">Queued execution — see Backend Selection for providers</div></div></label>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Connection status</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cable"></i>PennyLane Lightning-GPU</span><span class="badge badge-success">Online</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cable"></i>Qiskit Aer</span><span class="badge badge-success">Online</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cable"></i>CUDA-Q runtime</span><span class="badge badge-warning">Degraded</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cable"></i>IBM Quantum (hardware)</span><span class="badge badge-neutral">Not configured</span></div>
+              <div class="callout" style="margin-top:var(--space-4);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative status</div>Connection states are mock values for this prototype; no SDK is actually invoked.</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script>
+  document.querySelectorAll('#fwGrid .fw-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#fwGrid .fw-card').forEach((c) => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+  document.getElementById('saveDefaults').addEventListener('click', function () {
+    const original = this.innerHTML;
+    this.innerHTML = '<i data-lucide="check-circle-2"></i>Saved';
+    window.lucide.createIcons();
+    setTimeout(() => { this.innerHTML = original; window.lucide.createIcons(); }, 1400);
+  });
+</script>
+</body>
+</html>

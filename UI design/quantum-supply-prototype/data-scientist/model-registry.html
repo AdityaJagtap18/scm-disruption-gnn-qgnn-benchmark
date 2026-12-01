@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Model Registry — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Research Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-selection.html"><i data-lucide="git-fork"></i>Model Architecture</a>
+        <a class="sidebar-item" href="model-configuration.html"><i data-lucide="sliders-horizontal"></i>Model Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-configuration.html"><i data-lucide="file-sliders"></i>Experiment Configuration</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="training-diagnostics.html"><i data-lucide="chart-line"></i>Training Diagnostics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="model-evaluation.html"><i data-lucide="gauge"></i>Model Evaluation</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="ablation-study.html"><i data-lucide="flask-round"></i>Ablation Study</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item active" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Model Registry</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Model Registry</h1>
+            <p class="page-subtitle">Registered classical GNN models available to the Supply Chain SME workspace and as a QGNN comparison baseline.</p></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Registered models</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th>Model</th><th>Architecture</th><th>PR-AUC</th><th>Registered</th><th>Stage</th><th></th></tr></thead>
+              <tbody>
+                <tr class="clickable"><td class="font-medium font-mono">sage-3l-h128-v12</td><td>GraphSAGE</td><td class="font-mono">0.812</td><td>2 days ago</td><td><span class="badge badge-success">Production</span></td><td><button class="btn btn-sm">View</button></td></tr>
+                <tr class="clickable"><td class="font-medium font-mono">gat-4h-2l-v7</td><td>GAT</td><td class="font-mono">0.793</td><td>6 days ago</td><td><span class="badge badge-info">Staging</span></td><td><button class="btn btn-sm">View</button></td></tr>
+                <tr class="clickable"><td class="font-medium font-mono">gcn-2l-v9</td><td>GCN</td><td class="font-mono">0.748</td><td>11 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
+                <tr class="clickable"><td class="font-medium font-mono">sage-2l-h64-v5</td><td>GraphSAGE</td><td class="font-mono">0.771</td><td>24 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
+                <tr class="clickable"><td class="font-medium font-mono">gat-8h-3l-v8</td><td>GAT</td><td class="font-mono">0.781</td><td>18 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
+                <tr class="clickable"><td class="font-medium font-mono">gcn-3l-v10</td><td>GCN</td><td class="font-mono">0.739</td><td>9 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Production model</div><span class="font-mono">sage-3l-h128-v12</span> is the classical baseline the Supply Chain SME control tower currently serves predictions from, and the comparison point for the Quantum Engineer's QGNN circuits.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+</body>
+</html>

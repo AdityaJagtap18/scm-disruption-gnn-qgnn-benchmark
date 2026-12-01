@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Feature Engineering — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Operations</a>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Generation</div>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Generator</a>
+        <a class="sidebar-item" href="dataset-configuration.html"><i data-lucide="file-sliders"></i>Dataset Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Graph &amp; Features</div>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a>
+        <a class="sidebar-item active" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-management.html"><i data-lucide="workflow"></i>Pipeline Management</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Validation &amp; Quality</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog</a>
+        <a class="sidebar-item" href="data-lineage.html"><i data-lucide="git-branch"></i>Data Lineage &amp; Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Feature Engineering</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Feature Engineering</h1>
+            <p class="page-subtitle">Derived node and edge features computed for SupplierRisk-QGNN v1.4.</p></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-4);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Feature pipeline</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Feature</th><th>Source</th><th>Transform</th><th>Type</th><th></th></tr></thead>
+                <tbody id="featBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Distribution — <span id="selFeatName">lead_time_days</span></div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="featChart"></canvas></div>
+            <div class="panel-body" style="padding-top:0;">
+              <div class="metric-row"><span class="metric-label">Mean</span><span class="metric-value" id="mMean">—</span></div>
+              <div class="metric-row"><span class="metric-label">Std. dev</span><span class="metric-value" id="mStd">—</span></div>
+              <div class="metric-row"><span class="metric-label">Missing</span><span class="metric-value" id="mMiss">—</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  const features = [
+    { name:'lead_time_days', source:'ERP export', transform:'Standardize (z-score)', type:'numeric', mean:'18.4', std:'6.2', miss:'0.1%' },
+    { name:'cost_index', source:'Synthetic Generator', transform:'Min-max [0,1]', type:'numeric', mean:'0.52', std:'0.19', miss:'0.4%' },
+    { name:'capacity_utilization', source:'Logistics API', transform:'Min-max [0,1]', type:'numeric', mean:'0.71', std:'0.14', miss:'0.0%' },
+    { name:'demand_history_7d', source:'Synthetic Generator', transform:'Rolling mean, 7-period window', type:'time-series', mean:'412.8', std:'133.5', miss:'2.1%' },
+    { name:'certification_status', source:'Supplier registry', transform:'One-hot encode', type:'categorical', mean:'—', std:'—', miss:'0.0%' },
+    { name:'geo_region', source:'Supplier registry', transform:'Target encode', type:'categorical', mean:'—', std:'—', miss:'0.0%' },
+  ];
+  const body = document.getElementById('featBody');
+  body.innerHTML = features.map((f,i) => `<tr class="clickable${i===0?' selected':''}" data-idx="${i}">
+    <td class="font-medium font-mono">${f.name}</td><td>${f.source}</td><td>${f.transform}</td><td><span class="badge badge-neutral">${f.type}</span></td>
+    <td><button class="btn btn-sm">Edit</button></td></tr>`).join('');
+
+  let chart;
+  function select(i) {
+    document.querySelectorAll('#featBody tr').forEach(r => r.classList.remove('selected'));
+    document.querySelector(`#featBody tr[data-idx="${i}"]`).classList.add('selected');
+    const f = features[i];
+    document.getElementById('selFeatName').textContent = f.name;
+    document.getElementById('mMean').textContent = f.mean;
+    document.getElementById('mStd').textContent = f.std;
+    document.getElementById('mMiss').textContent = f.miss;
+    const seed = QSCCharts.mulberry32(i*17+3);
+    const bins = Array.from({length:8}, (_,b)=>b);
+    const data = bins.map(()=>Math.round(seed()*220+20));
+    if (chart) chart.destroy();
+    chart = QSCCharts.bar(document.getElementById('featChart'), bins.map(b=>'bin'+b), data, {color: QSCCharts.palette.accent});
+  }
+  body.addEventListener('click', (e) => {
+    const row = e.target.closest('tr');
+    if (row) select(parseInt(row.getAttribute('data-idx'),10));
+  });
+  select(0);
+</script>
+</body>
+</html>

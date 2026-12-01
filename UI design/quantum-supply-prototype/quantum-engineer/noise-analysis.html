@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Noise &amp; Error Analysis — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
+        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
+        <a class="sidebar-item" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
+        <a class="sidebar-item" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution &amp; Analysis</div>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+        <a class="sidebar-item active" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Noise &amp; Error Analysis</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Noise &amp; Error Analysis</h1>
+            <p class="page-subtitle">Estimate how device noise degrades circuit fidelity relative to an ideal simulation.</p></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 280px 1fr; gap:var(--space-4); margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Noise model</div></div>
+            <div class="panel-body stack" style="gap:var(--space-4);">
+              <div class="field"><label class="field-label">Model</label>
+                <select class="select" id="noiseModel">
+                  <option value="0">None (ideal)</option>
+                  <option value="1" selected>Depolarizing (generic)</option>
+                  <option value="2">Amplitude damping</option>
+                  <option value="3">Device calibration — IBM Eagle r3</option>
+                </select></div>
+              <div class="field"><label class="field-label">1-qubit gate error</label><input class="input" id="e1q" value="0.08%" readonly></div>
+              <div class="field"><label class="field-label">2-qubit gate error</label><input class="input" id="e2q" value="0.9%" readonly></div>
+              <div class="field"><label class="field-label">Readout error</label><input class="input" id="eread" value="2.1%" readonly></div>
+              <div class="field"><label class="field-label">T1 / T2 (μs)</label><input class="input" id="et1" value="187 / 92" readonly></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Estimated fidelity vs. circuit depth</div></div>
+            <div class="panel-body" style="height:280px;"><canvas id="fidelityChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Ideal measurement distribution</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="idealChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Noisy measurement distribution</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="noisyChart"></canvas></div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  const presets = {
+    0: {e1q:'0.00%', e2q:'0.00%', eread:'0.0%', t1:'∞ / ∞', decay: 0.0},
+    1: {e1q:'0.08%', e2q:'0.90%', eread:'2.1%', t1:'187 / 92', decay: 0.018},
+    2: {e1q:'0.05%', e2q:'0.60%', eread:'1.4%', t1:'240 / 130', decay: 0.012},
+    3: {e1q:'0.04%', e2q:'0.70%', eread:'1.1%', t1:'310 / 160', decay: 0.014},
+  };
+  let fidelityChart, idealChart, noisyChart;
+  const labels = Array.from({length:6}, (_,i)=>i.toString(2).padStart(6,'0').slice(0,6)).slice(0,6);
+  const seed = QSCCharts.mulberry32(11);
+  let idealData = [0.34,0.18,0.12,0.08,0.07,0.06];
+  idealData = idealData.concat(Array.from({length: Math.max(0,0)})); // noop keep length
+
+  function render(modelKey) {
+    const p = presets[modelKey];
+    document.getElementById('e1q').value = p.e1q;
+    document.getElementById('e2q').value = p.e2q;
+    document.getElementById('eread').value = p.eread;
+    document.getElementById('et1').value = p.t1;
+
+    const depths = Array.from({length:10}, (_,i)=>(i+1)*4);
+    const fid = depths.map(d => Math.max(0.2, Math.exp(-p.decay * d)));
+    if (fidelityChart) fidelityChart.destroy();
+    fidelityChart = QSCCharts.line(document.getElementById('fidelityChart'), depths, [{label:'Estimated fidelity', data: fid.map(v=>+v.toFixed(3)), color: QSCCharts.palette.accent, fill:true}]);
+
+    if (idealChart) idealChart.destroy();
+    idealChart = QSCCharts.bar(document.getElementById('idealChart'), labels, idealData, {color: QSCCharts.palette.accent});
+
+    const noiseLevel = p.decay * 6;
+    const noisyData = idealData.map((v) => Math.max(0.01, v + (seed()-0.5) * noiseLevel));
+    const sum = noisyData.reduce((a,b)=>a+b,0);
+    const noisyNorm = noisyData.map(v=>+(v/sum).toFixed(3));
+    if (noisyChart) noisyChart.destroy();
+    noisyChart = QSCCharts.bar(document.getElementById('noisyChart'), labels, noisyNorm, {color: QSCCharts.palette.warning});
+  }
+  document.getElementById('noiseModel').addEventListener('change', (e) => render(e.target.value));
+  render('1');
+</script>
+</body>
+</html>

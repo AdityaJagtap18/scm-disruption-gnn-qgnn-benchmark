@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Execution Monitor — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .log-console { background: var(--n-900); color: #d8d3cb; border-radius: var(--radius-md); padding: var(--space-4); font-family: var(--font-mono); font-size: 12px; line-height: 1.8; height: 220px; overflow-y: auto; }
+  .log-console .lt { color: #948c7e; margin-right: 8px; }
+  .log-console .lok { color: #7fd99a; }
+  .log-console .lwarn { color: #e8c074; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
+        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
+        <a class="sidebar-item" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
+        <a class="sidebar-item" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution &amp; Analysis</div>
+        <a class="sidebar-item active" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Execution Monitor</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Execution Monitor</h1>
+            <p class="page-subtitle">Live status of queued, running and completed quantum circuit executions.</p></div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="loader-2"></i>Running</div><div class="stat-value">1</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Queued</div><div class="stat-value">2</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="zap"></i>GPU utilization</div><div class="stat-value">71%</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="memory-stick"></i>Memory used</div><div class="stat-value">4.8 GB</div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Job queue</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th>Job</th><th>Circuit</th><th>Backend</th><th>Progress</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="font-mono">job_4471</td><td>angle-enc-ring-v4</td><td>GPU Simulator</td>
+                  <td style="width:220px;"><div class="progress"><div class="progress-bar" style="width:64%;"></div></div><span class="text-xs text-tertiary">Epoch 640/1000 shots batch</span></td>
+                  <td><span class="badge badge-info">Running</span></td>
+                </tr>
+                <tr>
+                  <td class="font-mono">job_4472</td><td>noise-aware-v1</td><td>CPU Simulator</td>
+                  <td style="width:220px;"><div class="progress"><div class="progress-bar" style="width:0%;"></div></div><span class="text-xs text-tertiary">Waiting for GPU job</span></td>
+                  <td><span class="badge badge-neutral">Queued</span></td>
+                </tr>
+                <tr>
+                  <td class="font-mono">job_4473</td><td>all-to-all-v3</td><td>Shot-based Sim.</td>
+                  <td style="width:220px;"><div class="progress"><div class="progress-bar" style="width:0%;"></div></div><span class="text-xs text-tertiary">Position 2 in queue</span></td>
+                  <td><span class="badge badge-neutral">Queued</span></td>
+                </tr>
+                <tr>
+                  <td class="font-mono">job_4470</td><td>amp-enc-linear-v2</td><td>GPU Simulator</td>
+                  <td style="width:220px;"><div class="progress"><div class="progress-bar success" style="width:100%;"></div></div><span class="text-xs text-tertiary">Completed in 1.9s</span></td>
+                  <td><span class="badge badge-success">Completed</span></td>
+                </tr>
+                <tr>
+                  <td class="font-mono">job_4469</td><td>cudaq-hw-efficient-v7</td><td>CUDA-Q (GPU)</td>
+                  <td style="width:220px;"><div class="progress"><div class="progress-bar warning" style="width:38%;"></div></div><span class="text-xs text-tertiary">Timed out — partial shots</span></td>
+                  <td><span class="badge badge-danger">Failed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Resource usage</div></div>
+            <div class="panel-body stack" style="gap:var(--space-4);">
+              <div><div class="row justify-between text-xs text-secondary" style="margin-bottom:4px;"><span>GPU utilization</span><span>71%</span></div><div class="progress"><div class="progress-bar" style="width:71%;"></div></div></div>
+              <div><div class="row justify-between text-xs text-secondary" style="margin-bottom:4px;"><span>GPU memory (4.8 / 16 GB)</span><span>30%</span></div><div class="progress"><div class="progress-bar" style="width:30%;"></div></div></div>
+              <div><div class="row justify-between text-xs text-secondary" style="margin-bottom:4px;"><span>Host memory</span><span>18%</span></div><div class="progress"><div class="progress-bar" style="width:18%;"></div></div></div>
+              <div><div class="row justify-between text-xs text-secondary" style="margin-bottom:4px;"><span>Queue depth</span><span>2 jobs</span></div><div class="progress"><div class="progress-bar warning" style="width:40%;"></div></div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Execution log — job_4471</div></div>
+            <div class="panel-body">
+              <div class="log-console" id="logConsole">
+                <div><span class="lt">10:41:02</span>Compiling circuit (6 qubits, depth 24)…</div>
+                <div><span class="lt">10:41:02</span><span class="lok">✓</span> Transpilation complete — depth 24 → 19</div>
+                <div><span class="lt">10:41:03</span>Allocating GPU state vector (2^6 amplitudes)…</div>
+                <div><span class="lt">10:41:03</span><span class="lok">✓</span> Backend ready: GPU Simulator (CUDA)</div>
+                <div><span class="lt">10:41:03</span>Running shot batch 1/8 (1,024 shots)…</div>
+                <div><span class="lt">10:41:04</span><span class="lwarn">⚠</span> Shot batch 3 retried after transient allocation warning</div>
+                <div><span class="lt">10:41:04</span>Running shot batch 6/8 (1,024 shots)…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+</body>
+</html>

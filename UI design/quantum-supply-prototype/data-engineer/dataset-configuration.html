@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dataset Configuration — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Operations</a>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Generation</div>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Generator</a>
+        <a class="sidebar-item active" href="dataset-configuration.html"><i data-lucide="file-sliders"></i>Dataset Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Graph &amp; Features</div>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-management.html"><i data-lucide="workflow"></i>Pipeline Management</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Validation &amp; Quality</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog</a>
+        <a class="sidebar-item" href="data-lineage.html"><i data-lucide="git-branch"></i>Data Lineage &amp; Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Dataset Configuration</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Dataset Configuration</h1>
+            <p class="page-subtitle">Define splits, target label and export format for SupplierRisk-QGNN v1.4.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary"><i data-lucide="save"></i>Save configuration</button></div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Train / validation / test split</div></div>
+            <div class="panel-body stack" style="gap:var(--space-4);">
+              <div class="field"><label class="field-label">Split strategy</label><select class="select"><option>Temporal (chronological)</option><option>Random</option><option>Stratified by risk label</option></select></div>
+              <div>
+                <div class="row justify-between text-xs text-secondary" style="margin-bottom:6px;"><span>Train 70%</span><span>Validation 15%</span><span>Test 15%</span></div>
+                <div class="progress" style="height:10px;"><div style="display:flex;width:100%;height:100%;">
+                  <div style="width:70%;background:var(--accent-500);"></div><div style="width:15%;background:var(--accent-300);"></div><div style="width:15%;background:var(--n-300);"></div>
+                </div></div>
+              </div>
+              <div class="field"><label class="field-label">Target label</label><select class="select"><option>supplier_disruption_next_period (binary)</option><option>demand_shortfall (binary)</option><option>risk_score (continuous)</option></select></div>
+              <div class="field"><label class="field-label">Negative sampling ratio</label><select class="select"><option>1:8 (matches natural imbalance)</option><option>1:4</option><option>1:1 (balanced)</option></select></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Feature selection</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th style="width:36px;"></th><th>Feature</th><th>Type</th></tr></thead>
+                <tbody>
+                  <tr><td><input type="checkbox" class="checkbox" checked></td><td>lead_time_days</td><td class="text-tertiary">numeric</td></tr>
+                  <tr><td><input type="checkbox" class="checkbox" checked></td><td>cost_index</td><td class="text-tertiary">numeric</td></tr>
+                  <tr><td><input type="checkbox" class="checkbox" checked></td><td>capacity_utilization</td><td class="text-tertiary">numeric</td></tr>
+                  <tr><td><input type="checkbox" class="checkbox" checked></td><td>demand_history_7d</td><td class="text-tertiary">time-series</td></tr>
+                  <tr><td><input type="checkbox" class="checkbox" checked></td><td>certification_status</td><td class="text-tertiary">categorical</td></tr>
+                  <tr><td><input type="checkbox" class="checkbox"></td><td>geo_region</td><td class="text-tertiary">categorical</td></tr>
+                  <tr><td><input type="checkbox" class="checkbox"></td><td>contract_value_usd</td><td class="text-tertiary">numeric</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Export format</div></div>
+          <div class="panel-body row row-wrap gap-3">
+            <label class="target-card" style="flex:1; min-width:200px;"><input type="radio" name="fmt" class="radio" checked><div><div class="font-medium text-sm">PyTorch Geometric (.pt)</div><div class="text-xs text-tertiary">For classical GraphSAGE/GAT/GCN</div></div></label>
+            <label class="target-card" style="flex:1; min-width:200px;"><input type="radio" name="fmt" class="radio"><div><div class="font-medium text-sm">DGL (.bin)</div><div class="text-xs text-tertiary">Deep Graph Library format</div></div></label>
+            <label class="target-card" style="flex:1; min-width:200px;"><input type="radio" name="fmt" class="radio"><div><div class="font-medium text-sm">Parquet + edge list (.parquet)</div><div class="text-xs text-tertiary">Framework-agnostic tabular export</div></div></label>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+</body>
+</html>

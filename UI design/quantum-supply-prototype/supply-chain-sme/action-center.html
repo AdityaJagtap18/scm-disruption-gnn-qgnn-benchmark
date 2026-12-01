@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Action Center — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Control Tower</a>
+        <a class="sidebar-item" href="supplier-risk.html"><i data-lucide="shield-alert"></i>Supplier Risk</a>
+        <a class="sidebar-item" href="supply-chain-graph.html"><i data-lucide="share-2"></i>Supply Chain Graph</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-items.html"><i data-lucide="package"></i>Inventory &amp; Items</a>
+        <a class="sidebar-item" href="purchase-orders.html"><i data-lucide="file-text"></i>Purchase Orders</a>
+        <a class="sidebar-item" href="plants-orders.html"><i data-lucide="factory"></i>Plants &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-planner.html"><i data-lucide="split"></i>Scenario Planner</a>
+        <a class="sidebar-item active" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Action Center</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Action Center</h1>
+            <p class="page-subtitle">Recommended mitigations for current disruption risks, with estimated business impact.</p></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Pending recommendations (4)</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="pendingTable">
+              <thead><tr><th>Recommendation</th><th>Related to</th><th>Est. impact</th><th>Confidence</th><th></th></tr></thead>
+              <tbody>
+                <tr data-id="1"><td class="font-medium">Dual-source RM-2201 from Delta Precision</td><td>Meridian Castings</td><td>Reduces exposure by $0.9M</td><td><span class="badge badge-success">High</span></td>
+                  <td><div class="row gap-2"><button class="btn btn-sm approve-btn"><i data-lucide="check"></i>Approve</button><button class="btn btn-sm btn-ghost reject-btn"><i data-lucide="x"></i>Reject</button></div></td></tr>
+                <tr data-id="2"><td class="font-medium">Expedite PO-88214 via air freight</td><td>Tidewater Polymers</td><td>Cuts delay from 9d to 3d, +$40K cost</td><td><span class="badge badge-success">High</span></td>
+                  <td><div class="row gap-2"><button class="btn btn-sm approve-btn"><i data-lucide="check"></i>Approve</button><button class="btn btn-sm btn-ghost reject-btn"><i data-lucide="x"></i>Reject</button></div></td></tr>
+                <tr data-id="3"><td class="font-medium">Increase safety stock for CP-0987 by 20%</td><td>Tidewater Polymers</td><td>Covers 2 additional weeks of demand</td><td><span class="badge badge-warning">Medium</span></td>
+                  <td><div class="row gap-2"><button class="btn btn-sm approve-btn"><i data-lucide="check"></i>Approve</button><button class="btn btn-sm btn-ghost reject-btn"><i data-lucide="x"></i>Reject</button></div></td></tr>
+                <tr data-id="4"><td class="font-medium">Open qualification for alternate circuit supplier</td><td>Union Circuit Co.</td><td>Long-term risk reduction, 6-8 week lead time</td><td><span class="badge badge-warning">Medium</span></td>
+                  <td><div class="row gap-2"><button class="btn btn-sm approve-btn"><i data-lucide="check"></i>Approve</button><button class="btn btn-sm btn-ghost reject-btn"><i data-lucide="x"></i>Reject</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Decision history</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="historyTable">
+              <thead><tr><th>Recommendation</th><th>Related to</th><th>Decision</th><th>Decided by</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr><td>Reroute shipments for Northbridge Alloys via secondary carrier</td><td>Northbridge Alloys</td><td><span class="badge badge-success">Approved</span></td><td>A. Shah</td><td>Nov 28</td></tr>
+                <tr><td>Pause new orders to high-risk supplier Omicron Metals</td><td>Omicron Metals</td><td><span class="badge badge-danger">Rejected</span></td><td>A. Shah</td><td>Nov 24</td></tr>
+                <tr><td>Increase buffer stock for FG-5502</td><td>Northbridge Alloys</td><td><span class="badge badge-success">Approved</span></td><td>R. Melendez</td><td>Nov 19</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script>
+  document.getElementById('pendingTable').addEventListener('click', (e) => {
+    const row = e.target.closest('tr');
+    if (!row) return;
+    const approve = e.target.closest('.approve-btn');
+    const reject = e.target.closest('.reject-btn');
+    if (!approve && !reject) return;
+    const historyBody = document.querySelector('#historyTable tbody');
+    const cells = row.querySelectorAll('td');
+    const name = cells[0].textContent, related = cells[1].textContent;
+    const badge = approve ? '<span class="badge badge-success">Approved</span>' : '<span class="badge badge-danger">Rejected</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${name}</td><td>${related}</td><td>${badge}</td><td>You</td><td>Today</td>`;
+    historyBody.prepend(tr);
+    row.remove();
+    const header = document.querySelector('#pendingTable').closest('.panel').querySelector('.section-title');
+    const remaining = document.querySelectorAll('#pendingTable tbody tr').length;
+    header.textContent = `Pending recommendations (${remaining})`;
+  });
+</script>
+</body>
+</html>

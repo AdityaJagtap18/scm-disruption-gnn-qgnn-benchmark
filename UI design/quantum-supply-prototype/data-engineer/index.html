@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data Operations Overview — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item active" href="index.html"><i data-lucide="layout-dashboard"></i>Data Operations</a>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Generation</div>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Generator</a>
+        <a class="sidebar-item" href="dataset-configuration.html"><i data-lucide="file-sliders"></i>Dataset Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Graph &amp; Features</div>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-management.html"><i data-lucide="workflow"></i>Pipeline Management</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Validation &amp; Quality</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog</a>
+        <a class="sidebar-item" href="data-lineage.html"><i data-lucide="git-branch"></i>Data Lineage &amp; Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Data Operations</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Data Operations Overview</h1>
+            <p class="page-subtitle">Status of synthetic generation, graph construction and data quality across the SupplierRisk-QGNN dataset.</p></div>
+          <div class="page-header-actions"><a class="btn btn-primary" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>New synthetic dataset</a></div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Nodes (current dataset)</div><div class="stat-value">2,670</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="share-2"></i>Edges</div><div class="stat-value">7,675</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="calendar-range"></i>Time periods</div><div class="stat-value">104</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="shield-check"></i>Validation status</div><div class="stat-value" style="font-size:17px;">Passed</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel col-span-2">
+            <div class="panel-header"><div class="section-title">Recent pipeline runs</div><a class="btn btn-sm btn-ghost" href="pipeline-management.html">Open Pipelines <i data-lucide="arrow-right"></i></a></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Pipeline</th><th>Stage</th><th>Duration</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr class="clickable"><td class="font-medium">scm-gen-v1.4</td><td>Graph construction</td><td>4m 12s</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr class="clickable"><td class="font-medium">feature-eng-v1.4</td><td>Feature engineering</td><td>1m 48s</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr class="clickable"><td class="font-medium">validation-v1.4</td><td>Data quality checks</td><td>0m 36s</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr class="clickable"><td class="font-medium">scm-gen-v1.5-rc</td><td>Synthetic generation</td><td>—</td><td><span class="badge badge-info">Running</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Node type breakdown</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="nodeDonut"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Class balance (disruption label)</div></div>
+            <div class="panel-body" style="height:190px;"><canvas id="classBar"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Dataset growth over versions</div></div>
+            <div class="panel-body" style="height:190px;"><canvas id="growthLine"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">This week</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="wand-sparkles"></i>Datasets generated</span><span class="metric-value">3</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="workflow"></i>Pipeline runs</span><span class="metric-value">14</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="triangle-alert"></i>Validation warnings</span><span class="metric-value">2</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="library"></i>Catalog versions</span><span class="metric-value">6</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative data</div>Figures on this page are mock values for prototyping and are not produced by a real data pipeline.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  QSCCharts.doughnut(document.getElementById('nodeDonut'), ['Suppliers','Manufacturers','Distributors','Retailers'], [1120,420,560,570], ['#2f71b0','#5a4fc4','#c17a3b','#1e7a46']);
+  QSCCharts.bar(document.getElementById('classBar'), ['No disruption','Disruption'], [2301,369], {color:[QSCCharts.palette.accent, QSCCharts.palette.danger]});
+  QSCCharts.line(document.getElementById('growthLine'), ['v1.1','v1.2','v1.3','v1.4'], [{label:'Nodes', data:[1840,2210,2480,2670], fill:true}]);
+</script>
+</body>
+</html>

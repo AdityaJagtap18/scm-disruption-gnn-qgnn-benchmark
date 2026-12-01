@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Model Evaluation — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .cm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-width: 340px; }
+  .cm-cell { border-radius: var(--radius-sm); padding: var(--space-4); text-align: center; }
+  .cm-cell .cm-val { font-size: 24px; font-weight: 700; font-family: var(--font-mono); }
+  .cm-cell .cm-label { font-size: 11px; color: var(--text-secondary); margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Research Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-selection.html"><i data-lucide="git-fork"></i>Model Architecture</a>
+        <a class="sidebar-item" href="model-configuration.html"><i data-lucide="sliders-horizontal"></i>Model Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-configuration.html"><i data-lucide="file-sliders"></i>Experiment Configuration</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="training-diagnostics.html"><i data-lucide="chart-line"></i>Training Diagnostics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item active" href="model-evaluation.html"><i data-lucide="gauge"></i>Model Evaluation</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="ablation-study.html"><i data-lucide="flask-round"></i>Ablation Study</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Model Evaluation</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Model Evaluation</h1>
+            <p class="page-subtitle">sage-3l-h128-v12 — evaluated on the held-out test split (15%, 401 nodes).</p></div>
+        </div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="target"></i>PR-AUC</div><div class="stat-value">0.812</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="activity"></i>ROC-AUC</div><div class="stat-value">0.934</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="crosshair"></i>Precision</div><div class="stat-value">0.764</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="locate-fixed"></i>Recall</div><div class="stat-value">0.701</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="scale"></i>F1-score</div><div class="stat-value">0.731</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Confusion matrix</div></div>
+            <div class="panel-body">
+              <div class="cm-grid">
+                <div class="cm-cell" style="background:var(--status-success-bg);"><div class="cm-val">338</div><div class="cm-label">True Negative</div></div>
+                <div class="cm-cell" style="background:var(--status-danger-bg);"><div class="cm-val">16</div><div class="cm-label">False Positive</div></div>
+                <div class="cm-cell" style="background:var(--status-danger-bg);"><div class="cm-val">14</div><div class="cm-label">False Negative</div></div>
+                <div class="cm-cell" style="background:var(--status-success-bg);"><div class="cm-val">33</div><div class="cm-label">True Positive</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Precision–Recall curve</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="prChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">ROC curve</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="rocChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Training curves (final run)</div></div>
+          <div class="panel-body" style="height:240px;"><canvas id="curveChart"></canvas></div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  const rec = Array.from({length:11}, (_,i)=>i/10);
+  const prec = rec.map(r => +(0.95 - 0.5*r*r).toFixed(3));
+  QSCCharts.line(document.getElementById('prChart'), rec, [{label:'Precision', data: prec, color: QSCCharts.palette.accent, fill:true}], { options:{ scales:{ x:{title:{display:true,text:'Recall'}}, y:{title:{display:true,text:'Precision'}} } } });
+
+  const fpr = Array.from({length:11}, (_,i)=>i/10);
+  const tpr = fpr.map(f => +(Math.sqrt(f) * 0.9 + f*0.1).toFixed(3));
+  QSCCharts.line(document.getElementById('rocChart'), fpr, [
+    {label:'Model', data: tpr, color: QSCCharts.palette.accent, fill:true},
+    {label:'Random', data: fpr, color: QSCCharts.palette.neutral},
+  ], { options:{ scales:{ x:{title:{display:true,text:'False Positive Rate'}}, y:{title:{display:true,text:'True Positive Rate'}} } } });
+
+  const epochs = Array.from({length:87}, (_,i)=>i+1);
+  const seed = QSCCharts.mulberry32(9);
+  let tl=1.1, vl=1.15;
+  QSCCharts.line(document.getElementById('curveChart'), epochs, [
+    {label:'Train loss', data: epochs.map(()=>{tl=Math.max(0.15,tl*0.965+(seed()-0.5)*0.02);return +tl.toFixed(3);}), color: QSCCharts.palette.accent},
+    {label:'Val loss', data: epochs.map(()=>{vl=Math.max(0.19,vl*0.962+(seed()-0.5)*0.025);return +vl.toFixed(3);}), color: QSCCharts.palette.warning},
+  ]);
+</script>
+</body>
+</html>

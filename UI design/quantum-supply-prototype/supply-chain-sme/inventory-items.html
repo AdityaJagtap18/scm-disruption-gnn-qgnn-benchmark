@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inventory &amp; Items — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Control Tower</a>
+        <a class="sidebar-item" href="supplier-risk.html"><i data-lucide="shield-alert"></i>Supplier Risk</a>
+        <a class="sidebar-item" href="supply-chain-graph.html"><i data-lucide="share-2"></i>Supply Chain Graph</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item active" href="inventory-items.html"><i data-lucide="package"></i>Inventory &amp; Items</a>
+        <a class="sidebar-item" href="purchase-orders.html"><i data-lucide="file-text"></i>Purchase Orders</a>
+        <a class="sidebar-item" href="plants-orders.html"><i data-lucide="factory"></i>Plants &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-planner.html"><i data-lucide="split"></i>Scenario Planner</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Inventory &amp; Items</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Inventory &amp; Items</h1>
+            <p class="page-subtitle">Stock levels and at-risk SKUs across the network.</p></div>
+          <div class="page-header-actions"><div class="segmented" id="filterSeg"><button class="active" data-seg-target="all">All</button><button data-seg-target="atrisk">At risk</button></div></div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="package"></i>Total SKUs</div><div class="stat-value">1,842</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="triangle-alert"></i>At-risk SKUs</div><div class="stat-value">38</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="warehouse"></i>Avg. days of supply</div><div class="stat-value">24.6</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="circle-off"></i>Stockouts (30d)</div><div class="stat-value">6</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel col-span-2">
+            <div class="panel-header"><div class="section-title">Items</div></div>
+            <div class="panel-body-flush">
+              <table class="table" id="itemsTable">
+                <thead><tr><th>SKU</th><th>Category</th><th>On hand</th><th>Days of supply</th><th>Linked supplier</th><th>Status</th></tr></thead>
+                <tbody id="itemsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Inventory by category</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="catChart"></canvas></div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  const items = [
+    { sku:'RM-2201', cat:'Raw material', onHand:4200, dos:11, supplier:'Meridian Castings', risk:true },
+    { sku:'CP-0987', cat:'Component', onHand:980, dos:8, supplier:'Tidewater Polymers', risk:true },
+    { sku:'CP-1140', cat:'Component', onHand:3400, dos:34, supplier:'Union Circuit Co.', risk:false },
+    { sku:'FG-5502', cat:'Finished good', onHand:1120, dos:19, supplier:'Northbridge Alloys', risk:false },
+    { sku:'RM-2305', cat:'Raw material', onHand:210, dos:4, supplier:'Meridian Castings', risk:true },
+    { sku:'FG-5511', cat:'Finished good', onHand:7600, dos:52, supplier:'Cascade Fasteners', risk:false },
+  ];
+  const body = document.getElementById('itemsBody');
+  function render(filter) {
+    const rows = filter === 'atrisk' ? items.filter(i=>i.risk) : items;
+    body.innerHTML = rows.map(i => `<tr><td class="font-mono font-medium">${i.sku}</td><td>${i.cat}</td><td class="font-mono">${i.onHand.toLocaleString()}</td>
+      <td class="font-mono">${i.dos}d</td><td>${i.supplier}</td><td>${i.risk ? '<span class="badge badge-danger">At risk</span>' : '<span class="badge badge-success">Healthy</span>'}</td></tr>`).join('');
+  }
+  window.addEventListener('qsc:segment-change', (e) => { if (e.detail.group==='filterSeg') render(e.detail.target); });
+  render('all');
+  QSCCharts.doughnut(document.getElementById('catChart'), ['Raw materials','Components','Finished goods'], [40,35,25], ['#2f71b0','#5a4fc4','#c17a3b']);
+</script>
+</body>
+</html>

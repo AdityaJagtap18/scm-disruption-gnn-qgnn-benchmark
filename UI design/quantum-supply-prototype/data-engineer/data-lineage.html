@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data Lineage &amp; Monitoring — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .lineage-flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: var(--space-2) 0; }
+  .lineage-node { min-width: 200px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-4); background: var(--n-0); cursor: pointer; transition: border-color 120ms ease; }
+  .lineage-node:hover, .lineage-node.active { border-color: var(--accent-400); box-shadow: 0 0 0 3px var(--accent-100); }
+  .lineage-node .ln-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--accent-50); color: var(--accent-600); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-3); }
+  .lineage-node .ln-icon svg { width: 16px; height: 16px; }
+  .lineage-arrow { display: flex; align-items: center; justify-content: center; width: 48px; flex-shrink: 0; color: var(--text-tertiary); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Operations</a>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Generation</div>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Generator</a>
+        <a class="sidebar-item" href="dataset-configuration.html"><i data-lucide="file-sliders"></i>Dataset Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Graph &amp; Features</div>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-management.html"><i data-lucide="workflow"></i>Pipeline Management</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Validation &amp; Quality</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog</a>
+        <a class="sidebar-item active" href="data-lineage.html"><i data-lucide="git-branch"></i>Data Lineage &amp; Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Data Lineage &amp; Monitoring</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Data Lineage &amp; Monitoring</h1>
+            <p class="page-subtitle">Trace SupplierRisk-QGNN v1.4 from its source configuration to the published dataset.</p></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Lineage</div></div>
+          <div class="panel-body">
+            <div class="lineage-flow" id="lineageFlow"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Stage detail</div></div>
+            <div class="panel-body" id="stageDetail"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Monitoring — freshness &amp; drift</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Last regenerated</span><span class="metric-value">2 hours ago</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="refresh-cw"></i>Regeneration cadence</span><span class="metric-value">Weekly</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="trending-up"></i>Feature drift (vs. v1.3)</span><span class="metric-value">Low</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="users"></i>Downstream consumers</span><span class="metric-value">3 experiments, 1 QGNN run</span></div>
+              <div class="callout" style="margin-top:var(--space-4);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative lineage</div>Stages and timestamps are mock values for this prototype.</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script>
+  const stages = [
+    { icon:'sliders-horizontal', title:'Source configuration', detail:'Synthetic Generator parameters: 120 suppliers, 45 manufacturers, 60 distributors, 60 retailers, seed 42, 104 periods.' },
+    { icon:'wand-sparkles', title:'Synthetic generation', detail:'Raw graph + time-series generated from the configuration — 2,670 nodes, 7,675 edges across 104 periods.' },
+    { icon:'table-properties', title:'Feature engineering', detail:'Node/edge features computed: lead time, cost index, capacity, demand history, certification status.' },
+    { icon:'share-2', title:'Graph construction', detail:'Multi-tier graph assembled and validated — see Graph Construction Studio for the interactive view.' },
+    { icon:'shield-check', title:'Validation', detail:'Schema, orphan-node, duplicate-edge and class-balance checks — passed with 2 warnings.' },
+    { icon:'library', title:'Published dataset', detail:'SupplierRisk-QGNN v1.4 published to the Dataset Catalog, consumed by 3 classical experiments and 1 QGNN run.' },
+  ];
+  const flow = document.getElementById('lineageFlow');
+  flow.innerHTML = stages.map((s,i) => `
+    ${i>0 ? '<div class="lineage-arrow"><i data-lucide="arrow-right"></i></div>' : ''}
+    <div class="lineage-node${i===5?' active':''}" data-idx="${i}">
+      <div class="ln-icon"><i data-lucide="${s.icon}"></i></div>
+      <div class="font-semibold text-sm">${s.title}</div>
+    </div>`).join('');
+
+  function showStage(i) {
+    document.querySelectorAll('.lineage-node').forEach(n => n.classList.remove('active'));
+    document.querySelector(`.lineage-node[data-idx="${i}"]`).classList.add('active');
+    document.getElementById('stageDetail').innerHTML = `<div class="font-semibold" style="margin-bottom:6px;">${stages[i].title}</div><p class="text-sm text-secondary">${stages[i].detail}</p>`;
+  }
+  flow.addEventListener('click', (e) => {
+    const node = e.target.closest('.lineage-node');
+    if (node) showStage(parseInt(node.getAttribute('data-idx'), 10));
+  });
+  window.lucide.createIcons();
+  showStage(5);
+</script>
+</body>
+</html>

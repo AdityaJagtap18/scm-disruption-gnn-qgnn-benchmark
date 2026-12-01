@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Backend Selection — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
+        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
+        <a class="sidebar-item" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
+        <a class="sidebar-item active" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution &amp; Analysis</div>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Backend Selection</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Backend Selection</h1>
+            <p class="page-subtitle">Choose where circuits in this project execute — from local simulators to queued real hardware.</p></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Available backends</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th>Backend</th><th>Type</th><th>Max qubits</th><th>Queue</th><th>Est. cost / run</th><th>Noise</th><th></th></tr></thead>
+              <tbody id="backendBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Simulator vs. hardware</div>Simulator metrics (runtime, memory) are reproducible and noise-free unless a noise model is explicitly attached.
+          Real hardware adds queue time, calibration drift and gate/readout error that vary run to run — treat simulator results as an upper bound on achievable fidelity.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script>
+  const backends = [
+    {name:'GPU Simulator (CUDA)', type:'Simulator', qubits:32, queue:'None', cost:'$0.00', noise:'None (ideal)', active:true},
+    {name:'CPU Simulator', type:'Simulator', qubits:24, queue:'None', cost:'$0.00', noise:'None (ideal)', active:false},
+    {name:'Shot-based Simulator', type:'Simulator', qubits:28, queue:'None', cost:'$0.00', noise:'Sampling only', active:false},
+    {name:'IBM Quantum — Eagle r3', type:'Real hardware', qubits:127, queue:'~12 min', cost:'$0.38 / 1k shots', noise:'Device-calibrated', active:false},
+    {name:'IonQ — Aria', type:'Real hardware', qubits:25, queue:'~40 min', cost:'$1.10 / 1k shots', noise:'Device-calibrated', active:false},
+  ];
+  document.getElementById('backendBody').innerHTML = backends.map((b,i) => `
+    <tr class="clickable${b.active?' selected':''}" data-idx="${i}">
+      <td class="font-medium">${b.name}</td>
+      <td><span class="badge ${b.type==='Simulator'?'badge-info':'badge-warning'}">${b.type}</span></td>
+      <td class="font-mono">${b.qubits}</td>
+      <td>${b.queue}</td>
+      <td class="font-mono">${b.cost}</td>
+      <td>${b.noise}</td>
+      <td>${b.active ? '<span class="badge badge-success">Active</span>' : '<button class="btn btn-sm">Select</button>'}</td>
+    </tr>`).join('');
+
+  document.getElementById('backendBody').addEventListener('click', (e) => {
+    const row = e.target.closest('tr');
+    if (!row) return;
+    document.querySelectorAll('#backendBody tr').forEach(r => { r.classList.remove('selected'); r.querySelector('td:last-child').innerHTML = '<button class="btn btn-sm">Select</button>'; });
+    row.classList.add('selected');
+    row.querySelector('td:last-child').innerHTML = '<span class="badge badge-success">Active</span>';
+  });
+</script>
+</body>
+</html>

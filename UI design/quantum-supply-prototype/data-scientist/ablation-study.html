@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ablation Study — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Research Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-selection.html"><i data-lucide="git-fork"></i>Model Architecture</a>
+        <a class="sidebar-item" href="model-configuration.html"><i data-lucide="sliders-horizontal"></i>Model Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-configuration.html"><i data-lucide="file-sliders"></i>Experiment Configuration</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="training-diagnostics.html"><i data-lucide="chart-line"></i>Training Diagnostics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="model-evaluation.html"><i data-lucide="gauge"></i>Model Evaluation</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item active" href="ablation-study.html"><i data-lucide="flask-round"></i>Ablation Study</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Ablation Study</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Ablation Study</h1>
+            <p class="page-subtitle">Component-by-component impact on GraphSAGE's PR-AUC, SupplierRisk-QGNN v1.4.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary"><i data-lucide="flask-round"></i>Run new ablation</button></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">PR-AUC by configuration</div></div>
+          <div class="panel-body" style="height:280px;"><canvas id="ablationChart"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Configurations</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th>Configuration</th><th>PR-AUC</th><th>Δ vs. full model</th></tr></thead>
+              <tbody>
+                <tr><td class="font-medium">Full model (3 layers, demand history, cert. status)</td><td class="font-mono">0.812</td><td class="font-mono">—</td></tr>
+                <tr><td>Without demand_history_7d</td><td class="font-mono">0.774</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.038</td></tr>
+                <tr><td>Without certification_status</td><td class="font-mono">0.798</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.014</td></tr>
+                <tr><td>2 layers instead of 3</td><td class="font-mono">0.789</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.023</td></tr>
+                <tr><td>Max-pool instead of mean aggregator</td><td class="font-mono">0.803</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.009</td></tr>
+                <tr><td>No dropout</td><td class="font-mono">0.795</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.017</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  QSCCharts.bar(document.getElementById('ablationChart'),
+    ['Full model','No demand_history','No cert_status','2 layers','Max-pool agg.','No dropout'],
+    [0.812,0.774,0.798,0.789,0.803,0.795],
+    { color: [QSCCharts.palette.accent, QSCCharts.palette.danger, QSCCharts.palette.warning, QSCCharts.palette.warning, QSCCharts.palette.warning, QSCCharts.palette.warning] });
+</script>
+</body>
+</html>

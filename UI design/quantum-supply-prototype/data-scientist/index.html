@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Research Overview — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item active" href="index.html"><i data-lucide="layout-dashboard"></i>Research Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-selection.html"><i data-lucide="git-fork"></i>Model Architecture</a>
+        <a class="sidebar-item" href="model-configuration.html"><i data-lucide="sliders-horizontal"></i>Model Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-configuration.html"><i data-lucide="file-sliders"></i>Experiment Configuration</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="training-diagnostics.html"><i data-lucide="chart-line"></i>Training Diagnostics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="model-evaluation.html"><i data-lucide="gauge"></i>Model Evaluation</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="ablation-study.html"><i data-lucide="flask-round"></i>Ablation Study</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Research Overview</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Research Overview</h1>
+            <p class="page-subtitle">Classical GraphSAGE/GAT/GCN baselines for SupplierRisk-QGNN — the comparison point for the quantum model.</p></div>
+          <div class="page-header-actions"><a class="btn btn-primary" href="experiment-configuration.html"><i data-lucide="flask-conical"></i>New experiment</a></div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="flask-conical"></i>Experiments run</div><div class="stat-value">38</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="trophy"></i>Best PR-AUC</div><div class="stat-value">0.812</div><div class="stat-delta"><span class="text-tertiary" style="font-weight:500;">GraphSAGE, 3 layers</span></div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="library"></i>Registered models</div><div class="stat-value">6</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="cpu"></i>GPU hours (30d)</div><div class="stat-value">41.2</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel col-span-2">
+            <div class="panel-header"><div class="section-title">Recent experiments</div><a class="btn btn-sm btn-ghost" href="experiment-comparison.html">Compare all <i data-lucide="arrow-right"></i></a></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Experiment</th><th>Architecture</th><th>PR-AUC</th><th>ROC-AUC</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr class="clickable"><td class="font-medium">sage-3l-h128-v12</td><td>GraphSAGE</td><td class="font-mono">0.812</td><td class="font-mono">0.934</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr class="clickable"><td class="font-medium">gat-4h-2l-v7</td><td>GAT</td><td class="font-mono">0.793</td><td class="font-mono">0.921</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr class="clickable"><td class="font-medium">gcn-2l-v9</td><td>GCN</td><td class="font-mono">0.748</td><td class="font-mono">0.902</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr class="clickable"><td class="font-medium">sage-4l-h256-v13</td><td>GraphSAGE</td><td class="font-mono">—</td><td class="font-mono">—</td><td><span class="badge badge-info">Running</span></td></tr>
+                  <tr class="clickable"><td class="font-medium">gat-8h-3l-v8</td><td>GAT</td><td class="font-mono">0.781</td><td class="font-mono">0.915</td><td><span class="badge badge-success">Completed</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Architecture usage</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="archDonut"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">PR-AUC by architecture (best run)</div></div>
+            <div class="panel-body" style="height:190px;"><canvas id="prAucBar"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">PR-AUC across versions</div></div>
+            <div class="panel-body" style="height:190px;"><canvas id="versionLine"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">This week</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="flask-conical"></i>Experiments launched</span><span class="metric-value">9</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="target"></i>Sweeps completed</span><span class="metric-value">2</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="flask-round"></i>Ablations run</span><span class="metric-value">5</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="library"></i>Models promoted</span><span class="metric-value">1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative data</div>Metrics shown are example results for this prototype, not output from a trained model.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  QSCCharts.doughnut(document.getElementById('archDonut'), ['GraphSAGE','GAT','GCN'], [17,13,8], ['#2f71b0','#5a4fc4','#c17a3b']);
+  QSCCharts.bar(document.getElementById('prAucBar'), ['GraphSAGE','GAT','GCN'], [0.812,0.793,0.748], {color:['#2f71b0','#5a4fc4','#c17a3b']});
+  QSCCharts.line(document.getElementById('versionLine'), ['v9','v10','v11','v12'], [{label:'Best PR-AUC', data:[0.764,0.781,0.799,0.812], fill:true}]);
+</script>
+</body>
+</html>

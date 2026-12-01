@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Embedding Inspector — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .node-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--text-sm); }
+  .node-row:hover { background: var(--n-75); }
+  .node-row.selected { background: var(--accent-50); color: var(--accent-700); font-weight: 600; }
+  .angle-table td { font-family: var(--font-mono); font-size: 12.5px; }
+  .mini-bar-track { width: 90px; height: 6px; background: var(--n-100); border-radius: var(--radius-full); overflow: hidden; display: inline-block; vertical-align: middle; }
+  .mini-bar-fill { height: 100%; background: var(--accent-500); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
+        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
+        <a class="sidebar-item active" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
+        <a class="sidebar-item" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution &amp; Analysis</div>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Embedding Inspector</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Embedding Inspector</h1>
+            <p class="page-subtitle">Inspect how one supplier's GraphSAGE embedding becomes quantum rotation angles, feature by feature.</p></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 240px 1fr; gap:var(--space-4);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Suppliers</div></div>
+            <div class="panel-body" style="padding:var(--space-2);" id="nodeList"></div>
+          </div>
+
+          <div class="stack" style="gap:var(--space-4);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">128-dim GraphSAGE embedding <span class="text-tertiary font-medium" id="nodeNameLbl"></span></div></div>
+              <div class="panel-body" style="height:160px;"><canvas id="rawChart"></canvas></div>
+            </div>
+
+            <div class="grid grid-cols-2">
+              <div class="panel">
+                <div class="panel-header"><div class="section-title">Projected to 8 features (PCA)</div></div>
+                <div class="panel-body" style="height:180px;"><canvas id="projChart"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header"><div class="section-title">Angle-encoding circuit preview</div></div>
+                <div class="panel-body-flush"><div class="circuit-canvas-wrap"><svg class="circuit-svg" id="miniCircuit" style="min-height:220px;"></svg></div></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Feature → rotation angle mapping</div></div>
+              <div class="panel-body-flush">
+                <table class="table angle-table">
+                  <thead><tr><th>Qubit</th><th>Projected feature</th><th>Normalized [0,1]</th><th>Rotation angle (rad)</th><th></th></tr></thead>
+                  <tbody id="angleBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/quantum-visualization.js"></script>
+<script>
+  const suppliers = [
+    {id:'SUP-0231', name:'Meridian Castings', risk:'high'},
+    {id:'SUP-0117', name:'Northbridge Alloys', risk:'medium'},
+    {id:'SUP-0489', name:'Cascade Fasteners', risk:'low'},
+    {id:'SUP-0056', name:'Tidewater Polymers', risk:'high'},
+    {id:'SUP-0302', name:'Union Circuit Co.', risk:'medium'},
+  ];
+  const nodeList = document.getElementById('nodeList');
+  nodeList.innerHTML = suppliers.map((s,i) => `<div class="node-row${i===0?' selected':''}" data-idx="${i}"><span>${s.name}</span><span class="badge badge-${s.risk==='high'?'danger':s.risk==='medium'?'warning':'success'}" style="font-size:10px;">${s.risk}</span></div>`).join('');
+
+  let rawChart, projChart;
+  function render(idx) {
+    const s = suppliers[idx];
+    document.getElementById('nodeNameLbl').textContent = '· ' + s.name + ' (' + s.id + ')';
+    const rawSeed = QSCCharts.mulberry32(idx * 1000 + 3);
+    const rawLabels = Array.from({length:32}, (_,i)=>i);
+    const rawValues = rawLabels.map(()=> +(rawSeed()*2-1).toFixed(2));
+    if (rawChart) rawChart.destroy();
+    rawChart = QSCCharts.bar(document.getElementById('rawChart'), rawLabels, rawValues, {color: QSCCharts.palette.neutral});
+
+    const projLabels = Array.from({length:8}, (_,i)=>`q${i}`);
+    const projValues = projLabels.map(()=> +(rawSeed()*2-1).toFixed(2));
+    if (projChart) projChart.destroy();
+    projChart = QSCCharts.bar(document.getElementById('projChart'), projLabels, projValues, {color: QSCCharts.palette.accent});
+
+    const norm = projValues.map(v => (v + 1) / 2);
+    const angles = norm.map(v => v * Math.PI);
+
+    document.getElementById('angleBody').innerHTML = projValues.map((v,i) => `
+      <tr><td>q${i}</td><td>${v.toFixed(3)}</td><td>${norm[i].toFixed(3)}</td><td>${angles[i].toFixed(3)} rad</td>
+      <td><span class="mini-bar-track"><span class="mini-bar-fill" style="width:${(norm[i]*100).toFixed(0)}%;"></span></span></td></tr>`).join('');
+
+    const cfg = { qubits: 8, layers: [{ kind: 'encoding', title: 'Angle Encoding', gate: 'RY', sub: 'θ' }] };
+    QSCQuantum.renderCircuit(document.getElementById('miniCircuit'), cfg, () => {});
+  }
+
+  nodeList.addEventListener('click', (e) => {
+    const row = e.target.closest('.node-row');
+    if (!row) return;
+    nodeList.querySelectorAll('.node-row').forEach(r => r.classList.remove('selected'));
+    row.classList.add('selected');
+    render(parseInt(row.getAttribute('data-idx'), 10));
+  });
+
+  render(0);
+</script>
+</body>
+</html>

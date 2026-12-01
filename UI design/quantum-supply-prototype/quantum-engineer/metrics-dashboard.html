@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quantum Metrics — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
+        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
+        <a class="sidebar-item" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
+        <a class="sidebar-item" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution &amp; Analysis</div>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item active" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Quantum Metrics</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Quantum Metrics Dashboard</h1>
+            <p class="page-subtitle">Circuit and execution resource metrics for the active configuration — angle-enc-ring-v4.</p></div>
+          <div class="page-header-actions"><div class="segmented" id="srcSeg"><button class="active" data-seg-target="simRows">Simulator</button><button data-seg-target="hwRows">Real hardware</button></div></div>
+        </div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Qubits</div><div class="stat-value">8</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="layers"></i>Circuit depth</div><div class="stat-value">24</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="grid-3x3"></i>Total gates</div><div class="stat-value">96</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="git-merge"></i>Two-qubit gates</div><div class="stat-value">28</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="shuffle"></i>SWAP count</div><div class="stat-value">0</div></div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Timing breakdown</div></div>
+            <div class="panel-body" id="simRows">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cog"></i>Compilation time</span><span class="metric-value">0.31 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="play"></i>Simulation time</span><span class="metric-value">0.82 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Total runtime</span><span class="metric-value">1.13 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="target"></i>Shots</span><span class="metric-value">8,192</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="zap"></i>GPU utilization</span><span class="metric-value">68%</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="memory-stick"></i>Memory usage</span><span class="metric-value">1.2 GB</span></div>
+            </div>
+            <div class="panel-body" id="hwRows" hidden>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cog"></i>Compilation / transpile time</span><span class="metric-value">0.44 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Queue time</span><span class="metric-value">~12 min</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="play"></i>QPU execution time</span><span class="metric-value">4.9 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="target"></i>Shots</span><span class="metric-value">8,192</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="thermometer"></i>Readout error (avg.)</span><span class="metric-value">2.1%</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="triangle-alert"></i>Two-qubit gate error (avg.)</span><span class="metric-value">0.9%</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Depth &amp; gate count across recent runs</div></div>
+            <div class="panel-body" style="height:230px;"><canvas id="historyChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Simulator vs. hardware metrics</div>Simulator timing is deterministic compute cost; hardware adds queueing
+          and calibration-dependent error that is not present in a noise-free simulation. Switch the toggle above to compare the two metric sets for this circuit.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  const labels = ['run-86','run-87','run-88','run-89','run-90','run-91'];
+  const depth = [26,25,24,24,23,24];
+  const gates = [102,99,96,97,94,96];
+  QSCCharts.line(document.getElementById('historyChart'), labels, [
+    {label:'Depth', data: depth, color: QSCCharts.palette.accent},
+    {label:'Total gates', data: gates, color: QSCCharts.palette.warning},
+  ]);
+
+  window.addEventListener('qsc:segment-change', (e) => {
+    if (e.detail.group !== 'srcSeg') return;
+    document.getElementById('simRows').hidden = e.detail.target !== 'simRows';
+    document.getElementById('hwRows').hidden = e.detail.target !== 'hwRows';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hyperparameter Optimization — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Research Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-selection.html"><i data-lucide="git-fork"></i>Model Architecture</a>
+        <a class="sidebar-item" href="model-configuration.html"><i data-lucide="sliders-horizontal"></i>Model Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-configuration.html"><i data-lucide="file-sliders"></i>Experiment Configuration</a>
+        <a class="sidebar-item active" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <a class="sidebar-item" href="training-diagnostics.html"><i data-lucide="chart-line"></i>Training Diagnostics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="model-evaluation.html"><i data-lucide="gauge"></i>Model Evaluation</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="ablation-study.html"><i data-lucide="flask-round"></i>Ablation Study</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Hyperparameter Optimization</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Hyperparameter Optimization</h1>
+            <p class="page-subtitle">Sweep configuration and results for GraphSAGE on SupplierRisk-QGNN v1.4.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary"><i data-lucide="play"></i>Launch sweep</button></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 300px 1fr; gap:var(--space-4); margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Sweep settings</div></div>
+            <div class="panel-body stack" style="gap:var(--space-4);">
+              <div class="field"><label class="field-label">Search strategy</label><select class="select"><option selected>Bayesian optimization</option><option>Grid search</option><option>Random search</option></select></div>
+              <div class="field"><label class="field-label">Objective metric</label><select class="select"><option selected>Maximize PR-AUC</option><option>Maximize ROC-AUC</option><option>Minimize validation loss</option></select></div>
+              <div class="field"><label class="field-label">Learning rate range</label><input class="input font-mono" value="1e-4 – 1e-2"></div>
+              <div class="field"><label class="field-label">Hidden dim choices</label><input class="input font-mono" value="64, 128, 256"></div>
+              <div class="field"><label class="field-label">Layers choices</label><input class="input font-mono" value="2, 3, 4"></div>
+              <div class="field"><label class="field-label">Dropout range</label><input class="input font-mono" value="0.1 – 0.5"></div>
+              <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Trial budget</label>
+                <div class="stepper" data-stepper data-min="10" data-max="200" data-value="40" data-step="10"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Trial results — PR-AUC vs. learning rate</div></div>
+            <div class="panel-body" style="height:320px;"><canvas id="sweepScatter"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Top trials</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th>Trial</th><th>Learning rate</th><th>Hidden dim</th><th>Layers</th><th>Dropout</th><th>PR-AUC</th></tr></thead>
+              <tbody>
+                <tr><td class="font-mono">trial_027</td><td class="font-mono">8.2e-4</td><td class="font-mono">128</td><td class="font-mono">3</td><td class="font-mono">0.31</td><td class="font-mono font-semibold">0.812</td></tr>
+                <tr><td class="font-mono">trial_014</td><td class="font-mono">1.1e-3</td><td class="font-mono">128</td><td class="font-mono">2</td><td class="font-mono">0.28</td><td class="font-mono font-semibold">0.806</td></tr>
+                <tr><td class="font-mono">trial_033</td><td class="font-mono">6.4e-4</td><td class="font-mono">256</td><td class="font-mono">3</td><td class="font-mono">0.35</td><td class="font-mono font-semibold">0.801</td></tr>
+                <tr><td class="font-mono">trial_009</td><td class="font-mono">2.0e-3</td><td class="font-mono">64</td><td class="font-mono">2</td><td class="font-mono">0.20</td><td class="font-mono font-semibold">0.784</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  const rand = QSCCharts.mulberry32(21);
+  const points = Array.from({length:40}, () => {
+    const lr = Math.pow(10, -4 + rand()*2);
+    const praauc = 0.65 + rand()*0.18 - Math.abs(Math.log10(lr)+3)*0.02;
+    return { x: lr, y: +praauc.toFixed(3) };
+  });
+  QSCCharts.scatter(document.getElementById('sweepScatter'), points, {
+    color: QSCCharts.palette.accent,
+    options: { scales: { x: { type:'logarithmic', title:{display:true,text:'learning rate (log scale)'} }, y: { title:{display:true,text:'PR-AUC'} } } }
+  });
+</script>
+</body>
+</html>
