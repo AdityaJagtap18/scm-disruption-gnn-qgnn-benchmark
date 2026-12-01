@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Historical &amp; Predictive Analytics — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item active" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Historical &amp; Predictive Analytics</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Historical &amp; Predictive Analytics</h1>
+            <p class="page-subtitle">Network risk over time, and where risk concentrates by region and tier.</p></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Network disruption risk — 12 weeks historical, 6 weeks projected</div></div>
+          <div class="panel-body" style="height:280px;"><canvas id="timelineChart"></canvas></div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Risk heatmap — region × tier</div></div>
+            <div class="panel-body" style="height:280px;" id="heatmapRegion"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Risk heatmap — supplier × week (top 8)</div></div>
+            <div class="panel-body" style="height:280px;" id="heatmapSupplier"></div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative projection</div>The dashed region of the timeline and all heatmap values are mock projections for this prototype, not output from a retrained forecasting model.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script src="../assets/js/sme-viz.js"></script>
+<script>
+  const D = SMEData;
+  // ---- Timeline: historical (solid) + projected (dashed), using Chart.js segment styling ----
+  const histWeeks = Array.from({length:12}, (_,i)=>'W-'+(12-i));
+  const projWeeks = Array.from({length:6}, (_,i)=>'W+'+(i+1));
+  const labels = [...histWeeks, ...projWeeks];
+  const seed = QSCCharts.mulberry32(17);
+  let v = 0.42;
+  const hist = histWeeks.map(() => { v = Math.max(0.2, Math.min(0.75, v + (seed()-0.45)*0.05)); return +v.toFixed(3); });
+  const lastHist = hist[hist.length-1];
+  let pv = lastHist;
+  const proj = projWeeks.map((_,i) => { pv = Math.min(0.9, pv + 0.015 + i*0.004); return +pv.toFixed(3); });
+  const full = [...hist, ...Array(proj.length).fill(null)];
+  const projFull = [...Array(hist.length-1).fill(null), lastHist, ...proj];
+
+  new Chart(document.getElementById('timelineChart'), {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'Historical', data: full, borderColor: QSCCharts.palette.accent, backgroundColor: QSCCharts.palette.accent+'22', borderWidth: 2, pointRadius: 0, tension: 0.3 },
+      { label: 'Projected', data: projFull, borderColor: QSCCharts.palette.warning, borderDash: [6,4], borderWidth: 2, pointRadius: 0, tension: 0.3 },
+    ]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:true, position:'top', labels:{boxWidth:8,font:{size:10.5,family:'Inter'}} } }, scales:{ x:{ grid:{display:false}, ticks:{font:{size:9.5}} }, y:{ min:0, max:1, grid:{color:'#ede9e4'} } } },
+  });
+
+  // ---- Heatmap: region x tier ----
+  const regions = ['North America','Europe','Asia Pacific'];
+  const tiers = ['Tier-1','Tier-2'];
+  const heatData1 = [];
+  regions.forEach((r,ri) => tiers.forEach((t,ti) => {
+    const suppliersIn = D.suppliers.filter(s => s.region===r && D.tierLabel(s.tier)===t);
+    const avg = suppliersIn.length ? suppliersIn.reduce((a,s)=>a+s.risk,0)/suppliersIn.length : 0;
+    heatData1.push([ti, ri, +avg.toFixed(2)]);
+  }));
+  SMEViz.initHeatmap(document.getElementById('heatmapRegion'), tiers, regions, heatData1, { max: 1 });
+
+  // ---- Heatmap: top 8 suppliers x week ----
+  const top8 = [...D.suppliers].sort((a,b)=>b.risk-a.risk).slice(0,8);
+  const weeksShort = Array.from({length:8}, (_,i)=>'W'+(i+1));
+  const heatData2 = [];
+  top8.forEach((s, si) => {
+    const r = QSCCharts.mulberry32(si*11+2);
+    let rv = s.risk*0.6;
+    weeksShort.forEach((_, wi) => { rv = Math.min(0.97, rv + (s.risk-rv)*0.3 + (r()-0.5)*0.03); heatData2.push([wi, si, +rv.toFixed(2)]); });
+  });
+  const shortNames = top8.map(s => s.name.length > 15 ? s.name.slice(0, 13) + '…' : s.name);
+  SMEViz.initHeatmap(document.getElementById('heatmapSupplier'), weeksShort, shortNames, heatData2, { max: 1, left: 110 });
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plants &amp; Logistics Network — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .explorer-grid { display: flex; gap: var(--space-4); align-items: flex-start; }
+  .explorer-side { width: 300px; flex-shrink: 0; }
+  @media (max-width: 1180px) { .explorer-grid { flex-direction: column; } .explorer-side { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item active" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Plants &amp; Logistics Network</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Plants &amp; Logistics Network</h1>
+            <p class="page-subtitle">Regional view of plants and the suppliers that feed them. Select a supplier to see which plants it reaches.</p></div>
+        </div>
+
+        <div class="explorer-grid" style="margin-bottom:var(--space-5);">
+          <div class="panel flex-1">
+            <div class="panel-header"><div class="section-title">Regional network</div><span class="illustrative-tag">Stylized regional layout — not a literal map projection</span></div>
+            <div class="panel-body-flush"><svg class="geo-map-svg" id="geoSvg" style="padding:var(--space-3);"></svg></div>
+            <div class="cy-legend"><span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:11.5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--status-success-fg);display:inline-block;"></span>Plant</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--status-danger-fg);display:inline-block;"></span>Supplier (colored by risk)</span></div>
+          </div>
+          <div class="panel explorer-side">
+            <div class="panel-header"><div class="section-title">Selection</div></div>
+            <div class="panel-body" id="geoDetail"><p class="text-sm text-tertiary">Click a plant or supplier marker to see its connections.</p></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Plants</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="plantsTable">
+              <thead><tr><th>Plant</th><th>Region</th><th>Capacity utilization</th><th>Linked suppliers</th><th>High-risk exposure</th><th>Status</th></tr></thead>
+              <tbody id="plantsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Reading exposure</div>"High-risk exposure" counts linked suppliers currently flagged ≥0.7 disruption probability — these plants are the most likely to feel a disruption first.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script src="../assets/js/sme-graph.js"></script>
+<script src="../assets/js/sme-viz.js"></script>
+<script>
+  const D = SMEData;
+
+  // supplier -> plant edges via shared products
+  const edges = [];
+  D.plants.forEach((p) => {
+    const supplierIds = new Set();
+    p.products.forEach((pid) => D.productById[pid].bom.forEach((code) => { const c = D.componentById[code]; if (c) supplierIds.add(c.supplierId); }));
+    supplierIds.forEach((sid) => edges.push({ from: sid, to: p.id }));
+  });
+
+  SMEViz.renderRegionalMap(document.getElementById('geoSvg'), {
+    suppliers: D.suppliers, plants: D.plants, edges,
+    onNodeClick: (item, kind) => {
+      SMEViz.highlightRegionalMap(document.getElementById('geoSvg'), kind === 'supplier' ? item.id : null, edges);
+      if (kind === 'supplier') {
+        const connectedPlants = edges.filter(e => e.from === item.id).map(e => D.plantById[e.to]);
+        document.getElementById('geoDetail').innerHTML = `<div class="font-semibold" style="margin-bottom:4px;">${item.name}</div>
+          <div class="text-xs text-tertiary" style="margin-bottom:8px;">${item.region} · <span class="badge ${D.riskBadgeClass(item.risk)}">${item.risk.toFixed(2)}</span></div>
+          <div class="metric-row"><span class="metric-label">Plants reached</span><span class="metric-value">${connectedPlants.length}</span></div>
+          ${connectedPlants.map(p=>`<div class="metric-row"><span class="metric-label">${p.name}</span></div>`).join('')}
+          <a class="btn btn-sm" style="margin-top:8px;" href="${D.linkToSupplier('supplier-intelligence.html', item.id)}">Full explainability</a>`;
+      } else {
+        const feeders = edges.filter(e => e.to === item.id).map(e => D.supplierById[e.from]);
+        document.getElementById('geoDetail').innerHTML = `<div class="font-semibold" style="margin-bottom:4px;">${item.name}</div>
+          <div class="text-xs text-tertiary" style="margin-bottom:8px;">${item.region} · ${Math.round(item.utilization*100)}% utilization</div>
+          <div class="metric-row"><span class="metric-label">Suppliers feeding in</span><span class="metric-value">${feeders.length}</span></div>
+          ${feeders.map(s=>`<div class="metric-row"><span class="metric-label">${s.name}</span><span class="badge ${D.riskBadgeClass(s.risk)}">${s.risk.toFixed(2)}</span></div>`).join('')}`;
+      }
+      window.lucide.createIcons();
+    },
+  });
+
+  document.getElementById('plantsBody').innerHTML = D.plants.map((p) => {
+    const supplierIds = new Set();
+    p.products.forEach((pid) => D.productById[pid].bom.forEach((code) => { const c = D.componentById[code]; if (c) supplierIds.add(c.supplierId); }));
+    const suppliers = [...supplierIds].map((id) => D.supplierById[id]);
+    const highRisk = suppliers.filter((s) => s.risk >= 0.7).length;
+    return `<tr class="clickable"><td class="font-medium">${p.name}</td><td>${p.region}</td><td class="font-mono">${Math.round(p.utilization*100)}%</td>
+      <td>${suppliers.length}</td><td>${highRisk ? `<span class="badge badge-danger">${highRisk} supplier${highRisk>1?'s':''}</span>` : '<span class="badge badge-success">None</span>'}</td>
+      <td>${highRisk ? '<span class="badge badge-warning">At risk</span>' : '<span class="badge badge-success">Normal</span>'}</td></tr>`;
+  }).join('');
+
+  const ctxSupplier = D.getContextSupplierId();
+  if (ctxSupplier && D.supplierById[ctxSupplier]) {
+    document.querySelector(`.geo-node[data-id="${ctxSupplier}"]`)?.dispatchEvent(new Event('click'));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scenario Simulation — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .scn-row { display: flex; align-items: center; gap: var(--space-2); padding: 6px 0; }
+  .scn-row .checkbox { flex-shrink: 0; }
+  .scn-sub { padding: var(--space-2) var(--space-3); margin: 4px 0 8px 24px; background: var(--n-25); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); display: none; }
+  .scn-sub.open { display: block; }
+  .assumptions-list { font-size: 12px; color: var(--text-secondary); line-height: 1.8; padding-left: 16px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item active" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Scenario Simulation</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Scenario Simulation</h1>
+            <p class="page-subtitle">Model hypothetical disruptions — singly or combined — and compare baseline, disruption and mitigation outcomes.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary" id="runScenario"><i data-lucide="split"></i>Run scenario</button></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 340px 1fr; gap:var(--space-4);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Disruption types</div></div>
+            <div class="panel-body" id="scenarioList"></div>
+          </div>
+
+          <div class="stack" style="gap:var(--space-4);">
+            <div class="grid grid-cols-4">
+              <div class="stat-card"><div class="stat-label"><i data-lucide="gauge"></i>Disruption risk</div><div class="stat-value"><span id="kBaseline1">0.55</span> → <span id="kScenario1" style="color:var(--status-danger-fg);">—</span></div></div>
+              <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Est. delivery delay</div><div class="stat-value"><span id="kBaseline2">2d</span> → <span id="kScenario2" style="color:var(--status-danger-fg);">—</span></div></div>
+              <div class="stat-card"><div class="stat-label"><i data-lucide="dollar-sign"></i>Revenue at risk</div><div class="stat-value"><span id="kScenario3" style="color:var(--status-danger-fg);">—</span></div></div>
+              <div class="stat-card"><div class="stat-label"><i data-lucide="package"></i>Plants affected</div><div class="stat-value" id="kScenario4">—</div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Baseline vs. disruption vs. mitigation — risk over next 8 weeks</div></div>
+              <div class="panel-body" style="height:280px;"><canvas id="scenarioChart"></canvas></div>
+            </div>
+            <div class="row justify-between items-center">
+              <label class="field-label" style="margin:0;">Apply suggested mitigation</label>
+              <label class="toggle"><input type="checkbox" id="chkMitigation" checked><span class="track"></span></label>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Assumptions used in this run</div></div>
+              <div class="panel-body"><ul class="assumptions-list" id="assumptionsList"></ul></div>
+            </div>
+            <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Illustrative projection — not a real simulation</div>This page applies transparent heuristic multipliers (shown above) to baseline risk for prototyping purposes. It is not the output of a re-run QGNN inference or a calibrated supply chain simulator.</div></div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script>
+  const D = SMEData;
+  const supplierOpts = () => D.suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  const plantOpts = () => D.plants.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  const productOpts = () => D.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+
+  const TYPES = [
+    { key:'supplier-disruption', label:'Supplier disruption', icon:'ban',
+      fields: () => `<div class="field"><label class="field-label">Supplier</label><select class="select" data-k="supplier">${supplierOpts()}</select></div>
+        <div class="field"><label class="field-label">Capacity loss — <span data-lbl="severity">60%</span></label><input type="range" data-k="severity" min="10" max="100" value="60"></div>` },
+    { key:'capacity-reduction', label:'Supplier capacity reduction', icon:'trending-down',
+      fields: () => `<div class="field"><label class="field-label">Supplier</label><select class="select" data-k="supplier">${supplierOpts()}</select></div>
+        <div class="field"><label class="field-label">Reduction — <span data-lbl="severity">30%</span></label><input type="range" data-k="severity" min="5" max="80" value="30"></div>` },
+    { key:'transport-disruption', label:'Transportation disruption', icon:'truck',
+      fields: () => `<div class="field"><label class="field-label">Region</label><select class="select" data-k="region"><option>North America</option><option>Europe</option><option>Asia Pacific</option></select></div>
+        <div class="field"><label class="field-label">Delay — <span data-lbl="severity">7 days</span></label><input type="range" data-k="severity" min="1" max="21" value="7" data-unit="days"></div>` },
+    { key:'demand-surge', label:'Demand surge', icon:'arrow-up-right',
+      fields: () => `<div class="field"><label class="field-label">Product</label><select class="select" data-k="product">${productOpts()}</select></div>
+        <div class="field"><label class="field-label">Demand increase — <span data-lbl="severity">25%</span></label><input type="range" data-k="severity" min="5" max="100" value="25"></div>` },
+    { key:'lead-time-increase', label:'Lead-time increase', icon:'clock',
+      fields: () => `<div class="field"><label class="field-label">Supplier</label><select class="select" data-k="supplier">${supplierOpts()}</select></div>
+        <div class="field"><label class="field-label">Added lead time — <span data-lbl="severity">10 days</span></label><input type="range" data-k="severity" min="1" max="30" value="10" data-unit="days"></div>` },
+    { key:'inventory-shortage', label:'Inventory shortage', icon:'package-x',
+      fields: () => `<div class="field"><label class="field-label">Product</label><select class="select" data-k="product">${productOpts()}</select></div>
+        <div class="field"><label class="field-label">Shortage — <span data-lbl="severity">40%</span></label><input type="range" data-k="severity" min="10" max="100" value="40"></div>` },
+    { key:'plant-shutdown', label:'Plant shutdown', icon:'factory',
+      fields: () => `<div class="field"><label class="field-label">Plant</label><select class="select" data-k="plant">${plantOpts()}</select></div>
+        <div class="field"><label class="field-label">Duration — <span data-lbl="severity">5 days</span></label><input type="range" data-k="severity" min="1" max="30" value="5" data-unit="days"></div>` },
+  ];
+
+  const listEl = document.getElementById('scenarioList');
+  listEl.innerHTML = TYPES.map((t,i) => `
+    <div class="scn-row"><input type="checkbox" class="checkbox scn-chk" data-type="${t.key}" ${i===0?'checked':''}><label style="flex:1;font-size:13px;"><i data-lucide="${t.icon}" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;color:var(--text-tertiary);"></i>${t.label}</label></div>
+    <div class="scn-sub${i===0?' open':''}" data-sub="${t.key}">${t.fields()}</div>`).join('') +
+    `<p class="text-xs text-tertiary" style="margin-top:8px;">Check more than one to model multiple simultaneous disruptions.</p>`;
+  window.lucide.createIcons();
+
+  listEl.querySelectorAll('.scn-chk').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      listEl.querySelector(`[data-sub="${chk.getAttribute('data-type')}"]`).classList.toggle('open', chk.checked);
+      recalc();
+    });
+  });
+  listEl.addEventListener('input', (e) => {
+    if (e.target.matches('input[type="range"]')) {
+      const unit = e.target.getAttribute('data-unit');
+      const sub = e.target.closest('.scn-sub');
+      sub.querySelector('[data-lbl="severity"]').textContent = e.target.value + (unit === 'days' ? ' days' : '%');
+      recalc();
+    }
+  });
+  listEl.addEventListener('change', (e) => { if (e.target.matches('select')) recalc(); });
+
+  function activeScenarios() {
+    return TYPES.filter(t => listEl.querySelector(`.scn-chk[data-type="${t.key}"]`).checked).map((t) => {
+      const sub = listEl.querySelector(`[data-sub="${t.key}"]`);
+      const sev = +sub.querySelector('[data-k="severity"]').value;
+      return { type: t.key, label: t.label, severity: sev };
+    });
+  }
+
+  const weeks = Array.from({length:8}, (_,i)=>'W'+(i+1));
+  const baseline = [0.52,0.53,0.54,0.55,0.55,0.56,0.56,0.55];
+  let chart;
+
+  function recalc() {
+    const scenarios = activeScenarios();
+    const totalSeverity = scenarios.reduce((sum,s) => sum + s.severity/100, 0);
+    const mitigation = document.getElementById('chkMitigation').checked;
+    const rawFactor = Math.min(0.85, totalSeverity * 0.28);
+    const mitigatedFactor = mitigation ? rawFactor * 0.55 : rawFactor;
+
+    const disruption = baseline.map((b,i) => Math.min(0.97, +(b + rawFactor*0.45*(0.5+i/16)).toFixed(3)));
+    const mitigated = baseline.map((b,i) => Math.min(0.9, +(b + mitigatedFactor*0.45*(0.5+i/16)).toFixed(3)));
+
+    document.getElementById('kScenario1').textContent = disruption[3].toFixed(2);
+    document.getElementById('kScenario2').textContent = Math.round(2 + rawFactor*16) + 'd';
+    document.getElementById('kScenario3').textContent = '$' + (0.2 + rawFactor*2.8).toFixed(1) + 'M';
+    document.getElementById('kScenario4').textContent = Math.max(1, Math.round(rawFactor*6));
+
+    if (chart) chart.destroy();
+    chart = QSCCharts.line(document.getElementById('scenarioChart'), weeks, [
+      { label:'Baseline', data: baseline, color: QSCCharts.palette.neutral },
+      { label:'Disruption', data: disruption, color: QSCCharts.palette.danger },
+      { label:'Disruption + mitigation', data: mitigated, color: QSCCharts.palette.accent, fill:true },
+    ]);
+
+    document.getElementById('assumptionsList').innerHTML = scenarios.map(s =>
+      `<li><b>${s.label}</b>: severity ${s.severity}${s.type.includes('time')||s.type==='plant-shutdown'||s.type==='transport-disruption'?' days':'%'} → contributes ${(s.severity/100*0.28).toFixed(2)} to the combined risk multiplier.</li>`
+    ).join('') + `<li>Combined risk multiplier: <b>${rawFactor.toFixed(2)}</b>${mitigation ? ` · with mitigation: <b>${mitigatedFactor.toFixed(2)}</b> (−45%, illustrative)` : ''}</li>`;
+  }
+
+  document.getElementById('chkMitigation').addEventListener('change', recalc);
+  document.getElementById('runScenario').addEventListener('click', function () {
+    const original = this.innerHTML;
+    this.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Running…';
+    window.lucide.createIcons();
+    setTimeout(() => { recalc(); this.innerHTML = original; window.lucide.createIcons(); }, 650);
+  });
+
+  // Pre-select supplier disruption's supplier from cross-view context, if present
+  const ctx = D.getContextSupplierId();
+  if (ctx) {
+    const sel = listEl.querySelector('[data-sub="supplier-disruption"] [data-k="supplier"]');
+    if (sel) sel.value = ctx;
+  }
+  recalc();
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+</body>
+</html>

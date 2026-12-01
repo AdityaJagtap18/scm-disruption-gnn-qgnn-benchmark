@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Risk Propagation — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+<style>
+  .explorer-grid { display: flex; gap: var(--space-4); align-items: flex-start; }
+  .explorer-side { width: 320px; flex-shrink: 0; }
+  @media (max-width: 1180px) { .explorer-grid { flex-direction: column; } .explorer-side { width: 100%; } }
+  .wave-track { display: flex; gap: 4px; }
+  .wave-dot { flex: 1; height: 6px; border-radius: var(--radius-full); background: var(--n-150); }
+  .wave-dot.active { background: var(--status-danger-fg); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item active" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Risk Propagation</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Risk Propagation &amp; Impact Analysis</h1>
+            <p class="page-subtitle">Step through how a disruption at one supplier cascades across components, products, plants and orders.</p></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-4);">
+          <div class="panel-body row items-center gap-3" style="flex-wrap:wrap;">
+            <div class="field" style="min-width:240px;margin:0;"><select class="select" id="triggerSupplier"></select></div>
+            <button class="btn btn-primary" id="playBtn"><i data-lucide="play"></i>Play propagation</button>
+            <button class="btn" id="resetBtn"><i data-lucide="rotate-ccw"></i>Reset</button>
+            <div class="wave-track flex-1" id="waveTrack" style="min-width:160px;"></div>
+            <span class="text-xs text-tertiary" id="waveLabel">Wave 0 of 4</span>
+          </div>
+        </div>
+
+        <div class="explorer-grid">
+          <div class="panel flex-1">
+            <div class="cy-canvas-wrap"><div class="cy-canvas" id="cyPropagation" style="height:520px;"></div></div>
+            <div class="cy-legend" id="legendProp"></div>
+          </div>
+          <div class="panel explorer-side">
+            <div class="panel-header"><div class="section-title">Cumulative impact</div></div>
+            <div class="panel-body" id="impactSummary"></div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">How propagation is modeled</div>Each wave follows a real dependency edge (supplier → component → product → plant/order) already defined in the dataset —
+          this is a traversal of known relationships, not a probabilistic cascade model. A production system would weight each hop by failure probability and lead-time buffers.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script src="../assets/js/sme-graph.js"></script>
+<script>
+  const D = SMEData;
+  function nodeEl(id, label, kind, extra) { return { data: Object.assign({ id, label, kind, riskLevel: 'low' }, extra) }; }
+  function edgeEl(source, target, kind) { return { data: { id: `${source}__${target}__${kind}`, source, target, kind } }; }
+
+  let cy, waves = [], currentWave = 0, timer = null;
+
+  function buildWaves(supplierId) {
+    const s = D.supplierById[supplierId];
+    const nodes = [nodeEl(s.id, s.name, 'supplier', { riskLevel: D.riskLevel(s.risk), colorMode: 'risk', wave: 0 })];
+    const edges = [];
+    const w = [[s.id]];
+
+    const upstream = D.upstreamOf(supplierId);
+    upstream.forEach(u => { nodes.push(nodeEl(u.id, u.name, 'supplier', { riskLevel: D.riskLevel(u.risk), colorMode:'risk', wave: 0 })); edges.push(edgeEl(u.id, s.id, 'upstream')); });
+
+    const impact = D.downstreamImpact(supplierId);
+    const wave1 = impact.components.map(c => c.id);
+    impact.components.forEach(c => { nodes.push(nodeEl(c.id, c.id, 'component', { wave: 1 })); edges.push(edgeEl(s.id, c.id, 'produces')); });
+    w.push(wave1);
+
+    const wave2 = impact.products.map(p => p.id);
+    impact.products.forEach(p => {
+      nodes.push(nodeEl(p.id, p.name, 'product', { wave: 2 }));
+      p.bom.forEach(code => { if (wave1.includes(code)) edges.push(edgeEl(code, p.id, 'used_in')); });
+    });
+    w.push(wave2);
+
+    const wave3 = impact.plants.map(p => p.id);
+    impact.plants.forEach(pl => {
+      nodes.push(nodeEl(pl.id, pl.name, 'plant', { wave: 3 }));
+      pl.products.forEach(pid => { if (wave2.includes(pid)) edges.push(edgeEl(pid, pl.id, 'built_at')); });
+    });
+    w.push(wave3);
+
+    const wave4 = impact.orders.map(o => o.id);
+    impact.orders.forEach(o => { nodes.push(nodeEl(o.id, o.id, 'order', { wave: 4, riskLevel: o.status==='at-risk'?'high':o.status==='delayed'?'medium':'low' })); edges.push(edgeEl(o.code, o.id, 'ordered_as')); });
+    w.push(wave4);
+
+    return { elements: [...nodes, ...edges], waves: w, impact };
+  }
+
+  function render(supplierId) {
+    if (cy) cy.destroy();
+    const built = buildWaves(supplierId);
+    waves = built.waves;
+    currentWave = 0;
+    cy = SMEGraph.create(document.getElementById('cyPropagation'), built.elements, { layout: 'breadthfirst' });
+    cy.nodes().addClass('dimmed');
+    document.getElementById('legendProp').innerHTML = SMEGraph.legendHTML([
+      { color: SMEGraph.RISK_COLORS.high, label: 'Trigger / high risk' },
+      { color: SMEGraph.TIER_COLORS.component, label: 'Component', shape:'square' }, { color: SMEGraph.TIER_COLORS.product, label: 'Product', shape:'square' },
+      { color: SMEGraph.TIER_COLORS.plant, label: 'Plant' }, { color: SMEGraph.TIER_COLORS.order, label: 'Order' },
+    ]);
+    renderWaveTrack();
+    revealWave(0);
+    updateSummary(supplierId, built.impact, 0);
+  }
+
+  function renderWaveTrack() {
+    const track = document.getElementById('waveTrack');
+    track.innerHTML = waves.map((_,i) => `<div class="wave-dot" data-i="${i}"></div>`).join('');
+  }
+
+  function revealWave(upTo) {
+    currentWave = upTo;
+    cy.nodes().forEach((n) => {
+      const nd = n.data('wave');
+      if (nd <= upTo) n.removeClass('dimmed'); else n.addClass('dimmed');
+    });
+    cy.edges().forEach((e) => {
+      const sw = e.source().data('wave'), tw = e.target().data('wave');
+      if (Math.max(sw,tw) <= upTo) e.removeClass('dimmed'); else e.addClass('dimmed');
+    });
+    document.querySelectorAll('.wave-dot').forEach((d,i) => d.classList.toggle('active', i <= upTo));
+    document.getElementById('waveLabel').textContent = `Wave ${upTo} of ${waves.length-1}`;
+  }
+
+  function updateSummary(supplierId, impact, wave) {
+    const s = D.supplierById[supplierId];
+    document.getElementById('impactSummary').innerHTML = `
+      <div class="font-semibold" style="margin-bottom:6px;">${s.name} — disruption trigger</div>
+      <div class="metric-row"><span class="metric-label">Wave 1 — components</span><span class="metric-value">${impact.components.length}</span></div>
+      <div class="metric-row"><span class="metric-label">Wave 2 — products</span><span class="metric-value">${impact.products.length}</span></div>
+      <div class="metric-row"><span class="metric-label">Wave 3 — plants</span><span class="metric-value">${impact.plants.length}</span></div>
+      <div class="metric-row"><span class="metric-label">Wave 4 — orders</span><span class="metric-value">${impact.orders.length}</span></div>
+      <div class="metric-row"><span class="metric-label">At-risk orders</span><span class="metric-value">${impact.orders.filter(o=>o.status==='at-risk').length}</span></div>
+      <a class="btn btn-sm" style="margin-top:var(--space-3);" href="${D.linkToSupplier('supplier-intelligence.html', supplierId)}">Full explainability <i data-lucide="arrow-right"></i></a>`;
+    window.lucide.createIcons();
+  }
+
+  function populateSelect() {
+    const sel = document.getElementById('triggerSupplier');
+    sel.innerHTML = [...D.suppliers].sort((a,b)=>b.risk-a.risk).map(s => `<option value="${s.id}">${s.name} (risk ${s.risk.toFixed(2)})</option>`).join('');
+    const ctx = D.getContextSupplierId();
+    sel.value = (ctx && D.supplierById[ctx]) ? ctx : D.suppliers.sort((a,b)=>b.risk-a.risk)[0].id;
+  }
+
+  document.getElementById('triggerSupplier').addEventListener('change', (e) => render(e.target.value));
+  document.getElementById('resetBtn').addEventListener('click', () => { clearInterval(timer); revealWave(0); });
+  document.getElementById('playBtn').addEventListener('click', () => {
+    clearInterval(timer);
+    revealWave(0);
+    let w = 0;
+    timer = setInterval(() => {
+      w++;
+      if (w > waves.length - 1) { clearInterval(timer); return; }
+      revealWave(w);
+    }, 900);
+  });
+  document.getElementById('waveTrack').addEventListener('click', (e) => {
+    const dot = e.target.closest('.wave-dot');
+    if (dot) { clearInterval(timer); revealWave(parseInt(dot.getAttribute('data-i'),10)); }
+  });
+
+  populateSelect();
+  render(document.getElementById('triggerSupplier').value);
+</script>
+</body>
+</html>
