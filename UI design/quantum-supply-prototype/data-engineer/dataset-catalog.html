@@ -3,13 +3,22 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dataset Catalog — Data Engineer</title>
+<title>Dataset Catalog &amp; Versioning — Data Engineer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/design-system.css">
 <link rel="stylesheet" href="../assets/css/components.css">
 <link rel="stylesheet" href="../assets/css/layouts.css">
 <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .lineage-flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: var(--space-2) 0; }
+  .lineage-node { min-width: 170px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3); background: var(--n-0); cursor: pointer; transition: border-color 120ms ease; }
+  .lineage-node:hover, .lineage-node.active { border-color: var(--accent-400); box-shadow: 0 0 0 3px var(--accent-100); }
+  .lineage-node .ln-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); background: var(--accent-50); color: var(--accent-600); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .lineage-node .ln-icon svg { width: 15px; height: 15px; }
+  .lineage-arrow { display: flex; align-items: center; justify-content: center; width: 40px; flex-shrink: 0; color: var(--text-tertiary); }
+  .version-select-col { width: 36px; text-align: center; }
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -39,45 +48,73 @@
   <div class="shell-body">
     <aside class="shell-sidebar">
       <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
-        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Operations</a>
-        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a></div>
-      <div class="sidebar-section"><div class="sidebar-section-label">Generation</div>
-        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Generator</a>
-        <a class="sidebar-item" href="dataset-configuration.html"><i data-lucide="file-sliders"></i>Dataset Configuration</a></div>
-      <div class="sidebar-section"><div class="sidebar-section-label">Graph &amp; Features</div>
-        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a>
-        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering</a></div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
-        <a class="sidebar-item" href="pipeline-management.html"><i data-lucide="workflow"></i>Pipeline Management</a>
-        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Validation &amp; Quality</a>
-        <a class="sidebar-item active" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog</a>
-        <a class="sidebar-item" href="data-lineage.html"><i data-lucide="git-branch"></i>Data Lineage &amp; Monitoring</a></div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item active" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
       <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
         <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
         <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
     </aside>
     <main class="shell-main">
-      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Dataset Catalog</span></div>
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Dataset Catalog &amp; Versioning</span></div>
       <div class="content-scroll"><div class="content-inner">
 
         <div class="page-header">
           <div><h1 class="page-title">Dataset Catalog &amp; Versioning</h1>
-            <p class="page-subtitle">Published versions of the SupplierRisk-QGNN dataset.</p></div>
+            <p class="page-subtitle">Published versions of SupplierRisk-QGNN — select two to compare, or inspect lineage.</p></div>
         </div>
 
-        <div class="panel">
-          <div class="panel-header"><div class="section-title">Versions</div></div>
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Versions (select up to 2 to compare)</div></div>
           <div class="panel-body-flush">
-            <table class="table">
-              <thead><tr><th>Version</th><th>Nodes</th><th>Edges</th><th>Periods</th><th>Published</th><th>Consumers</th><th>Status</th></tr></thead>
-              <tbody>
-                <tr class="clickable selected"><td class="font-medium font-mono">v1.4</td><td class="font-mono">2,670</td><td class="font-mono">7,675</td><td class="font-mono">104</td><td>2 hours ago</td><td>3 experiments</td><td><span class="badge badge-success">Active</span></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">v1.3</td><td class="font-mono">2,480</td><td class="font-mono">7,102</td><td class="font-mono">96</td><td>9 days ago</td><td>5 experiments</td><td><span class="badge badge-neutral">Archived</span></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">v1.2</td><td class="font-mono">2,210</td><td class="font-mono">6,340</td><td class="font-mono">88</td><td>23 days ago</td><td>2 experiments</td><td><span class="badge badge-neutral">Archived</span></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">v1.1</td><td class="font-mono">1,840</td><td class="font-mono">5,116</td><td class="font-mono">72</td><td>41 days ago</td><td>1 experiment</td><td><span class="badge badge-neutral">Archived</span></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">v1.5-rc</td><td class="font-mono">2,910</td><td class="font-mono">8,330</td><td class="font-mono">112</td><td>—</td><td>0 experiments</td><td><span class="badge badge-warning">In review</span></td></tr>
-              </tbody>
+            <table class="table" id="versionsTable">
+              <thead><tr><th></th><th>Version</th><th>Nodes</th><th>Edges</th><th>Periods</th><th>Parent</th><th>Published</th><th>Consumers</th><th>Status</th><th></th></tr></thead>
+              <tbody id="versionsBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <div class="panel" id="comparePanel" style="display:none;margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Version comparison</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="compareTable"></table>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Dataset lineage — v1.4</div></div>
+          <div class="panel-body">
+            <div class="lineage-flow" id="lineageFlow"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Lineage stage detail</div></div>
+            <div class="panel-body" id="stageDetail"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Approval &amp; publishing — v1.5-rc</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label">Schema version</span><span class="metric-value font-mono">node-schema-v3</span></div>
+              <div class="metric-row"><span class="metric-label">Validation status</span><span class="badge badge-warning">2 warnings</span></div>
+              <div class="metric-row"><span class="metric-label">Published artifacts</span><span class="metric-value">PyG export, Parquet export</span></div>
+              <div class="row gap-2" style="margin-top:var(--space-3);">
+                <button class="btn btn-primary btn-sm" id="approveBtn"><i data-lucide="check"></i>Approve &amp; publish</button>
+                <button class="btn btn-sm btn-ghost">Request changes</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -88,5 +125,84 @@
   </div>
 </div>
 <script src="../assets/js/shared.js"></script>
+<script src="../assets/js/de-data.js"></script>
+<script>
+  const D = DEData;
+  const body = document.getElementById('versionsBody');
+  let selected = ['v1.4'];
+  function renderVersions() {
+    body.innerHTML = D.datasetVersions.map(v => `
+      <tr class="clickable${selected.includes(v.version)?' selected':''}" data-v="${v.version}">
+        <td class="version-select-col"><input type="checkbox" class="checkbox cmp-chk" data-v="${v.version}" ${selected.includes(v.version)?'checked':''}></td>
+        <td class="font-medium font-mono">${v.version}</td><td class="font-mono">${v.nodes.toLocaleString()}</td><td class="font-mono">${v.edges.toLocaleString()}</td>
+        <td class="font-mono">${v.periods}</td><td class="font-mono">${v.parent||'—'}</td><td>${v.published||'—'}</td><td>${v.consumers} experiments</td>
+        <td><span class="badge ${v.status==='active'?'badge-success':v.status==='in-review'?'badge-warning':'badge-neutral'}">${v.status}</span></td>
+        <td><button class="btn btn-sm">Details</button></td></tr>`).join('');
+  }
+  renderVersions();
+
+  function renderCompare() {
+    const panel = document.getElementById('comparePanel');
+    if (selected.length !== 2) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    const [a, b] = selected.map(v => D.datasetVersions.find(x=>x.version===v));
+    const fields = [
+      ['Nodes', 'nodes'], ['Edges', 'edges'], ['Periods', 'periods'],
+    ];
+    let rows = fields.map(([label, key]) => {
+      const delta = b[key]-a[key];
+      return `<tr><td>${label}</td><td class="font-mono">${a[key].toLocaleString()}</td><td class="font-mono">${b[key].toLocaleString()}</td>
+        <td class="font-mono" style="color:${delta>0?'var(--status-success-fg)':delta<0?'var(--status-danger-fg)':'inherit'}">${delta>0?'+':''}${delta.toLocaleString()}</td></tr>`;
+    });
+    Object.keys(a.config).forEach((k) => {
+      const delta = b.config[k]-a.config[k];
+      rows.push(`<tr><td>config.${k}</td><td class="font-mono">${a.config[k]}</td><td class="font-mono">${b.config[k]}</td>
+        <td class="font-mono" style="color:${delta>0?'var(--status-success-fg)':delta<0?'var(--status-danger-fg)':'inherit'}">${delta===0?'—':(delta>0?'+':'')+delta.toFixed(2)}</td></tr>`);
+    });
+    document.getElementById('compareTable').innerHTML = `<thead><tr><th>Field</th><th>${a.version}</th><th>${b.version}</th><th>Δ</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+  }
+  renderCompare();
+
+  body.addEventListener('click', (e) => {
+    const chk = e.target.closest('.cmp-chk');
+    if (!chk) return;
+    const v = chk.getAttribute('data-v');
+    if (chk.checked) { if (selected.length >= 2) selected.shift(); selected.push(v); }
+    else { selected = selected.filter(x=>x!==v); }
+    renderVersions(); renderCompare();
+  });
+
+  // ---- Lineage ----
+  const stages = [
+    { icon:'sliders-horizontal', title:'Source configuration', detail:'Synthetic Generator parameters: 120 suppliers, 45 manufacturers, 60 distributors, 60 retailers, seed 42, 104 periods.' },
+    { icon:'wand-sparkles', title:'Synthetic generation', detail:'Raw graph + time-series generated from the configuration — 2,670 nodes, 7,675 edges across 104 periods.' },
+    { icon:'table-properties', title:'Feature engineering', detail:'Node/edge features computed: lead time, cost index, capacity, demand history, certification status, plus 18 engineered features.' },
+    { icon:'share-2', title:'Graph construction', detail:'Multi-tier directed graph assembled and validated — 0 isolated nodes, 3 duplicate edges resolved.' },
+    { icon:'shield-check', title:'Validation', detail:'Schema, orphan-node, duplicate-edge and class-balance checks — passed with 2 warnings.' },
+    { icon:'library', title:'Published dataset', detail:'SupplierRisk-QGNN v1.4 published to the catalog, consumed by 3 classical experiments and 1 QGNN run.' },
+  ];
+  const flow = document.getElementById('lineageFlow');
+  flow.innerHTML = stages.map((s,i) => `
+    ${i>0 ? '<div class="lineage-arrow"><i data-lucide="arrow-right"></i></div>' : ''}
+    <div class="lineage-node${i===5?' active':''}" data-idx="${i}">
+      <div class="ln-icon"><i data-lucide="${s.icon}"></i></div>
+      <div class="font-semibold text-sm">${s.title}</div>
+    </div>`).join('');
+  function showStage(i) {
+    document.querySelectorAll('.lineage-node').forEach(n => n.classList.remove('active'));
+    document.querySelector(`.lineage-node[data-idx="${i}"]`).classList.add('active');
+    document.getElementById('stageDetail').innerHTML = `<div class="font-semibold" style="margin-bottom:6px;">${stages[i].title}</div><p class="text-sm text-secondary">${stages[i].detail}</p>`;
+  }
+  flow.addEventListener('click', (e) => { const node = e.target.closest('.lineage-node'); if (node) showStage(parseInt(node.getAttribute('data-idx'),10)); });
+  showStage(5);
+
+  document.getElementById('approveBtn').addEventListener('click', function () {
+    this.innerHTML = '<i data-lucide="check-circle-2"></i>Published';
+    this.disabled = true;
+    window.lucide.createIcons();
+  });
+
+  window.lucide.createIcons();
+</script>
 </body>
 </html>

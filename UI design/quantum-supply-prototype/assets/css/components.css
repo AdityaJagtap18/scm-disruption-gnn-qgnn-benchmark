@@ -383,6 +383,24 @@ input[type="range"]::-moz-range-thumb {
   padding: var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.7;
 }
 
+/* ---------- Pipeline execution DAG ---------- */
+.dag-flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: var(--space-2) 0; }
+.dag-step { min-width: 150px; border: 1.5px solid var(--border-default); border-radius: var(--radius-md); padding: var(--space-3); background: var(--n-0); cursor: pointer; transition: border-color 120ms ease, box-shadow 120ms ease; }
+.dag-step:hover { box-shadow: var(--shadow-sm); }
+.dag-step.active-step { box-shadow: 0 0 0 3px var(--accent-100); border-color: var(--accent-400); }
+.dag-step-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; background: var(--n-75); color: var(--text-secondary); }
+.dag-step-icon svg { width: 14px; height: 14px; }
+.dag-step-completed { border-color: var(--status-success-border); } .dag-step-completed .dag-step-icon { background: var(--status-success-bg); color: var(--status-success-fg); }
+.dag-step-running { border-color: var(--status-info-border); } .dag-step-running .dag-step-icon { background: var(--status-info-bg); color: var(--status-info-fg); }
+.dag-step-failed { border-color: var(--status-danger-border); } .dag-step-failed .dag-step-icon { background: var(--status-danger-bg); color: var(--status-danger-fg); }
+.dag-step-pending { opacity: 0.6; }
+.dag-step-name { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+.dag-step-meta { font-size: 11px; color: var(--text-tertiary); display: flex; align-items: center; gap: 5px; }
+.dag-arrow { display: flex; align-items: center; justify-content: center; width: 32px; flex-shrink: 0; color: var(--text-tertiary); }
+.dag-arrow svg { width: 15px; height: 15px; }
+.dag-spinner { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--status-info-border); border-top-color: var(--status-info-fg); animation: dag-spin 0.7s linear infinite; display: inline-block; }
+@keyframes dag-spin { to { transform: rotate(360deg); } }
+
 /* ---------- Cytoscape graph canvas ---------- */
 .cy-canvas-wrap { position: relative; background: var(--n-25); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); }
 .cy-canvas { width: 100%; height: 480px; }

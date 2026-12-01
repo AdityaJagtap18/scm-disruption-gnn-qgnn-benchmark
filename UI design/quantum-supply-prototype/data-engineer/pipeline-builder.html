@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pipeline Builder &amp; Monitoring — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .log-console { background: var(--n-900); color: #d8d3cb; border-radius: var(--radius-md); padding: var(--space-4); font-family: var(--font-mono); font-size: 12px; line-height: 1.8; height: 220px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item active" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Pipeline Builder &amp; Monitoring</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Pipeline Builder &amp; Monitoring</h1>
+            <p class="page-subtitle">Ingestion → Cleaning → Transformation → Graph Construction → Feature Engineering → Validation → Publishing.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary" id="runBtn"><i data-lucide="play"></i>Run pipeline</button></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">scm-gen-v1.5-rc — execution DAG</div><span class="badge badge-info" id="runStatusBadge">Running</span></div>
+          <div class="panel-body" style="padding:var(--space-4);"><div class="dag-flow" id="pipelineDag"></div></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-4); margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Execution log — <span id="logStepName">Ingestion</span></div></div>
+            <div class="panel-body"><div class="log-console" id="stepLog"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Step detail</div></div>
+            <div class="panel-body" id="stepDetail"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Pipeline run history</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th>Run</th><th>Pipeline</th><th>Duration</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td class="font-mono">run_0412</td><td>scm-gen-v1.5-rc</td><td>—</td><td><span class="badge badge-info">Running</span></td><td><button class="btn btn-sm">Cancel</button></td></tr>
+                <tr><td class="font-mono">run_0411</td><td>scm-gen-v1.4</td><td>5m 54s</td><td><span class="badge badge-success">Completed</span></td><td><button class="btn btn-sm">View logs</button></td></tr>
+                <tr><td class="font-mono">run_0410</td><td>feature-refresh-nightly</td><td>2m 10s</td><td><span class="badge badge-success">Completed</span></td><td><button class="btn btn-sm">View logs</button></td></tr>
+                <tr><td class="font-mono">run_0409</td><td>scm-gen-v1.4-attempt1</td><td>1m 02s</td><td><span class="badge badge-danger">Failed — OOM</span></td><td><button class="btn btn-sm retry-btn">Retry</button></td></tr>
+                <tr><td class="font-mono">run_0408</td><td>ingest-logistics-api</td><td>0m 48s</td><td><span class="badge badge-warning">Completed w/ warnings</span></td><td><button class="btn btn-sm">View logs</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-top:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="check-circle-2"></i>Success rate (30d)</div><div class="stat-value">97.2%</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Avg. run time</div><div class="stat-value">3m 40s</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="repeat"></i>Scheduled pipelines</div><div class="stat-value">4</div></div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/de-data.js"></script>
+<script src="../assets/js/de-viz.js"></script>
+<script>
+  const D = DEData;
+  const steps = JSON.parse(JSON.stringify(D.pipelineSteps));
+
+  function render() {
+    DEViz.renderPipelineDAG(document.getElementById('pipelineDag'), steps, { onStepClick: showStep });
+    const running = steps.some(s => s.status === 'running');
+    const failed = steps.some(s => s.status === 'failed');
+    const badge = document.getElementById('runStatusBadge');
+    badge.textContent = failed ? 'Failed' : running ? 'Running' : 'Completed';
+    badge.className = 'badge ' + (failed ? 'badge-danger' : running ? 'badge-info' : 'badge-success');
+  }
+
+  function showStep(s) {
+    document.querySelectorAll('.dag-step').forEach(n => n.classList.remove('active-step'));
+    document.querySelector(`.dag-step[data-key="${s.key}"]`)?.classList.add('active-step');
+    document.getElementById('logStepName').textContent = s.name;
+    document.getElementById('stepLog').innerHTML = s.logs.map((l,i) => `<div><span style="color:#948c7e;margin-right:8px;">12:5${i}:0${i} PM</span>${l}</div>`).join('')
+      || '<div class="text-tertiary">No logs yet — this step has not run.</div>';
+    document.getElementById('stepDetail').innerHTML = `
+      <div class="font-semibold" style="margin-bottom:6px;">${s.name}</div>
+      <div class="metric-row"><span class="metric-label">Status</span><span class="badge ${s.status==='completed'?'badge-success':s.status==='running'?'badge-info':s.status==='failed'?'badge-danger':'badge-neutral'}">${s.status}</span></div>
+      <div class="metric-row"><span class="metric-label">Duration</span><span class="metric-value">${s.duration}</span></div>
+      <div class="row gap-2" style="margin-top:var(--space-3);">
+        <button class="btn btn-sm" id="retryStepBtn"><i data-lucide="rotate-ccw"></i>Retry step</button>
+        <button class="btn btn-sm btn-ghost" id="cancelStepBtn"><i data-lucide="x"></i>Cancel run</button>
+      </div>`;
+    window.lucide.createIcons();
+    document.getElementById('retryStepBtn')?.addEventListener('click', () => { s.status = 'running'; render(); setTimeout(() => { s.status = 'completed'; s.duration = '0m 4' + Math.floor(Math.random()*9) + 's'; render(); showStep(s); }, 1200); });
+    document.getElementById('cancelStepBtn')?.addEventListener('click', () => { steps.forEach(st => { if (st.status==='running'||st.status==='pending') st.status='pending'; }); render(); });
+  }
+
+  render();
+  showStep(steps.find(s => s.status === 'running') || steps[0]);
+
+  document.getElementById('runBtn').addEventListener('click', function () {
+    const btn = this;
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    steps.forEach(s => { s.status = 'pending'; s.duration = '—'; });
+    render();
+    let i = 0;
+    function step() {
+      if (i > 0) { steps[i-1].status = 'completed'; steps[i-1].duration = (0.3+Math.random()*1.5).toFixed(1)+'m'; }
+      if (i >= steps.length) { render(); btn.disabled = false; btn.innerHTML = original; window.lucide.createIcons(); return; }
+      steps[i].status = 'running';
+      render(); showStep(steps[i]);
+      i++;
+      setTimeout(step, 700);
+    }
+    btn.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Running…';
+    window.lucide.createIcons();
+    setTimeout(step, 300);
+  });
+
+  document.querySelectorAll('.retry-btn').forEach(b => b.addEventListener('click', function () {
+    const cell = this.closest('td');
+    cell.innerHTML = '<span class="badge badge-info">Retrying…</span>';
+    setTimeout(() => { cell.innerHTML = '<button class="btn btn-sm">View logs</button>'; const row = cell.closest('tr'); row.querySelector('td:nth-child(4)').innerHTML = '<span class="badge badge-success">Completed</span>'; }, 1200);
+  }));
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+</body>
+</html>

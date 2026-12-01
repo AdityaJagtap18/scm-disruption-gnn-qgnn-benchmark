@@ -26,16 +26,18 @@ const SMEViz = (() => {
   function initHeatmap(container, xCats, yCats, data, opts = {}) {
     const chart = window.echarts.init(container);
     const max = opts.max ?? Math.max(...data.map((d) => d[2]), 1);
+    const min = opts.min ?? 0;
     const longestLabel = Math.max(...yCats.map((y) => String(y).length), 4);
     const leftMargin = opts.left ?? Math.min(170, Math.max(90, longestLabel * 6.5));
+    const colors = min < 0 ? ['#235a8d', '#e9f5ee', '#ad2e26'] : ['#e9f5ee', '#fdf3e0', '#ad2e26'];
     chart.setOption({
       tooltip: { position: 'top' },
       grid: { left: leftMargin, right: 20, top: 20, bottom: 40 },
       xAxis: { type: 'category', data: xCats, axisLabel: { fontFamily: 'Inter', fontSize: 11 }, splitArea: { show: true } },
       yAxis: { type: 'category', data: yCats, axisLabel: { fontFamily: 'Inter', fontSize: 11 }, splitArea: { show: true } },
       visualMap: {
-        min: 0, max, calculable: false, orient: 'horizontal', left: 'center', bottom: 0,
-        inRange: { color: ['#e9f5ee', '#fdf3e0', '#ad2e26'] },
+        min, max, calculable: false, orient: 'horizontal', left: 'center', bottom: 0,
+        inRange: { color: colors },
         textStyle: { fontFamily: 'Inter', fontSize: 10 },
       },
       series: [{ type: 'heatmap', data, label: { show: true, fontFamily: 'Inter', fontSize: 10 } }],

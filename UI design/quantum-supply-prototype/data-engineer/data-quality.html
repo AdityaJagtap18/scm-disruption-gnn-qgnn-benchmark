@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Data Validation &amp; Quality — Data Engineer</title>
+<title>Data Quality &amp; Validation — Data Engineer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/design-system.css">
@@ -40,68 +40,64 @@
   <div class="shell-body">
     <aside class="shell-sidebar">
       <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
-        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Operations</a>
-        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a></div>
-      <div class="sidebar-section"><div class="sidebar-section-label">Generation</div>
-        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Generator</a>
-        <a class="sidebar-item" href="dataset-configuration.html"><i data-lucide="file-sliders"></i>Dataset Configuration</a></div>
-      <div class="sidebar-section"><div class="sidebar-section-label">Graph &amp; Features</div>
-        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a>
-        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering</a></div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item active" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
-        <a class="sidebar-item" href="pipeline-management.html"><i data-lucide="workflow"></i>Pipeline Management</a>
-        <a class="sidebar-item active" href="data-quality.html"><i data-lucide="shield-check"></i>Data Validation &amp; Quality</a>
-        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog</a>
-        <a class="sidebar-item" href="data-lineage.html"><i data-lucide="git-branch"></i>Data Lineage &amp; Monitoring</a></div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
       <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
         <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
         <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
     </aside>
     <main class="shell-main">
-      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Data Validation &amp; Quality</span></div>
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Data Quality &amp; Validation</span></div>
       <div class="content-scroll"><div class="content-inner">
 
         <div class="page-header">
-          <div><h1 class="page-title">Data Validation &amp; Quality</h1>
-            <p class="page-subtitle">Profiling and validation results for SupplierRisk-QGNN v1.4.</p></div>
-          <div class="page-header-actions"><button class="btn btn-primary"><i data-lucide="play"></i>Re-run validation</button></div>
+          <div><h1 class="page-title">Data Quality &amp; Validation</h1>
+            <p class="page-subtitle">Validation results for SupplierRisk-QGNN v1.4 — schema, graph integrity, labels and leakage checks.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary" id="rerunBtn"><i data-lucide="play"></i>Re-run validation</button></div>
         </div>
 
         <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
           <div class="stat-card"><div class="stat-label"><i data-lucide="shield-check"></i>Overall status</div><div class="stat-value" style="font-size:17px;"><span class="badge badge-success">Passed</span></div></div>
-          <div class="stat-card"><div class="stat-label"><i data-lucide="file-x-2"></i>Missing values</div><div class="stat-value">0.4%</div></div>
-          <div class="stat-card"><div class="stat-label"><i data-lucide="copy-x"></i>Duplicate edges</div><div class="stat-value">3</div></div>
-          <div class="stat-card"><div class="stat-label"><i data-lucide="triangle-alert"></i>Warnings</div><div class="stat-value">2</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="check-circle-2"></i>Checks passed</div><div class="stat-value" id="passCount">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="triangle-alert"></i>Warnings</div><div class="stat-value" id="warnCount">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="file-x-2"></i>Affected records</div><div class="stat-value" id="affectedCount">—</div></div>
         </div>
 
-        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+        <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-4);">
           <div class="panel">
-            <div class="panel-header"><div class="section-title">Validation checks</div></div>
+            <div class="panel-header">
+              <div class="section-title">Validation checks</div>
+              <div class="segmented" id="filterSeg"><button class="active" data-seg-target="all">All</button><button data-seg-target="warning">Warnings</button><button data-seg-target="pass">Passed</button></div>
+            </div>
             <div class="panel-body-flush">
-              <table class="table">
-                <thead><tr><th>Check</th><th>Scope</th><th>Result</th></tr></thead>
-                <tbody>
-                  <tr><td>Schema conformance</td><td>All nodes/edges</td><td><span class="badge badge-success">Passed</span></td></tr>
-                  <tr><td>Orphan node detection</td><td>Graph</td><td><span class="badge badge-success">Passed</span></td></tr>
-                  <tr><td>Duplicate edge detection</td><td>Graph</td><td><span class="badge badge-warning">3 found</span></td></tr>
-                  <tr><td>Feature range validation</td><td>Node features</td><td><span class="badge badge-success">Passed</span></td></tr>
-                  <tr><td>Label leakage check</td><td>Train/val/test split</td><td><span class="badge badge-success">Passed</span></td></tr>
-                  <tr><td>Class balance within tolerance</td><td>Disruption label</td><td><span class="badge badge-warning">Borderline (13.8%)</span></td></tr>
-                  <tr><td>Temporal consistency</td><td>104 time periods</td><td><span class="badge badge-success">Passed</span></td></tr>
-                </tbody>
+              <table class="table" id="checksTable">
+                <thead><tr><th>Check</th><th>Category</th><th>Severity</th><th>Affected</th></tr></thead>
+                <tbody id="checksBody"></tbody>
               </table>
             </div>
           </div>
           <div class="panel">
-            <div class="panel-header"><div class="section-title">Missing values by feature</div></div>
-            <div class="panel-body" style="height:260px;"><canvas id="missingChart"></canvas></div>
+            <div class="panel-header"><div class="section-title">Detail &amp; remediation</div></div>
+            <div class="panel-body" id="detailPanel"><p class="text-sm text-tertiary">Select a check to see its detail and remediation suggestion.</p></div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2">
+        <div class="grid grid-cols-2" style="margin-top:var(--space-5);">
           <div class="panel">
-            <div class="panel-header"><div class="section-title">Feature distribution — lead_time_days</div></div>
-            <div class="panel-body" style="height:220px;"><canvas id="distChart"></canvas></div>
+            <div class="panel-header"><div class="section-title">Checks by category</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="catChart"></canvas></div>
           </div>
           <div class="panel">
             <div class="panel-header"><div class="section-title">Class balance — disruption label</div></div>
@@ -115,12 +111,58 @@
 </div>
 <script src="../assets/js/shared.js"></script>
 <script src="../assets/js/charts.js"></script>
+<script src="../assets/js/de-data.js"></script>
 <script>
-  QSCCharts.bar(document.getElementById('missingChart'), ['lead_time','cost_index','capacity','demand_hist','geo_region','cert_status'], [0.1,0.4,0.0,2.1,0.0,0.6], {color: QSCCharts.palette.warning});
-  const seed = QSCCharts.mulberry32(5);
-  const bins = Array.from({length:10}, (_,i)=>5+i*4);
-  QSCCharts.bar(document.getElementById('distChart'), bins.map(b=>b+'d'), bins.map(()=>Math.round(seed()*300+40)), {color: QSCCharts.palette.accent});
+  const D = DEData;
+  const sevBadge = { pass: 'badge-success', warning: 'badge-warning', info: 'badge-info' };
+  const body = document.getElementById('checksBody');
+
+  function renderChecks(filter) {
+    const rows = filter === 'all' ? D.validationResults : D.validationResults.filter(v => v.severity === filter);
+    body.innerHTML = rows.map((v, i) => {
+      const idx = D.validationResults.indexOf(v);
+      return `<tr class="clickable" data-idx="${idx}"><td class="font-medium">${v.rule}</td><td><span class="badge badge-neutral">${v.category}</span></td>
+      <td><span class="badge ${sevBadge[v.severity]}">${v.severity}</span></td><td class="font-mono">${v.affected}</td></tr>`;
+    }).join('');
+  }
+  window.addEventListener('qsc:segment-change', (e) => { if (e.detail.group==='filterSeg') renderChecks(e.detail.target); });
+  renderChecks('all');
+
+  function showDetail(idx) {
+    document.querySelectorAll('#checksBody tr').forEach(r => r.classList.remove('selected'));
+    document.querySelector(`#checksBody tr[data-idx="${idx}"]`)?.classList.add('selected');
+    const v = D.validationResults[idx];
+    document.getElementById('detailPanel').innerHTML = `
+      <div class="font-semibold" style="margin-bottom:2px;">${v.rule}</div>
+      <div class="text-xs text-tertiary" style="margin-bottom:var(--space-3);">${v.category} · <span class="badge ${sevBadge[v.severity]}">${v.severity}</span></div>
+      <div class="metric-row"><span class="metric-label">Affected records</span><span class="metric-value">${v.affected}</span></div>
+      <p class="text-sm text-secondary" style="margin-top:8px;">${v.detail}</p>
+      ${v.remediation !== '—' ? `<div class="callout" style="margin-top:var(--space-3);"><i data-lucide="wrench"></i><div><div class="callout-title">Suggested remediation</div>${v.remediation}</div></div>` : ''}`;
+    window.lucide.createIcons();
+  }
+  body.addEventListener('click', (e) => {
+    const row = e.target.closest('tr');
+    if (row) showDetail(parseInt(row.getAttribute('data-idx'),10));
+  });
+
+  const passCount = D.validationResults.filter(v=>v.severity==='pass').length;
+  const warnCount = D.validationResults.filter(v=>v.severity==='warning').length;
+  const affected = D.validationResults.reduce((a,v)=>a+v.affected,0);
+  document.getElementById('passCount').textContent = `${passCount} / ${D.validationResults.length}`;
+  document.getElementById('warnCount').textContent = warnCount;
+  document.getElementById('affectedCount').textContent = affected.toLocaleString();
+
+  const categories = [...new Set(D.validationResults.map(v=>v.category))];
+  QSCCharts.bar(document.getElementById('catChart'), categories, categories.map(c => D.validationResults.filter(v=>v.category===c).length), { color: QSCCharts.palette.accent });
   QSCCharts.doughnut(document.getElementById('classChart'), ['No disruption (86.2%)','Disruption (13.8%)'], [86.2,13.8], [QSCCharts.palette.accent, QSCCharts.palette.danger]);
+
+  document.getElementById('rerunBtn').addEventListener('click', function () {
+    const original = this.innerHTML;
+    this.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Validating…';
+    window.lucide.createIcons();
+    setTimeout(() => { this.innerHTML = original; window.lucide.createIcons(); }, 1000);
+  });
 </script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 </body>
 </html>
