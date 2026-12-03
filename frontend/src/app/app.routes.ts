@@ -53,6 +53,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/data-engineer/graph-studio.component').then((m) => m.GraphStudioComponent),
       },
+      {
+        path: 'rules',
+        loadComponent: () =>
+          import('./features/data-engineer/rule-registry.component').then((m) => m.RuleRegistryComponent),
+      },
     ],
   },
   {

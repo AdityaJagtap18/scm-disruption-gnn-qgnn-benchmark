@@ -20,6 +20,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { label: 'Data Monitoring', path: '/data-engineer/monitoring', icon: 'activity' },
     { label: 'Pipeline Builder', path: '/data-engineer/pipelines', icon: 'workflow' },
     { label: 'Graph Studio', path: '/data-engineer/graph', icon: 'share-2' },
+    { label: 'Rule Registry', path: '/data-engineer/rules', icon: 'book-open-check' },
   ],
   DATA_SCIENTIST: [
     { label: 'Dataset Selection', path: '/data-scientist/dataset-selection', icon: 'database' },

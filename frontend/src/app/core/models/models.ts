@@ -93,6 +93,19 @@ export interface CsvPreviewDto {
   truncated: boolean;
 }
 
+export interface GenerationRuleDto {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  sourceFile: string;
+  sourceFunction: string;
+  produces: string[];
+  parameters: Record<string, string>;
+  defaults: Record<string, string>;
+  dependsOn: string[];
+}
+
 export interface CircuitMeasuredMetrics {
   n_qubits: number;
   total_gate_count: number;
