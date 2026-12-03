@@ -1,0 +1,74 @@
+<div class="page-header">
+  <div><h1 class="page-title">Circuit Optimization</h1>
+    <p class="page-subtitle">Real Qiskit transpilation — before/after metrics are measured, not looked up from a table.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Configuration</div></div>
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
+      <div class="field" style="min-width:180px;">
+        <label class="field-label">Encoding</label>
+        <select class="select" [(ngModel)]="encodingType">
+          <option value="angle">Angle</option>
+          <option value="amplitude">Amplitude</option>
+          <option value="basis">Basis</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:160px;">
+        <label class="field-label">Optimization level</label>
+        <select class="select" [(ngModel)]="optimizationLevel">
+          <option [ngValue]="0">0 (none)</option>
+          <option [ngValue]="1">1</option>
+          <option [ngValue]="2">2</option>
+          <option [ngValue]="3">3 (max)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" [disabled]="loading()" (click)="transpile()">
+      {{ loading() ? 'Transpiling…' : 'Transpile' }}
+    </button>
+  </div>
+</div>
+
+@if (result()) {
+  <div class="callout" style="margin-bottom:var(--space-5);">
+    <i data-lucide="info"></i>
+    <div>Representative simulator configuration (linear coupling map, a fixed basis gate set) — not a specific real hardware backend.</div>
+  </div>
+
+  <div class="grid grid-cols-3" style="gap:var(--space-5);">
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Original</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label">Gate count</span><span class="metric-value font-mono">{{ result()!.original.gate_count }}</span></div>
+        <div class="metric-row"><span class="metric-label">Depth</span><span class="metric-value font-mono">{{ result()!.original.depth }}</span></div>
+        <div class="metric-row"><span class="metric-label">Two-qubit gates</span><span class="metric-value font-mono">{{ result()!.original.two_qubit_gate_count }}</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Transpiled</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label">Gate count</span><span class="metric-value font-mono">{{ result()!.transpiled.gate_count }}</span></div>
+        <div class="metric-row"><span class="metric-label">Depth</span><span class="metric-value font-mono">{{ result()!.transpiled.depth }}</span></div>
+        <div class="metric-row"><span class="metric-label">Two-qubit gates</span><span class="metric-value font-mono">{{ result()!.transpiled.two_qubit_gate_count }}</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Delta</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label">Gate count Δ</span><span class="metric-value font-mono">{{ result()!.comparison.gate_count_delta }}</span></div>
+        <div class="metric-row"><span class="metric-label">Depth Δ</span><span class="metric-value font-mono">{{ result()!.comparison.depth_delta }}</span></div>
+        <div class="metric-row"><span class="metric-label">Routing overhead (2q gates)</span><span class="metric-value font-mono">{{ result()!.comparison.routing_overhead_two_qubit_gates }}</span></div>
+        <div class="metric-row"><span class="metric-label">SWAP gates added</span><span class="metric-value font-mono">{{ result()!.comparison.swap_gates_in_transpiled }}</span></div>
+      </div>
+    </div>
+  </div>
+}

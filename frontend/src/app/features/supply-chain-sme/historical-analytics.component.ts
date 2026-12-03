@@ -1,0 +1,71 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { catchError, of } from 'rxjs';
+import { DatasetService } from '../../core/api/dataset.service';
+import { ProjectService } from '../../core/api/project.service';
+import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+
+/**
+ * Real implementation of "Historical Analytics" (was mock-only in
+ * UI design/quantum-supply-prototype/supply-chain-sme/historical-analytics.html).
+ * Reuses the exact same real validation-history data Data Engineer's
+ * "Data Monitoring" page already shows (`validationReport` already
+ * returned by the existing datasets endpoint) -- same data, SME framing
+ * (data quality over time as an operational-history signal), no new
+ * backend endpoint.
+ */
+@Component({
+  selector: 'app-historical-analytics',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './historical-analytics.component.html',
+})
+export class HistoricalAnalyticsComponent implements OnInit {
+  readonly projects = signal<ProjectDto[]>([]);
+  readonly datasets = signal<DatasetVersionDto[]>([]);
+  readonly loading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  selectedProjectId = '';
+
+  constructor(
+    private projectService: ProjectService,
+    private datasetService: DatasetService,
+  ) {}
+
+  ngOnInit(): void {
+    this.projectService
+      .list()
+      .pipe(catchError(() => of([] as ProjectDto[])))
+      .subscribe((projects) => {
+        this.projects.set(projects);
+        if (projects.length) {
+          this.selectedProjectId = projects[0].id;
+          this.loadDatasets();
+        }
+      });
+  }
+
+  loadDatasets(): void {
+    if (!this.selectedProjectId) return;
+    this.loading.set(true);
+    this.datasetService
+      .list(this.selectedProjectId)
+      .pipe(
+        catchError((err) => {
+          this.errorMessage.set('Could not load history: ' + (err.message ?? 'unknown error'));
+          return of([] as DatasetVersionDto[]);
+        }),
+      )
+      .subscribe((datasets) => {
+        this.datasets.set([...datasets].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
+        this.loading.set(false);
+      });
+  }
+
+  singleSourceCount(d: DatasetVersionDto): number | null {
+    const report = d.validationReport as any;
+    return report?.single_source_concentration?.num_single_source_materials ?? null;
+  }
+}

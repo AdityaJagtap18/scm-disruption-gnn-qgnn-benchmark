@@ -1,0 +1,90 @@
+<div class="page-header">
+  <div><h1 class="page-title">Feature Engineering</h1>
+    <p class="page-subtitle">Inspect real feature columns from a dataset version's actual operations/labels artifacts.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Dataset version</label>
+        <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadFiles()">
+          @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Feature group (file)</label>
+        <select class="select" [(ngModel)]="selectedFilePath" (ngModelChange)="openFile($event)">
+          @for (f of files(); track f.relativePath) { <option [value]="f.relativePath">{{ f.relativePath }}</option> }
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else if (columnStats().length) {
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Features in {{ selectedFilePath }}</div></div>
+    <div class="panel-body-flush">
+      <table class="table">
+        <thead><tr><th></th><th>Feature</th><th>Type</th><th>Distinct</th><th>Min</th><th>Max</th><th>Mean</th></tr></thead>
+        <tbody>
+          @for (c of columnStats(); track c.name) {
+            <tr>
+              <td><input type="checkbox" [checked]="isSelected(c.name)" (change)="toggleFeature(c.name)" /></td>
+              <td class="font-mono text-xs">{{ c.name }}</td>
+              <td><span class="badge" [class.badge-info]="c.inferredType === 'numeric'" [class.badge-neutral]="c.inferredType === 'categorical'">{{ c.inferredType }}</span></td>
+              <td>{{ c.distinctCount }}</td>
+              <td class="font-mono">{{ c.min !== undefined ? (c.min | number:'1.0-2') : '—' }}</td>
+              <td class="font-mono">{{ c.max !== undefined ? (c.max | number:'1.0-2') : '—' }}</td>
+              <td class="font-mono">{{ c.mean !== undefined ? (c.mean | number:'1.0-2') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:var(--space-4);">
+    <div class="panel-header"><div class="section-title">Selected feature set ({{ selectedFeatures().size }})</div></div>
+    <div class="panel-body">
+      @if (!selectedFeatures().size) {
+        <p class="text-sm text-tertiary">Check features above to build a set.</p>
+      } @else {
+        <div class="row gap-2" style="flex-wrap:wrap;">
+          @for (f of selectedFeatureList; track f) { <span class="badge badge-success">{{ f }}</span> }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:var(--space-5);">
+    <i data-lucide="info"></i>
+    <div>
+      <div class="callout-title">Scope limit, not hidden</div>
+      No feature-store or transformation-execution backend exists in this
+      platform. Your selected feature set above persists only in this
+      browser tab for the current session — it is not saved server-side,
+      shared, or consumed by training yet. Transformation configuration
+      (binning, scaling, encoding) is intentionally NOT implemented since
+      there is nothing to execute it.
+    </div>
+  </div>
+} @else {
+  <p class="text-sm text-tertiary">Select a project, dataset and file to inspect its real features.</p>
+}

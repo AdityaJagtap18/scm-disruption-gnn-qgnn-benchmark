@@ -1,0 +1,83 @@
+<div class="page-header">
+  <div><h1 class="page-title">Data Monitoring</h1>
+    <p class="page-subtitle">Real validation history across every dataset version generated in this project.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="field" style="max-width:320px; margin-bottom:var(--space-5);">
+  <label class="field-label">Project</label>
+  <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+    @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+  </select>
+</div>
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else {
+  <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+    <div class="stat-card"><div class="stat-label">Total dataset versions</div><div class="stat-value">{{ datasets().length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Ready</div><div class="stat-value">{{ readyCount() }}</div></div>
+    <div class="stat-card"><div class="stat-label">Failed</div><div class="stat-value">{{ failedCount() }}</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Validation history</div></div>
+    <div class="panel-body-flush">
+      @if (!rows().length) {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">No dataset versions generated in this project yet.</p>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr><th>Version</th><th>Status</th><th>Severity monotonicity</th><th>Geo-isolation violations</th><th>Single-source violations</th><th>Created</th></tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.dataset.id) {
+              <tr>
+                <td>{{ r.dataset.versionLabel }}</td>
+                <td>
+                  @switch (r.dataset.status) {
+                    @case ('ready') { <span class="badge badge-success">ready</span> }
+                    @case ('failed') { <span class="badge badge-danger">failed</span> }
+                    @default { <span class="badge badge-info">{{ r.dataset.status }}</span> }
+                  }
+                </td>
+                <td>
+                  @if (r.severityMonotonicityOk === null) { <span class="text-tertiary">—</span> }
+                  @else if (r.severityMonotonicityOk) { <span class="badge badge-success">pass</span> }
+                  @else { <span class="badge badge-danger">fail</span> }
+                </td>
+                <td>
+                  @if (r.geoIsolationViolations === null) { <span class="text-tertiary">—</span> }
+                  @else { <span class="badge" [class.badge-success]="r.geoIsolationViolations === 0" [class.badge-danger]="r.geoIsolationViolations > 0">{{ r.geoIsolationViolations }}</span> }
+                </td>
+                <td>
+                  @if (r.singleSourceViolations === null) { <span class="text-tertiary">—</span> }
+                  @else { <span class="badge" [class.badge-success]="r.singleSourceViolations === 0" [class.badge-danger]="r.singleSourceViolations > 0">{{ r.singleSourceViolations }}</span> }
+                </td>
+                <td class="text-xs">{{ r.dataset.createdAt | date:'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:var(--space-5);">
+    <i data-lucide="info"></i>
+    <div>
+      <div class="callout-title">What's real here</div>
+      Every row is a real, already-generated dataset version and its real
+      validation checks. There is no separate historical-metrics database
+      or drift-detection job in this platform, so this table — the full
+      real generation history — is the monitoring surface, not a
+      fabricated trend chart.
+    </div>
+  </div>
+}

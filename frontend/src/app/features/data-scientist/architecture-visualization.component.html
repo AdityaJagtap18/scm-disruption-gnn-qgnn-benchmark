@@ -1,0 +1,36 @@
+<div class="page-header">
+  <div><h1 class="page-title">Architecture Visualization</h1>
+    <p class="page-subtitle">Read-only reference for the architectures this platform can actually train.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">Scope</div>
+    These are the real, supported architectures and their real constructor
+    hyperparameters from <code>src/scm_dataset/modeling/</code> — not
+    editable here, and no per-layer shape/parameter-count introspection is
+    shown (no such function exists in the research code).
+  </div>
+</div>
+
+<div class="grid grid-cols-3" style="gap:var(--space-4);">
+  @for (arch of architectures; track arch.id) {
+    <div class="panel">
+      <div class="panel-header">
+        <div class="section-title">{{ arch.label }}</div>
+        <span class="badge badge-neutral font-mono">{{ arch.pythonName }}</span>
+      </div>
+      <div class="panel-body-flush">
+        <table class="table">
+          <thead><tr><th>Hyperparameter</th><th>Default</th></tr></thead>
+          <tbody>
+            @for (hp of arch.supportedHyperparameters; track hp.name) {
+              <tr><td class="font-mono text-xs" [title]="hp.description">{{ hp.name }}</td><td class="font-mono text-xs">{{ hp.default }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

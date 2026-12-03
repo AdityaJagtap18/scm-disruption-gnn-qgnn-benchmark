@@ -1,0 +1,93 @@
+<div class="page-header">
+  <div><h1 class="page-title">Dataset Catalog &amp; Versioning</h1>
+    <p class="page-subtitle">Real dataset versions for this project, with generator config and validation report detail.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Project</div></div>
+  <div class="panel-body">
+    @if (loadingProjects()) {
+      <p class="text-sm text-tertiary">Loading projects…</p>
+    } @else if (!projects().length) {
+      <p class="text-sm text-tertiary">No projects yet.</p>
+    } @else {
+      <div class="field" style="max-width:320px;">
+        <label class="field-label">Active project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Versions</div></div>
+  <div class="panel-body-flush">
+    @if (loadingDatasets()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading datasets…</p>
+    } @else if (!datasets().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No datasets in this project yet — generate one from the Synthetic Generator page.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th></th><th>Version</th><th>Status</th><th>Nodes</th><th>Edges</th><th>Seed</th><th>Config</th><th>Created</th></tr></thead>
+        <tbody>
+          @for (d of datasets(); track d.id) {
+            <tr class="clickable" (click)="toggleExpanded(d.id)">
+              <td><i [attr.data-lucide]="expandedId() === d.id ? 'chevron-down' : 'chevron-right'"></i></td>
+              <td class="font-mono">{{ d.versionLabel }}</td>
+              <td>
+                @if (d.status === 'ready') { <span class="badge badge-success">ready</span> }
+                @else if (d.status === 'failed') { <span class="badge badge-danger">failed</span> }
+                @else { <span class="badge badge-neutral">{{ d.status }}</span> }
+              </td>
+              <td class="font-mono">{{ d.nodeCount ?? '—' }}</td>
+              <td class="font-mono">{{ d.edgeCount ?? '—' }}</td>
+              <td class="font-mono">{{ d.generatorConfig['requestedSeed'] ?? '—' }}</td>
+              <td class="font-mono text-xs">{{ d.generatorConfig['configName'] ?? '—' }}</td>
+              <td class="text-xs text-tertiary">{{ d.createdAt | date:'short' }}</td>
+            </tr>
+            @if (expandedId() === d.id) {
+              <tr>
+                <td colspan="8" style="background:var(--surface-sunken); padding:var(--space-4);">
+                  <div class="grid grid-cols-2" style="gap:var(--space-4);">
+                    <div>
+                      <div class="section-title" style="margin-bottom:var(--space-2);">Generator config</div>
+                      <pre class="text-xs" style="white-space:pre-wrap;">{{ d.generatorConfig | json }}</pre>
+                      <div class="section-title" style="margin:var(--space-3) 0 var(--space-2);">Storage path</div>
+                      <p class="text-xs font-mono">{{ d.storagePath ?? '—' }}</p>
+                    </div>
+                    <div>
+                      <div class="section-title" style="margin-bottom:var(--space-2);">Validation report</div>
+                      @if (d.validationReport) {
+                        <pre class="text-xs" style="white-space:pre-wrap;">{{ d.validationReport | json }}</pre>
+                      } @else {
+                        <p class="text-xs text-tertiary">No validation report yet (dataset still {{ d.status }}).</p>
+                      }
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<div class="callout" style="margin-top:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>Version comparison, lineage graph, and approval/publishing workflows from the original prototype are not
+    implemented here — no backing data exists yet for "parent version," "consumers," or an approval-state field.
+    See <code>docs/platform-implementation/DATA_ENGINEER_STATUS.md</code>.</div>
+</div>

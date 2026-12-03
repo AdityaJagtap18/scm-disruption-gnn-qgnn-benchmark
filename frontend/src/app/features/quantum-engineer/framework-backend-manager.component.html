@@ -1,0 +1,28 @@
+<div class="page-header">
+  <div><h1 class="page-title">Framework &amp; Backend Manager</h1>
+    <p class="page-subtitle">Real status of every quantum framework/backend actually evaluated or used in this project.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>Nothing here is "connected" live — there is no live execution backend anywhere in this platform. These statuses are sourced from real evaluation documents already on disk, not a live health check.</div>
+</div>
+
+<div class="grid grid-cols-2" style="gap:var(--space-4);">
+  @for (f of frameworks; track f.name) {
+    <div class="panel">
+      <div class="panel-header">
+        <div class="section-title">{{ f.name }}</div>
+        @switch (f.status) {
+          @case ('in_use') { <span class="badge badge-success">{{ f.statusLabel }}</span> }
+          @case ('limited_use') { <span class="badge badge-info">{{ f.statusLabel }}</span> }
+          @case ('evaluated_rejected') { <span class="badge badge-neutral">{{ f.statusLabel }}</span> }
+        }
+      </div>
+      <div class="panel-body">
+        <p class="text-sm" style="margin-bottom:var(--space-3);">{{ f.description }}</p>
+        <div class="metric-row"><span class="metric-label">Evidence</span><span class="metric-value font-mono text-xs">{{ f.evidence }}</span></div>
+      </div>
+    </div>
+  }
+</div>

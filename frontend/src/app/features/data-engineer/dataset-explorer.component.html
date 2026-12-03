@@ -1,0 +1,96 @@
+<div class="page-header">
+  <div><h1 class="page-title">Dataset Explorer</h1>
+    <p class="page-subtitle">Browse the real files a dataset version wrote to disk and preview their actual contents.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:260px;">
+        <label class="field-label">Dataset version (ready only)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else if (!datasets().length) {
+          <p class="text-sm text-tertiary">No ready datasets in this project.</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadFiles()">
+            @for (d of datasets(); track d.id) {
+              <option [value]="d.id">{{ d.versionLabel }} ({{ d.nodeCount }} nodes / {{ d.edgeCount }} edges)</option>
+            }
+          </select>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row gap-4" style="align-items:flex-start;">
+  <div class="panel" style="width:260px; flex-shrink:0;">
+    <div class="panel-header"><div class="section-title">Files</div></div>
+    <div class="panel-body-flush">
+      @if (loadingFiles()) {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
+      } @else if (!files().length) {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">No CSV artifact files found for this dataset.</p>
+      } @else {
+        @for (f of files(); track f.relativePath) {
+          <div class="sidebar-item" [class.active]="f.relativePath === selectedFilePath" (click)="openFile(f.relativePath)" style="cursor:pointer;">
+            <i data-lucide="file-text"></i>{{ f.relativePath }}
+            <span class="text-tertiary" style="margin-left:auto; font-size:11px;">{{ (f.sizeBytes / 1024).toFixed(1) }} KB</span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="panel" style="flex:1; min-width:0;">
+    <div class="panel-header">
+      <div class="section-title">{{ selectedFilePath || 'Select a file' }}</div>
+      @if (preview()) {
+        <input class="input" style="max-width:220px;" placeholder="Search rows…" [(ngModel)]="searchTerm" (ngModelChange)="pageIndex = 0" />
+      }
+    </div>
+    <div class="panel-body-flush">
+      @if (loadingPreview()) {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading preview…</p>
+      } @else if (!preview()) {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Select a file on the left to preview its real contents.</p>
+      } @else {
+        <div style="overflow-x:auto;">
+          <table class="table">
+            <thead><tr>@for (col of preview()!.columns; track col) { <th>{{ col }}</th> }</tr></thead>
+            <tbody>
+              @for (row of pagedRows; track $index) {
+                <tr>@for (cell of row; track $index) { <td class="font-mono text-xs">{{ cell }}</td> }</tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="row items-center gap-3" style="padding:var(--space-3) var(--space-4); justify-content:space-between;">
+          <p class="text-xs text-tertiary">
+            Showing {{ filteredRows.length ? pageIndex * pageSize + 1 : 0 }}–{{ pageEnd }}
+            of {{ filteredRows.length }} rows previewed (of {{ preview()!.totalDataRows }} total{{ preview()!.truncated ? ', preview truncated' : '' }})
+          </p>
+          <div class="row gap-2">
+            <button class="btn btn-sm" [disabled]="pageIndex === 0" (click)="prevPage()">Prev</button>
+            <span class="text-xs">{{ pageIndex + 1 }} / {{ pageCount }}</span>
+            <button class="btn btn-sm" [disabled]="pageIndex >= pageCount - 1" (click)="nextPage()">Next</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

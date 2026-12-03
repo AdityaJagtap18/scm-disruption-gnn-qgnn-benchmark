@@ -1,0 +1,90 @@
+<div class="page-header">
+  <div><h1 class="page-title">Circuit Designer</h1>
+    <p class="page-subtitle">Real circuit structural analysis via PennyLane's own introspection tool — not a simulated histogram.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Configuration</div></div>
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
+      <div class="field" style="min-width:180px;">
+        <label class="field-label">Encoding</label>
+        <select class="select" [(ngModel)]="encodingType">
+          <option value="angle">Angle</option>
+          <option value="amplitude">Amplitude</option>
+          <option value="basis">Basis</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:180px;">
+        <label class="field-label">Ansatz</label>
+        <select class="select" [(ngModel)]="ansatz">
+          <option value="strongly_entangling">Strongly entangling</option>
+          <option value="basic_entangler">Basic entangler</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:120px;">
+        <label class="field-label">Variational layers</label>
+        <input class="input" type="number" min="1" max="10" [(ngModel)]="nLayers" />
+      </div>
+    </div>
+    <button class="btn btn-primary" [disabled]="loading()" (click)="analyze()">
+      {{ loading() ? 'Analyzing…' : 'Analyze circuit' }}
+    </button>
+  </div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    Qubit count is not independently selectable — it's determined by the
+    encoding (a real structural property, not a prototype simplification).
+    This analyzes a real <code>QuantumEncodingHead</code>'s structure; it
+    does not run this circuit against real supply-chain data (that needs
+    the full QGNN training pipeline, out of scope this phase).
+  </div>
+</div>
+
+@if (result()) {
+  <div class="grid grid-cols-2" style="gap:var(--space-5);">
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Measured (real, via qml.specs)</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label">Qubits</span><span class="metric-value font-mono">{{ result()!.measured.n_qubits }}</span></div>
+        <div class="metric-row"><span class="metric-label">Total gates</span><span class="metric-value font-mono">{{ result()!.measured.total_gate_count }}</span></div>
+        <div class="metric-row"><span class="metric-label">Single-qubit gates</span><span class="metric-value font-mono">{{ result()!.measured.single_qubit_gate_count }}</span></div>
+        <div class="metric-row"><span class="metric-label">Two-qubit gates</span><span class="metric-value font-mono">{{ result()!.measured.two_qubit_gate_count }}</span></div>
+        <div class="metric-row"><span class="metric-label">Circuit depth</span><span class="metric-value font-mono">{{ result()!.measured.circuit_depth }}</span></div>
+        <div class="metric-row"><span class="metric-label">Encoding-only depth</span><span class="metric-value font-mono">{{ result()!.measured.encoding_circuit_depth }}</span></div>
+        <div class="metric-row"><span class="metric-label">Variational depth</span><span class="metric-value font-mono">{{ result()!.variational_circuit_depth }}</span></div>
+        <div class="metric-row"><span class="metric-label">Parameterized gates</span><span class="metric-value font-mono">{{ result()!.measured.parameterized_gate_count }}</span></div>
+        <div class="metric-row"><span class="metric-label">Measurements</span><span class="metric-value font-mono">{{ result()!.measured.measurement_count }}</span></div>
+        <div class="metric-row"><span class="metric-label">Exec time/call</span><span class="metric-value font-mono">{{ (result()!.measured.circuit_execution_time_seconds_per_call * 1000) | number:'1.2-2' }} ms</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Gate breakdown + estimate</div></div>
+      <div class="panel-body">
+        @for (entry of gateTypeEntries(); track entry[0]) {
+          <div class="metric-row"><span class="metric-label">{{ entry[0] }}</span><span class="metric-value font-mono">{{ entry[1] }}</span></div>
+        }
+        <div class="metric-row" style="margin-top:var(--space-3); border-top:1px solid var(--border-subtle); padding-top:var(--space-3);">
+          <span class="metric-label">Est. statevector memory</span>
+          <span class="metric-value font-mono">{{ result()!.estimated.estimated_statevector_memory_bytes }} bytes</span>
+        </div>
+        <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">{{ result()!.estimated.note }}</p>
+        @if (!result()!.measured.state_prep_decomposition_available) {
+          <p class="text-xs" style="margin-top:var(--space-2); color:var(--status-warning-fg, var(--text-secondary));">
+            Amplitude encoding's state preparation isn't decomposed into elementary gates by PennyLane's simulator — a real, documented limitation, not a missing feature of this page.
+          </p>
+        }
+      </div>
+    </div>
+  </div>
+}

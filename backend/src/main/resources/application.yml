@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: scm-platform-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/scm_platform}
+    username: ${SPRING_DATASOURCE_USERNAME:scm_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:scm_app_dev_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: filesystem:../infra/postgres/migrations
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+platform:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-change-me-dev-only-change-me}
+    expiration-minutes: 480
+  python-runtime:
+    base-url: ${PYTHON_RUNTIME_BASE_URL:http://localhost:8000}
+    api-key: ${PYTHON_RUNTIME_API_KEY:dev-internal-key}
+
+springdoc:
+  swagger-ui:
+    path: /api-docs/ui
+  api-docs:
+    path: /api-docs

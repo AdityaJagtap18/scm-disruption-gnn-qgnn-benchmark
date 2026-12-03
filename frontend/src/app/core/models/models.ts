@@ -1,0 +1,214 @@
+export type UserRole = 'DATA_ENGINEER' | 'DATA_SCIENTIST' | 'QUANTUM_ENGINEER' | 'SUPPLY_CHAIN_SME';
+
+export interface CurrentUser {
+  id: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  tokenType: string;
+  user: CurrentUser;
+}
+
+export interface ProjectDto {
+  id: string;
+  name: string;
+  description: string | null;
+  ownerId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DatasetVersionStatus = 'queued' | 'generating' | 'validating' | 'ready' | 'failed';
+
+export interface DatasetVersionDto {
+  id: string;
+  projectId: string;
+  versionLabel: string;
+  status: DatasetVersionStatus;
+  nodeCount: number | null;
+  edgeCount: number | null;
+  storagePath: string | null;
+  validationReport: Record<string, unknown> | null;
+  generatorConfig: Record<string, unknown>;
+  benchmarkId: string | null;
+  createdAt: string;
+}
+
+export interface GenerateDatasetRequest {
+  configName: 'base.yaml' | 'normal.yaml' | 'black_swan.yaml';
+  seed?: number;
+  versionLabel: string;
+}
+
+export type ModelArchitecture = 'graphsage' | 'gat' | 'gcn';
+export type ModelStatus = 'queued' | 'training' | 'evaluating' | 'completed' | 'failed' | 'cancelled';
+export type ModelStage = 'staging' | 'production' | 'archived';
+
+export interface ModelDto {
+  id: string;
+  projectId: string;
+  benchmarkDatasetId: string;
+  architecture: ModelArchitecture;
+  seed: number;
+  status: ModelStatus;
+  stage: ModelStage;
+  hyperparameters: Record<string, unknown>;
+  metrics: Record<string, unknown> | null;
+  checkpointPath: string | null;
+  jobId: string | null;
+  embeddingsPath: string | null;
+  embeddingsPublishedAt: string | null;
+  createdAt: string;
+}
+
+export type JobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+
+export interface JobDto {
+  id: string;
+  jobType: string;
+  status: JobStatus;
+  progressPct: number;
+  payload: Record<string, unknown>;
+  result: Record<string, unknown> | null;
+  errorMessage: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+export interface ArtifactFileDto {
+  relativePath: string;
+  category: string;
+  sizeBytes: number;
+}
+
+export interface CsvPreviewDto {
+  columns: string[];
+  rows: string[][];
+  totalDataRows: number;
+  truncated: boolean;
+}
+
+export interface CircuitMeasuredMetrics {
+  n_qubits: number;
+  total_gate_count: number;
+  single_qubit_gate_count: number;
+  two_qubit_gate_count: number;
+  unclassified_gate_count: number;
+  circuit_depth: number;
+  parameterized_gate_count: number;
+  measurement_count: number;
+  gate_types: Record<string, number>;
+  encoding_circuit_depth: number;
+  state_preparation_gate_count: number;
+  state_prep_decomposition_available: boolean;
+  circuit_construction_and_introspection_time_seconds: number;
+  circuit_execution_time_seconds_per_call: number;
+}
+
+export interface CircuitMetricsDto {
+  encoding_type: string;
+  ansatz: string;
+  n_layers: number;
+  measured: CircuitMeasuredMetrics;
+  estimated: { estimated_statevector_memory_bytes: number; note: string };
+  variational_circuit_depth: number;
+}
+
+export interface TranspileSideMetrics {
+  gate_count: number;
+  depth: number;
+  two_qubit_gate_count: number;
+  op_counts: Record<string, number>;
+}
+
+export interface TranspileComparisonDto {
+  encoding_type: string;
+  optimization_level: number;
+  original: TranspileSideMetrics;
+  transpiled: TranspileSideMetrics;
+  comparison: {
+    gate_count_delta: number;
+    depth_delta: number;
+    two_qubit_gate_count_delta: number;
+    swap_gates_in_transpiled: number;
+    routing_overhead_two_qubit_gates: number;
+  };
+}
+
+export interface QuantumResearchSummaryGroup {
+  encoding: string;
+  run_count: number;
+  qubits_min: number | null;
+  qubits_max: number | null;
+  mean_total_trainable_parameters: number | null;
+  backends: string[];
+}
+
+export interface QuantumResearchSummaryDto {
+  total_runs_found: number;
+  groups: QuantumResearchSummaryGroup[];
+}
+
+export interface QuantumHistoricalRunDto {
+  run_id: string;
+  qubits?: number;
+  variational_layers?: number;
+  trainable_quantum_parameters?: number;
+  total_trainable_parameters?: number;
+  encoding?: string;
+  backend?: string;
+  observable?: string;
+  entanglement_pattern?: string;
+}
+
+export interface ClassicalVsQuantumReportDto {
+  rows: Record<string, string>[];
+  source_path?: string;
+}
+
+export interface PublishedEmbeddingDto {
+  modelId: string;
+  projectId: string;
+  architecture: string;
+  benchmarkDatasetId: string;
+  embeddingsPath: string;
+  embeddingsPublishedAt: string;
+}
+
+export interface EmbeddingProjectionPoint {
+  supplier_id: string;
+  time: number | null;
+  x: number;
+  y: number;
+}
+
+export interface EmbeddingProjectionDto {
+  points: EmbeddingProjectionPoint[];
+  embedding_dim: number;
+  n_components: number;
+  explained_variance_ratio: number[];
+  total_rows_in_file: number;
+  rows_projected: number;
+}
+
+export interface TrainModelRequest {
+  benchmarkDatasetId: string;
+  architecture: ModelArchitecture;
+  seed: number;
+  modelLabel: string;
+  hyperparameters?: Record<string, unknown>;
+}
+
+export interface RegionalRiskRow {
+  country: string;
+  iso3: string;
+  geopolitical_risk: number;
+  trade_risk: number;
+  natural_disaster_risk: number;
+  infrastructure_risk: number;
+}

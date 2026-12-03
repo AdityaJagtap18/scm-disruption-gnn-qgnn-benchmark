@@ -1,0 +1,32 @@
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand">
+      <div class="brand-mark"><i data-lucide="atom"></i></div>
+      <div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div>
+    </div>
+    <div class="shell-divider-v"></div>
+    <div class="ws-label">{{ auth.currentUser()?.displayName }} &middot; {{ auth.currentUser()?.role }}</div>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-header-actions">
+      <button class="btn btn-sm" (click)="logout()">Log out</button>
+    </div>
+  </header>
+  <div class="shell-body">
+    @if (navItems().length) {
+      <aside class="shell-sidebar">
+        <div class="sidebar-section">
+          @for (item of navItems(); track item.path) {
+            <a class="sidebar-item" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+              <i [attr.data-lucide]="item.icon"></i>{{ item.label }}
+            </a>
+          }
+        </div>
+      </aside>
+    }
+    <main class="shell-main">
+      <div class="content-scroll"><div class="content-inner">
+        <router-outlet></router-outlet>
+      </div></div>
+    </main>
+  </div>
+</div>

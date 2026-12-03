@@ -1,0 +1,51 @@
+<div class="page-header">
+  <div><h1 class="page-title">Historical Analytics</h1>
+    <p class="page-subtitle">Real dataset generation and data-quality history for this project.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="field" style="max-width:320px; margin-bottom:var(--space-5);">
+  <label class="field-label">Project</label>
+  <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+    @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+  </select>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Dataset history ({{ datasets().length }})</div></div>
+  <div class="panel-body-flush">
+    @if (loading()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
+    } @else if (!datasets().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No dataset history in this project yet.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Version</th><th>Status</th><th>Nodes</th><th>Edges</th><th>Single-source materials</th><th>Created</th></tr></thead>
+        <tbody>
+          @for (d of datasets(); track d.id) {
+            <tr>
+              <td>{{ d.versionLabel }}</td>
+              <td>
+                @switch (d.status) {
+                  @case ('ready') { <span class="badge badge-success">ready</span> }
+                  @case ('failed') { <span class="badge badge-danger">failed</span> }
+                  @default { <span class="badge badge-info">{{ d.status }}</span> }
+                }
+              </td>
+              <td class="font-mono">{{ d.nodeCount ?? '—' }}</td>
+              <td class="font-mono">{{ d.edgeCount ?? '—' }}</td>
+              <td class="font-mono">{{ singleSourceCount(d) ?? '—' }}</td>
+              <td class="text-xs">{{ d.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

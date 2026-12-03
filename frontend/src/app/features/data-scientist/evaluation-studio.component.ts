@@ -1,0 +1,123 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { catchError, of } from 'rxjs';
+import { ModelService } from '../../core/api/model.service';
+import { ProjectService } from '../../core/api/project.service';
+import { ModelDto, ProjectDto } from '../../core/models/models';
+
+interface SplitMetrics {
+  pr_auc?: number;
+  roc_auc?: number;
+  precision?: number;
+  recall?: number;
+  f1?: number;
+  accuracy?: number;
+  confusion_matrix?: { tp: number; fp: number; fn: number; tn: number };
+}
+
+/**
+ * Real implementation of "Evaluation Studio" (was mock-only in
+ * UI design/quantum-supply-prototype/data-scientist/evaluation-studio.html).
+ * Every number here comes from a completed model's real, already-stored
+ * `metrics` JSON (populated by `ModelTrainingJobPoller.applyToModel()` at
+ * the end of a real training run) -- no new backend endpoint needed, no
+ * fabricated values. If a selected model has no metrics (not yet
+ * completed, or failed), that is shown explicitly, never silently
+ * substituted.
+ */
+@Component({
+  selector: 'app-evaluation-studio',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './evaluation-studio.component.html',
+})
+export class EvaluationStudioComponent implements OnInit {
+  readonly projects = signal<ProjectDto[]>([]);
+  readonly models = signal<ModelDto[]>([]);
+  readonly loadingModels = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  selectedProjectId = '';
+  selectedModelId = '';
+
+  constructor(
+    private projectService: ProjectService,
+    private modelService: ModelService,
+  ) {}
+
+  ngOnInit(): void {
+    this.projectService
+      .list()
+      .pipe(catchError(() => of([] as ProjectDto[])))
+      .subscribe((projects) => {
+        this.projects.set(projects);
+        if (projects.length) {
+          this.selectedProjectId = projects[0].id;
+          this.loadModels();
+        }
+      });
+  }
+
+  loadModels(): void {
+    if (!this.selectedProjectId) return;
+    this.loadingModels.set(true);
+    this.modelService
+      .list(this.selectedProjectId)
+      .pipe(
+        catchError((err) => {
+          this.errorMessage.set('Could not load models: ' + (err.message ?? 'unknown error'));
+          return of([] as ModelDto[]);
+        }),
+      )
+      .subscribe((models) => {
+        this.models.set(models);
+        this.loadingModels.set(false);
+        const completed = models.filter((m) => m.status === 'completed');
+        if (completed.length && !this.selectedModelId) this.selectedModelId = completed[0].id;
+      });
+  }
+
+  get selectedModel(): ModelDto | null {
+    return this.models().find((m) => m.id === this.selectedModelId) ?? null;
+  }
+
+  get testMetrics(): SplitMetrics | null {
+    return (this.selectedModel?.metrics as any)?.test ?? null;
+  }
+
+  get validationMetrics(): SplitMetrics | null {
+    return (this.selectedModel?.metrics as any)?.validation ?? null;
+  }
+
+  confusionCells(cm: { tp: number; fp: number; fn: number; tn: number } | undefined): { label: string; value: number }[] {
+    if (!cm) return [];
+    return [
+      { label: 'True positive', value: cm.tp },
+      { label: 'False positive', value: cm.fp },
+      { label: 'False negative', value: cm.fn },
+      { label: 'True negative', value: cm.tn },
+    ];
+  }
+
+  exportReport(): void {
+    const model = this.selectedModel;
+    if (!model) return;
+    const report = {
+      modelId: model.id,
+      architecture: model.architecture,
+      benchmarkDatasetId: model.benchmarkDatasetId,
+      seed: model.seed,
+      metrics: model.metrics,
+      checkpointPath: model.checkpointPath,
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `evaluation-report-${model.id.slice(0, 8)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+}

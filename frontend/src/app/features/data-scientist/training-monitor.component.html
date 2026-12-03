@@ -1,0 +1,91 @@
+<div class="page-header">
+  <div><h1 class="page-title">Training Monitor</h1>
+    <p class="page-subtitle">Live job progress via the backend's real SSE endpoint — not polling.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Project &amp; model</div></div>
+  <div class="panel-body">
+    <div class="row gap-3 items-end" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadModels()">
+          @for (p of projects(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field" style="min-width:280px;">
+        <label class="field-label">Model (with a tracked job)</label>
+        @if (loadingModels()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else if (!models().length) {
+          <p class="text-sm text-tertiary">No trackable models in this project yet.</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedModelId">
+            @for (m of models(); track m.id) {
+              <option [value]="m.id">{{ m.architecture }} — {{ m.benchmarkDatasetId }} ({{ m.status }})</option>
+            }
+          </select>
+        }
+      </div>
+      <button class="btn btn-primary" (click)="watch()" [disabled]="!selectedModelId">Watch live</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header">
+    <div class="section-title">Connection</div>
+    @switch (connectionState()) {
+      @case ('idle') { <span class="badge badge-neutral">idle</span> }
+      @case ('connecting') { <span class="badge badge-neutral">connecting…</span> }
+      @case ('open') { <span class="badge badge-success">live</span> }
+      @case ('closed') { <span class="badge badge-neutral">closed</span> }
+      @case ('error') { <span class="badge badge-danger">error</span> }
+    }
+  </div>
+  <div class="panel-body">
+    @if (selectedJob(); as job) {
+      <div class="grid grid-cols-4" style="margin-bottom:var(--space-4);">
+        <div class="stat-card"><div class="stat-label">Status</div><div class="stat-value">{{ job.status }}</div></div>
+        <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-value">{{ job.progressPct }}%</div></div>
+        <div class="stat-card"><div class="stat-label">Started</div><div class="stat-value" style="font-size:14px;">{{ job.startedAt ? (job.startedAt | date:'short') : '—' }}</div></div>
+        <div class="stat-card"><div class="stat-label">Finished</div><div class="stat-value" style="font-size:14px;">{{ job.finishedAt ? (job.finishedAt | date:'short') : '—' }}</div></div>
+      </div>
+      <div class="progress" style="height:10px; margin-bottom:var(--space-4);">
+        <div class="progress-bar" [style.width.%]="job.progressPct"></div>
+      </div>
+      @if (job.errorMessage) {
+        <p class="text-xs" style="color:var(--status-danger-fg);">{{ job.errorMessage }}</p>
+      }
+    } @else {
+      <p class="text-sm text-tertiary">Select a model and click "Watch live" to open a connection.</p>
+    }
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Live event log (real SSE messages received)</div></div>
+  <div class="panel-body-flush">
+    @if (!eventLog().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No events received yet.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Received at</th><th>Status</th><th>Progress</th></tr></thead>
+        <tbody>
+          @for (e of eventLog(); track $index) {
+            <tr><td class="font-mono text-xs">{{ e.at }}</td><td>{{ e.status }}</td><td class="font-mono">{{ e.progressPct }}%</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

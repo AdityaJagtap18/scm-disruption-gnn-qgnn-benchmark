@@ -1,0 +1,115 @@
+<div class="page-header">
+  <div><h1 class="page-title">Graph Studio</h1>
+    <p class="page-subtitle">Real-time inspector over a dataset version's actual graph artifact files.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">Not a graph-database-backed tool</div>
+    Neo4j is not integrated anywhere in this platform (see
+    <code>docs/platform-audit/DATABASE_INFRASTRUCTURE_AUDIT.md</code>). This page
+    reads the real <code>graph/nodes.csv</code> and <code>graph/edges.csv</code> files a
+    dataset version actually wrote to disk — real counts, real node types,
+    real edges — but has no graph-query engine behind it.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:260px;">
+        <label class="field-label">Dataset version (ready only)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else if (!datasets().length) {
+          <p class="text-sm text-tertiary">No ready datasets in this project.</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadGraph()">
+            @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+          </select>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loadingGraph()) {
+  <p class="text-sm text-tertiary">Loading graph artifact…</p>
+} @else if (nodesPreview()) {
+  <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+    <div class="stat-card"><div class="stat-label">Nodes previewed</div><div class="stat-value">{{ nodesPreview()!.rows.length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Total nodes</div><div class="stat-value">{{ nodesPreview()!.totalDataRows }}</div></div>
+    <div class="stat-card"><div class="stat-label">Edges previewed</div><div class="stat-value">{{ edgesPreview()?.rows?.length ?? '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label">Total edges</div><div class="stat-value">{{ edgesPreview()?.totalDataRows ?? '—' }}</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Node types (in preview sample)</div></div>
+    <div class="panel-body">
+      <div class="row gap-2" style="flex-wrap:wrap;">
+        @for (t of nodeTypeBreakdown(); track t.type) {
+          <span class="badge badge-neutral">{{ t.type }}: {{ t.count }}</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="row gap-4" style="align-items:flex-start;">
+    <div class="panel" style="flex:1; min-width:0;">
+      <div class="panel-header">
+        <div class="section-title">Nodes</div>
+        <input class="input" style="max-width:200px;" placeholder="Search nodes…" [(ngModel)]="nodeSearch" />
+      </div>
+      <div class="panel-body-flush" style="max-height:420px; overflow-y:auto;">
+        <table class="table">
+          <thead><tr><th>Node ID</th><th>Type</th><th></th></tr></thead>
+          <tbody>
+            @for (n of nodeSummaryRows; track n.id) {
+              <tr [class.active]="n.id === selectedNodeId">
+                <td class="font-mono text-xs">{{ n.id }}</td>
+                <td>{{ n.type }}</td>
+                <td><button class="btn btn-sm" (click)="selectNode(n.id)">Inspect</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="width:360px; flex-shrink:0;">
+      <div class="panel-header"><div class="section-title">{{ selectedNodeId || 'Select a node' }}</div></div>
+      <div class="panel-body-flush">
+        @if (!selectedNodeId) {
+          <p class="text-sm text-tertiary" style="padding:var(--space-4);">Click "Inspect" on a node to see its real edges.</p>
+        } @else if (!edgesForSelectedNodeList.length) {
+          <p class="text-sm text-tertiary" style="padding:var(--space-4);">No edges found for this node in the previewed sample.</p>
+        } @else {
+          <table class="table">
+            <thead><tr><th>Source</th><th>Target</th><th>Type</th></tr></thead>
+            <tbody>
+              @for (e of edgesForSelectedNodeList; track $index) {
+                <tr><td class="font-mono text-xs">{{ e.source }}</td><td class="font-mono text-xs">{{ e.target }}</td><td>{{ e.type }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  </div>
+} @else if (!loadingDatasets() && datasets().length) {
+  <p class="text-sm text-tertiary">Select a dataset version to load its graph artifact.</p>
+}

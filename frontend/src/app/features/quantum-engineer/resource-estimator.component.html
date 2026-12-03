@@ -1,0 +1,68 @@
+<div class="page-header">
+  <div><h1 class="page-title">Resource Estimator</h1>
+    <p class="page-subtitle">Real statevector-memory bound, compared against real historical runs.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Configuration</div></div>
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
+      <div class="field" style="min-width:180px;">
+        <label class="field-label">Encoding</label>
+        <select class="select" [(ngModel)]="encodingType">
+          <option value="angle">Angle</option>
+          <option value="amplitude">Amplitude</option>
+          <option value="basis">Basis</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:180px;">
+        <label class="field-label">Ansatz</label>
+        <select class="select" [(ngModel)]="ansatz">
+          <option value="strongly_entangling">Strongly entangling</option>
+          <option value="basic_entangler">Basic entangler</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:120px;">
+        <label class="field-label">Variational layers</label>
+        <input class="input" type="number" min="1" max="10" [(ngModel)]="nLayers" />
+      </div>
+    </div>
+    <button class="btn btn-primary" [disabled]="loading()" (click)="estimate()">
+      {{ loading() ? 'Estimating…' : 'Estimate resources' }}
+    </button>
+  </div>
+</div>
+
+@if (result()) {
+  <div class="grid grid-cols-2" style="gap:var(--space-5);">
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Real resource estimate</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label">Qubits (real, structural)</span><span class="metric-value font-mono">{{ result()!.measured.n_qubits }}</span></div>
+        <div class="metric-row"><span class="metric-label">Statevector memory (2^n × 16B)</span><span class="metric-value font-mono">{{ formatBytes(result()!.estimated.estimated_statevector_memory_bytes) }}</span></div>
+        <div class="metric-row"><span class="metric-label">Measured exec time/call</span><span class="metric-value font-mono">{{ (result()!.measured.circuit_execution_time_seconds_per_call * 1000) | number:'1.2-2' }} ms</span></div>
+        <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">{{ result()!.estimated.note }}</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Nearest real historical run</div></div>
+      <div class="panel-body">
+        @if (nearestHistoricalRun) {
+          <div class="metric-row"><span class="metric-label">Run</span><span class="metric-value font-mono text-xs">{{ nearestHistoricalRun.run_id }}</span></div>
+          <div class="metric-row"><span class="metric-label">Qubits</span><span class="metric-value font-mono">{{ nearestHistoricalRun.qubits }}</span></div>
+          <div class="metric-row"><span class="metric-label">Encoding</span><span class="metric-value">{{ nearestHistoricalRun.encoding }}</span></div>
+          <div class="metric-row"><span class="metric-label">Total params</span><span class="metric-value font-mono">{{ nearestHistoricalRun.total_trainable_parameters }}</span></div>
+        } @else {
+          <p class="text-sm text-tertiary">No comparable historical run found.</p>
+        }
+      </div>
+    </div>
+  </div>
+}

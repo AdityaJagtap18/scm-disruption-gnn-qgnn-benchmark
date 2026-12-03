@@ -1,0 +1,67 @@
+<div class="page-header">
+  <div><h1 class="page-title">Embedding Studio</h1>
+    <p class="page-subtitle">Real PCA projection of real published GraphSAGE embeddings.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Published embeddings (yours)</div></div>
+  <div class="panel-body">
+    @if (loadingEmbeddings()) {
+      <p class="text-sm text-tertiary">Loading…</p>
+    } @else if (!embeddings().length) {
+      <p class="text-sm text-tertiary">
+        No published embeddings yet. Publish one from a completed model in the
+        Data Scientist workspace's Model Registry ("Publish embeddings" button).
+      </p>
+    } @else {
+      <div class="row gap-3" style="flex-wrap:wrap; align-items:flex-end;">
+        <div class="field" style="min-width:320px;">
+          <label class="field-label">Model</label>
+          <select class="select" [(ngModel)]="selectedModelId">
+            @for (e of embeddings(); track e.modelId) {
+              <option [value]="e.modelId">{{ e.architecture }} — {{ e.benchmarkDatasetId }} ({{ e.modelId.slice(0, 8) }})</option>
+            }
+          </select>
+        </div>
+        <button class="btn btn-primary" [disabled]="loadingProjection() || !selectedModelId" (click)="project()">
+          {{ loadingProjection() ? 'Projecting…' : 'Project to 2D' }}
+        </button>
+      </div>
+    }
+  </div>
+</div>
+
+@if (projection()) {
+  <div class="row gap-5" style="flex-wrap:wrap;">
+    <div class="panel" style="flex:0 0 auto;">
+      <div class="panel-header"><div class="section-title">2D PCA projection</div></div>
+      <div class="panel-body">
+        <svg width="360" height="360" style="background:var(--surface-sunken); border-radius:var(--radius-md);">
+          @for (pt of scaledPoints(); track pt.label) {
+            <circle [attr.cx]="pt.cx" [attr.cy]="pt.cy" r="2.5" fill="var(--accent-primary, #3b82f6)" opacity="0.7">
+              <title>{{ pt.label }}</title>
+            </circle>
+          }
+        </svg>
+      </div>
+    </div>
+    <div class="panel" style="flex:1; min-width:260px;">
+      <div class="panel-header"><div class="section-title">Real PCA statistics</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label">Embedding dimension</span><span class="metric-value font-mono">{{ projection()!.embedding_dim }}</span></div>
+        <div class="metric-row"><span class="metric-label">Rows in file</span><span class="metric-value font-mono">{{ projection()!.total_rows_in_file }}</span></div>
+        <div class="metric-row"><span class="metric-label">Rows projected</span><span class="metric-value font-mono">{{ projection()!.rows_projected }}</span></div>
+        @for (v of projection()!.explained_variance_ratio; track $index) {
+          <div class="metric-row"><span class="metric-label">PC{{ $index + 1 }} explained variance</span><span class="metric-value font-mono">{{ (v * 100) | number:'1.1-1' }}%</span></div>
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div><h1 class="page-title">Experiment Comparison</h1>
+    <p class="page-subtitle">Real, already-computed statistical comparison of quantum vs. classical nonlinear heads.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">Not a superiority claim</div>
+    This is real historical research data (paired permutation/Wilcoxon/t-tests,
+    Cohen's d, bootstrap 95% CIs, Holm-corrected p-values), computed once
+    by the research package and read from disk here — not recomputed,
+    not estimated, and not evidence that quantum heads are better.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else {
+  <div class="field" style="max-width:320px; margin-bottom:var(--space-4);">
+    <label class="field-label">Filter by encoder / quantum arm</label>
+    <input class="input" [ngModel]="encoderFilter()" (ngModelChange)="encoderFilter.set($event)" placeholder="e.g. hetero_graphsage, amplitude_quantum…" />
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Comparisons ({{ filteredRows.length }})</div></div>
+    <div class="panel-body-flush" style="overflow-x:auto;">
+      @if (!filteredRows.length) {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">No rows match.</p>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr><th>Encoder</th><th>Quantum arm</th><th>Classical mean PR-AUC</th><th>Quantum mean PR-AUC</th><th>Effect size (Cohen's d)</th><th>95% CI</th><th>Holm p (permutation)</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (row of filteredRows; track row['comparison']) {
+              <tr>
+                <td>{{ row['encoder'] }}</td>
+                <td class="font-mono text-xs">{{ row['quantum_arm'] }}</td>
+                <td class="font-mono">{{ row['nonlinear_mean_pr_auc'] | number:'1.3-3' }}</td>
+                <td class="font-mono">{{ row['quantum_mean_pr_auc'] | number:'1.3-3' }}</td>
+                <td class="font-mono">{{ row['effect_size_value'] | number:'1.3-3' }}</td>
+                <td class="font-mono text-xs">[{{ row['bootstrap_ci_95_lo'] | number:'1.3-3' }}, {{ row['bootstrap_ci_95_hi'] | number:'1.3-3' }}]</td>
+                <td class="font-mono">{{ row['permutation_p_holm'] | number:'1.4-4' }}</td>
+                <td>
+                  @if (isSignificant(row)) { <span class="badge badge-success">p &lt; 0.05</span> }
+                  @else { <span class="badge badge-neutral">n.s.</span> }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+}

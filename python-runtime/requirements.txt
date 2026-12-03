@@ -1,0 +1,10 @@
+# Runtime-only dependencies for the FastAPI/Celery layer. scm_dataset's own
+# dependencies (pandas, torch, torch_geometric, pennylane, qiskit, ...) come
+# from `pip install -e ".[modeling,quantum]"` against the existing
+# pyproject.toml — never duplicated here.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+celery>=5.4
+redis>=5.0
+pydantic>=2.8
+python-multipart>=0.0.9

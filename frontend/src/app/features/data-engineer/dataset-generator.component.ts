@@ -1,0 +1,135 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { catchError, of } from 'rxjs';
+import { DatasetService } from '../../core/api/dataset.service';
+import { ProjectService } from '../../core/api/project.service';
+import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+
+/**
+ * Real implementation of the "Synthetic Generator" page (was mock-only in
+ * UI design/quantum-supply-prototype/data-engineer/synthetic-generator.html).
+ * Wired to the backend's already-working dataset-generation flow
+ * (DatasetController -> DatasetGenerationService -> python-runtime ->
+ * Celery -> scm_dataset.generator). No mock data on this page's
+ * operational paths; on API failure the error is shown, never silently
+ * swallowed into a fake success.
+ */
+@Component({
+  selector: 'app-dataset-generator',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './dataset-generator.component.html',
+})
+export class DatasetGeneratorComponent implements OnInit {
+  readonly projects = signal<ProjectDto[]>([]);
+  readonly datasets = signal<DatasetVersionDto[]>([]);
+  readonly loadingProjects = signal(true);
+  readonly loadingDatasets = signal(false);
+  readonly submitting = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  selectedProjectId = '';
+  newProjectName = '';
+  configName: 'base.yaml' | 'normal.yaml' | 'black_swan.yaml' = 'base.yaml';
+  seed: number | null = null;
+  versionLabel = '';
+
+  constructor(private projectService: ProjectService, private datasetService: DatasetService) {}
+
+  ngOnInit(): void {
+    this.loadProjects();
+  }
+
+  loadProjects(): void {
+    this.loadingProjects.set(true);
+    this.projectService
+      .list()
+      .pipe(
+        catchError((err) => {
+          this.errorMessage.set('Could not load projects: ' + (err.message ?? 'unknown error'));
+          return of([] as ProjectDto[]);
+        }),
+      )
+      .subscribe((projects) => {
+        this.projects.set(projects);
+        this.loadingProjects.set(false);
+        if (projects.length && !this.selectedProjectId) {
+          this.selectedProjectId = projects[0].id;
+          this.loadDatasets();
+        }
+      });
+  }
+
+  createProject(): void {
+    if (!this.newProjectName.trim()) return;
+    this.projectService.create(this.newProjectName.trim()).subscribe({
+      next: (project) => {
+        this.newProjectName = '';
+        this.projects.update((ps) => [...ps, project]);
+        this.selectedProjectId = project.id;
+        this.loadDatasets();
+      },
+      error: (err) => this.errorMessage.set('Could not create project: ' + (err.message ?? 'unknown error')),
+    });
+  }
+
+  loadDatasets(): void {
+    if (!this.selectedProjectId) return;
+    this.loadingDatasets.set(true);
+    this.datasetService
+      .list(this.selectedProjectId)
+      .pipe(
+        catchError((err) => {
+          this.errorMessage.set('Could not load datasets: ' + (err.message ?? 'unknown error'));
+          return of([] as DatasetVersionDto[]);
+        }),
+      )
+      .subscribe((datasets) => {
+        this.datasets.set(datasets);
+        this.loadingDatasets.set(false);
+      });
+  }
+
+  generate(): void {
+    if (!this.selectedProjectId || !this.versionLabel.trim()) return;
+    this.errorMessage.set(null);
+    this.submitting.set(true);
+    this.datasetService
+      .generate(this.selectedProjectId, {
+        configName: this.configName,
+        seed: this.seed ?? undefined,
+        versionLabel: this.versionLabel.trim(),
+      })
+      .subscribe({
+        next: (dv) => {
+          this.submitting.set(false);
+          this.versionLabel = '';
+          this.datasets.update((ds) => [dv, ...ds]);
+          // The job runs async on the backend; poll the list a few times
+          // to reflect real status transitions (queued -> generating -> ready),
+          // rather than freezing the UI on the initial "generating" snapshot.
+          this.pollUntilSettled(dv.id);
+        },
+        error: (err) => {
+          this.submitting.set(false);
+          this.errorMessage.set(
+            'Dataset generation request failed: ' + (err.error?.message ?? err.message ?? 'unknown error'),
+          );
+        },
+      });
+  }
+
+  private pollUntilSettled(datasetId: string, attemptsLeft = 10): void {
+    if (attemptsLeft <= 0) return;
+    setTimeout(() => {
+      this.datasetService.list(this.selectedProjectId).subscribe((datasets) => {
+        this.datasets.set(datasets);
+        const current = datasets.find((d) => d.id === datasetId);
+        if (current && current.status !== 'ready' && current.status !== 'failed') {
+          this.pollUntilSettled(datasetId, attemptsLeft - 1);
+        }
+      });
+    }, 1500);
+  }
+}

@@ -1,0 +1,61 @@
+<div class="page-header">
+  <div><h1 class="page-title">Quantum Engineer Overview</h1>
+    <p class="page-subtitle">Real circuit research results and published embeddings — no live quantum execution exists in this platform.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">No live quantum execution anywhere</div>
+    CUDA-Q and qBraid were both evaluated and explicitly rejected (not
+    installed; see <code>docs/qbraid/FINAL_QBRAID_EVALUATION.md</code> and
+    <code>docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md</code>). Every
+    number below is either a real measured circuit property (PennyLane
+    `default.qubit`/Qiskit-Aer local simulators) or a real historical
+    research result already on disk — never a live hardware/cloud run.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else if (summary()) {
+  <div class="grid grid-cols-4" style="margin-bottom:var(--space-6); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Real historical runs found</div><div class="stat-value">{{ summary()!.total_runs_found }}</div></div>
+    <div class="stat-card"><div class="stat-label">Encodings used</div><div class="stat-value">{{ summary()!.groups.length }}</div></div>
+    <div class="stat-card"><div class="stat-label">My published embeddings</div><div class="stat-value">{{ embeddings().length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Live execution backends</div><div class="stat-value text-tertiary" style="font-size:14px;">None (0)</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Real runs by encoding</div></div>
+    <div class="panel-body-flush">
+      <table class="table">
+        <thead><tr><th>Encoding</th><th>Runs</th><th>Qubits (min–max)</th><th>Mean params</th><th>Backend(s)</th></tr></thead>
+        <tbody>
+          @for (g of summary()!.groups; track g.encoding) {
+            <tr>
+              <td>{{ g.encoding }}</td>
+              <td class="font-mono">{{ g.run_count }}</td>
+              <td class="font-mono">{{ g.qubits_min }}–{{ g.qubits_max }}</td>
+              <td class="font-mono">{{ g.mean_total_trainable_parameters }}</td>
+              <td class="font-mono text-xs">{{ g.backends.join(', ') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row gap-3" style="flex-wrap:wrap;">
+    <a class="btn btn-primary" routerLink="/quantum-engineer/circuit-designer"><i data-lucide="cpu"></i>Design a circuit</a>
+    <a class="btn" routerLink="/quantum-engineer/embeddings"><i data-lucide="scatter-chart"></i>Explore embeddings</a>
+    <a class="btn" routerLink="/quantum-engineer/comparison"><i data-lucide="git-compare"></i>Classical vs quantum</a>
+  </div>
+}

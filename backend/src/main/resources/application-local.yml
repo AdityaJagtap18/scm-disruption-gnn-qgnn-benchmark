@@ -1,0 +1,23 @@
+# Local development profile — H2 (file-based, persists across restarts),
+# NOT Postgres. Exists only because this environment has no Docker daemon
+# to run real Postgres; see docs/platform-audit/DATABASE_INFRASTRUCTURE_AUDIT.md.
+# Mirrors the "test" profile's H2-in-PostgreSQL-compatibility-mode
+# approach (schema auto-generated from JPA entities, Flyway disabled --
+# H2 cannot run V2's pgcrypto-based seed migration). Never use this
+# profile to claim Postgres integration is verified.
+spring:
+  datasource:
+    url: jdbc:h2:file:./.local-dev-db/scm_platform;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+  flyway:
+    enabled: false
+
+platform:
+  python-runtime:
+    base-url: http://localhost:8000
+    api-key: dev-internal-key

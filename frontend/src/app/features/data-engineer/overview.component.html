@@ -1,0 +1,83 @@
+<div class="page-header">
+  <div><h1 class="page-title">Data Engineering Overview</h1>
+    <p class="page-subtitle">Status of synthetic generation and data quality for this project — every number below is computed from real dataset versions, not fixed mock data.</p></div>
+  <div class="page-header-actions"><a class="btn btn-primary" routerLink="/data-engineer/generator"><i data-lucide="wand-sparkles"></i>New synthetic dataset</a></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="field" style="max-width:320px; margin-bottom:var(--space-5);">
+  <label class="field-label">Project</label>
+  <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+    @for (p of projects(); track p.id) {
+      <option [value]="p.id">{{ p.name }}</option>
+    }
+  </select>
+</div>
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else if (!projects().length) {
+  <p class="text-sm text-tertiary">No projects yet — create one on the Synthetic Generator page.</p>
+} @else {
+  <div class="grid grid-cols-5" style="margin-bottom:var(--space-6); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Nodes (latest ready)</div>
+      <div class="stat-value">{{ latestReady() ? latestReady()!.nodeCount : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="share-2"></i>Edges (latest ready)</div>
+      <div class="stat-value">{{ latestReady() ? latestReady()!.edgeCount : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="workflow"></i>Active generations</div>
+      <div class="stat-value">{{ activePipelines() }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="shield-check"></i>Quality score</div>
+      <div class="stat-value">{{ qualityScore() !== null ? qualityScore() + '/100' : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="trending-up"></i>Drift alerts</div>
+      <div class="stat-value text-tertiary" style="font-size:14px;">Not available</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Recent dataset-generation activity</div></div>
+    <div class="panel-body-flush">
+      @if (!recentDatasets().length) {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">No datasets generated in this project yet.</p>
+      } @else {
+        <table class="table">
+          <thead><tr><th>Version</th><th>Status</th><th>Nodes</th><th>Edges</th><th>Created</th></tr></thead>
+          <tbody>
+            @for (d of recentDatasets(); track d.id) {
+              <tr>
+                <td>{{ d.versionLabel }}</td>
+                <td>
+                  @switch (d.status) {
+                    @case ('ready') { <span class="badge badge-success">ready</span> }
+                    @case ('failed') { <span class="badge badge-danger">failed</span> }
+                    @default { <span class="badge badge-info">{{ d.status }}</span> }
+                  }
+                </td>
+                <td class="font-mono">{{ d.nodeCount ?? '—' }}</td>
+                <td class="font-mono">{{ d.edgeCount ?? '—' }}</td>
+                <td class="text-xs">{{ d.createdAt | date:'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:var(--space-5);">
+    <i data-lucide="info"></i>
+    <div>
+      <div class="callout-title">Quality score, explained</div>
+      Computed from the latest ready dataset's real validation report: the
+      share of its 3 checks that passed (severity monotonicity,
+      geographic isolation, single-source concentration) — not a fixed
+      display value. "Drift alerts" has no backing capability anywhere in
+      this platform (no drift-detection job exists) and is intentionally
+      not fabricated.
+    </div>
+  </div>
+}

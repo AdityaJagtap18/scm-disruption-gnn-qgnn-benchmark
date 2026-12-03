@@ -1,0 +1,34 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ModelDto, TrainModelRequest } from '../models/models';
+
+@Injectable({ providedIn: 'root' })
+export class ModelService {
+  constructor(private http: HttpClient) {}
+
+  list(projectId: string): Observable<ModelDto[]> {
+    return this.http.get<ModelDto[]>(`${environment.apiBaseUrl}/projects/${projectId}/models`);
+  }
+
+  train(projectId: string, request: TrainModelRequest): Observable<ModelDto> {
+    return this.http.post<ModelDto>(`${environment.apiBaseUrl}/projects/${projectId}/models/train`, request);
+  }
+
+  promote(projectId: string, modelId: string): Observable<ModelDto> {
+    return this.http.post<ModelDto>(`${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/promote`, {});
+  }
+
+  rollback(projectId: string, modelId: string): Observable<ModelDto> {
+    return this.http.post<ModelDto>(`${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/rollback`, {});
+  }
+
+  archive(projectId: string, modelId: string): Observable<ModelDto> {
+    return this.http.post<ModelDto>(`${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/archive`, {});
+  }
+
+  publishEmbeddings(projectId: string, modelId: string): Observable<ModelDto> {
+    return this.http.post<ModelDto>(`${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/publish-embeddings`, {});
+  }
+}

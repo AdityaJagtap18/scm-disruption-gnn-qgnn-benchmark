@@ -1,0 +1,101 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { DatasetService } from '../../core/api/dataset.service';
+import { ProjectService } from '../../core/api/project.service';
+import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+
+/**
+ * Real implementation of "Data Engineering Overview" (was mock-only
+ * static numbers in UI design/quantum-supply-prototype/data-engineer/index.html).
+ * Every number here is derived from the real DatasetVersionDto[] already
+ * returned by DatasetService.list() -- no new backend endpoint needed.
+ * "Drift alerts" from the prototype has NO backing data anywhere in this
+ * platform (no drift-detection job exists) and is intentionally shown as
+ * "Not available" rather than fabricated.
+ */
+@Component({
+  selector: 'app-data-engineer-overview',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  templateUrl: './overview.component.html',
+})
+export class DataEngineerOverviewComponent implements OnInit {
+  readonly projects = signal<ProjectDto[]>([]);
+  readonly datasets = signal<DatasetVersionDto[]>([]);
+  readonly loading = signal(true);
+  readonly errorMessage = signal<string | null>(null);
+
+  readonly latestReady = computed(() => {
+    const ready = this.datasets()
+      .filter((d) => d.status === 'ready')
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return ready[0] ?? null;
+  });
+
+  readonly activePipelines = computed(
+    () => this.datasets().filter((d) => d.status === 'generating' || d.status === 'validating' || d.status === 'queued').length,
+  );
+
+  readonly qualityScore = computed(() => {
+    const report = this.latestReady()?.validationReport as any;
+    if (!report) return null;
+    const checks: boolean[] = [];
+    if (report.severity_monotonicity) checks.push(!!report.severity_monotonicity.severity_5_exceeds_severity_1);
+    if (report.geographic_isolation) checks.push((report.geographic_isolation.violations ?? []).length === 0);
+    if (report.single_source_concentration) checks.push((report.single_source_concentration.violations ?? []).length === 0);
+    if (!checks.length) return null;
+    return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+  });
+
+  readonly recentDatasets = computed(() =>
+    [...this.datasets()].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 5),
+  );
+
+  selectedProjectId = '';
+
+  constructor(
+    private projectService: ProjectService,
+    private datasetService: DatasetService,
+  ) {}
+
+  ngOnInit(): void {
+    this.loading.set(true);
+    this.projectService
+      .list()
+      .pipe(
+        catchError((err) => {
+          this.errorMessage.set('Could not load projects: ' + (err.message ?? 'unknown error'));
+          return of([] as ProjectDto[]);
+        }),
+      )
+      .subscribe((projects) => {
+        this.projects.set(projects);
+        if (projects.length) {
+          this.selectedProjectId = projects[0].id;
+          this.loadDatasets();
+        } else {
+          this.loading.set(false);
+        }
+      });
+  }
+
+  loadDatasets(): void {
+    if (!this.selectedProjectId) return;
+    this.loading.set(true);
+    this.datasetService
+      .list(this.selectedProjectId)
+      .pipe(
+        catchError((err) => {
+          this.errorMessage.set('Could not load datasets: ' + (err.message ?? 'unknown error'));
+          return of([] as DatasetVersionDto[]);
+        }),
+      )
+      .subscribe((datasets) => {
+        this.datasets.set(datasets);
+        this.loading.set(false);
+      });
+  }
+}

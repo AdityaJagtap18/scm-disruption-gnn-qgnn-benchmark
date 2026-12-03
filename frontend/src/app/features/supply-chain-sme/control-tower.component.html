@@ -1,0 +1,47 @@
+<div class="page-header">
+  <div><h1 class="page-title">Control Tower</h1>
+    <p class="page-subtitle">Real regional risk data and real dataset activity — no supplier-level prediction exists in this platform.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>No real-time supplier/shipment risk prediction exists anywhere in this platform (no inference service). Regional risk below is real, calibrated country-level data; everything else on this page is real dataset activity, not a forecast.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else {
+  <div class="grid grid-cols-3" style="margin-bottom:var(--space-6); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Countries with real risk data</div><div class="stat-value">{{ regions().length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Ready datasets</div><div class="stat-value">{{ readyDatasetCount }}</div></div>
+    <div class="stat-card"><div class="stat-label">Live inference services</div><div class="stat-value text-tertiary" style="font-size:14px;">None (0)</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Top 10 highest real average risk (WGI + INFORM calibrated)</div></div>
+    <div class="panel-body-flush">
+      <table class="table">
+        <thead><tr><th>Country</th><th>Geopolitical</th><th>Trade</th><th>Natural disaster</th><th>Infrastructure</th><th>Average</th></tr></thead>
+        <tbody>
+          @for (r of topRiskRegions; track r.iso3) {
+            <tr>
+              <td>{{ r.country }}</td>
+              <td class="font-mono">{{ r.geopolitical_risk | number:'1.2-2' }}</td>
+              <td class="font-mono">{{ r.trade_risk | number:'1.2-2' }}</td>
+              <td class="font-mono">{{ r.natural_disaster_risk | number:'1.2-2' }}</td>
+              <td class="font-mono">{{ r.infrastructure_risk | number:'1.2-2' }}</td>
+              <td class="font-mono">{{ avgRisk(r) | number:'1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

@@ -1,0 +1,65 @@
+<div class="page-header">
+  <div><h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">{{ subtitle }}</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Dataset version (ready)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadPreview()">
+            @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+          </select>
+        }
+      </div>
+      @if (filePaths.length > 1) {
+        <div class="field" style="min-width:200px;">
+          <label class="field-label">File</label>
+          <select class="select" [(ngModel)]="selectedFilePath" (ngModelChange)="loadPreview()">
+            @for (f of filePaths; track f) { <option [value]="f">{{ f }}</option> }
+          </select>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">{{ selectedFilePath }}</div></div>
+  <div class="panel-body-flush" style="overflow-x:auto;">
+    @if (loadingPreview()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
+    } @else if (!preview()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Select a project and dataset to preview real data.</p>
+    } @else {
+      <table class="table">
+        <thead><tr>@for (col of preview()!.columns; track col) { <th>{{ col }}</th> }</tr></thead>
+        <tbody>
+          @for (row of preview()!.rows; track $index) {
+            <tr>@for (cell of row; track $index) { <td class="font-mono text-xs">{{ cell }}</td> }</tr>
+          }
+        </tbody>
+      </table>
+      <p class="text-xs text-tertiary" style="padding:var(--space-3);">
+        Showing {{ preview()!.rows.length }} of {{ preview()!.totalDataRows }} real rows{{ preview()!.truncated ? ' (preview truncated)' : '' }}.
+      </p>
+    }
+  </div>
+</div>

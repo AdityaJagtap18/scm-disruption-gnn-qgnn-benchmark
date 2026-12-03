@@ -1,0 +1,51 @@
+<div class="page-header">
+  <div><h1 class="page-title">Action Center</h1>
+    <p class="page-subtitle">Real alerts derived from actual dataset validation-check failures.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>Acknowledge/resolve actions are not implemented — no backend field exists to persist alert status yet. This is a real, read-only alert feed, not a stateful workflow.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="field" style="max-width:320px; margin-bottom:var(--space-5);">
+  <label class="field-label">Project</label>
+  <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+    @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+  </select>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Alerts ({{ alerts().length }})</div></div>
+  <div class="panel-body-flush">
+    @if (loading()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
+    } @else if (!alerts().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No real alerts — every dataset's validation checks passed.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Severity</th><th>Dataset</th><th>Message</th><th>Created</th></tr></thead>
+        <tbody>
+          @for (a of alerts(); track a.datasetId + a.message) {
+            <tr>
+              <td>
+                @if (a.severity === 'high') { <span class="badge badge-danger">high</span> }
+                @else { <span class="badge badge-info">medium</span> }
+              </td>
+              <td>{{ a.versionLabel }}</td>
+              <td>{{ a.message }}</td>
+              <td class="text-xs">{{ a.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

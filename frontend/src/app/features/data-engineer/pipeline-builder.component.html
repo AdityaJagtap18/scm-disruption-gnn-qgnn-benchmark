@@ -1,0 +1,100 @@
+<div class="page-header">
+  <div><h1 class="page-title">Pipeline Builder</h1>
+    <p class="page-subtitle">Chain the platform's two real executable operations into a two-step pipeline.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">Scoped to what can actually execute</div>
+    No generic pipeline-execution engine exists. This builder runs the
+    real "Generate dataset" and "Train model" operations in sequence.
+    Step 2 trains on an existing benchmark — it does NOT consume the
+    dataset step 1 just generated (that bridge doesn't exist yet; see
+    <code>BLOCKERS_AND_DEPENDENCIES.md</code>). Pipeline history below only
+    lasts this browser session; there is no backend job-listing endpoint yet.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Pipeline configuration</div></div>
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-4);">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Step 1: generator config</label>
+        <select class="select" [(ngModel)]="configName">
+          <option value="base.yaml">base.yaml</option>
+          <option value="normal.yaml">normal.yaml</option>
+          <option value="black_swan.yaml">black_swan.yaml</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Version label</label>
+        <input class="input" [(ngModel)]="versionLabel" />
+      </div>
+    </div>
+    <label class="row items-center gap-2" style="margin-bottom:var(--space-4);">
+      <input type="checkbox" [(ngModel)]="includeTrainingStep" />
+      <span class="text-sm">Include step 2: train a model afterward</span>
+    </label>
+    @if (includeTrainingStep) {
+      <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-4);">
+        <div class="field" style="min-width:240px;">
+          <label class="field-label">Step 2: benchmark dataset</label>
+          <select class="select" [(ngModel)]="benchmarkDatasetId">
+            @for (id of benchmarkIds(); track id) { <option [value]="id">{{ id }}</option> }
+          </select>
+        </div>
+        <div class="field" style="min-width:160px;">
+          <label class="field-label">Architecture</label>
+          <select class="select" [(ngModel)]="architecture">
+            <option value="graphsage">graphsage</option>
+          </select>
+        </div>
+      </div>
+    }
+    <button class="btn btn-primary" [disabled]="running() || !selectedProjectId" (click)="runPipeline()">
+      {{ running() ? 'Running pipeline…' : 'Run pipeline' }}
+    </button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Pipeline runs (this session)</div></div>
+  <div class="panel-body-flush">
+    @if (!runs().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No pipeline runs yet.</p>
+    } @else {
+      @for (run of runs(); track run.id) {
+        <div style="padding:var(--space-4); border-bottom:1px solid var(--border-subtle);">
+          <p class="text-xs text-tertiary" style="margin-bottom:var(--space-2);">Started {{ run.startedAt | date:'short' }}</p>
+          @for (step of run.steps; track step.name) {
+            <div class="row items-center gap-2" style="margin-bottom:var(--space-1);">
+              @switch (step.status) {
+                @case ('pending') { <span class="badge badge-neutral">pending</span> }
+                @case ('running') { <span class="badge badge-info">running…</span> }
+                @case ('completed') { <span class="badge badge-success">done</span> }
+                @case ('failed') { <span class="badge badge-danger">failed</span> }
+              }
+              <span class="text-sm">{{ step.name }}</span>
+              @if (step.detail) { <span class="text-xs text-tertiary">— {{ step.detail }}</span> }
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

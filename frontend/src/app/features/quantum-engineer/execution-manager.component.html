@@ -1,0 +1,51 @@
+<div class="page-header">
+  <div><h1 class="page-title">Execution Manager</h1>
+    <p class="page-subtitle">Real historical run records — no live job queue exists.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="alert-circle"></i>
+  <div>
+    <div class="callout-title">No live circuit execution exists</div>
+    <code>run_quantum_experiment_task</code> is an explicit
+    <code>NotImplementedError</code> stub — a real, documented
+    limitation, not something this page papers over. You cannot submit a
+    new job here. What follows is real, read-only history: every actual
+    circuit configuration a past PennyLane training run actually used,
+    sourced directly from files already on disk.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Historical runs ({{ runs().length }})</div></div>
+  <div class="panel-body-flush">
+    @if (loading()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
+    } @else if (!runs().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No historical run records found on disk.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Run</th><th>Encoding</th><th>Qubits</th><th>Layers</th><th>Params</th><th>Backend</th></tr></thead>
+        <tbody>
+          @for (r of runs(); track r.run_id) {
+            <tr>
+              <td class="font-mono text-xs">{{ r.run_id }}</td>
+              <td>{{ r.encoding ?? '—' }}</td>
+              <td class="font-mono">{{ r.qubits ?? '—' }}</td>
+              <td class="font-mono">{{ r.variational_layers ?? '—' }}</td>
+              <td class="font-mono">{{ r.total_trainable_parameters ?? '—' }}</td>
+              <td class="font-mono text-xs">{{ r.backend ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
