@@ -1,5 +1,43 @@
 # Data Engineer Explainability Layer — Rule Explorer
 
+## Tabular rulebook checklist (completed vs. remaining)
+
+Per the "turn the Rule Explorer into a complete tabular rulebook" revision,
+`frontend/src/app/features/data-engineer/rule-tables.data.ts` adds detailed,
+multi-table documentation (rendered in the detail panel ahead of the
+generic source-file/function metadata) for:
+
+| Area | Tables implemented | Verified live |
+|---|---|---|
+| Region Generation | Archetypes, Attribute Generation, Actual Examples + correlation note | ✅ |
+| Supplier Generation | 18-row full attribute table | ✅ |
+| Material Generation | 11-row attribute table + criticality/substitutability aggregate check | build-verified only |
+| Plant Generation | 8-row attribute table | build-verified only |
+| Product Generation | 8-row attribute table (placeholder vs. post-topology distinction) | build-verified only |
+| Supplier→Material edges | Decision table + preferential-attachment cumulative hub-effect table | build-verified only |
+| Material→Plant edges | Weight-calculation table + config table | build-verified only |
+| Orphan Material Repair | Step table | build-verified only |
+| Procurement Orders | 10-row full table | build-verified only |
+| Risk/Disruption Events | Event-type comparison table, severity-intensity table, logistics traced example, recovery/intensity profile | ✅ (comparison table) |
+| Weekly Simulation | 7-step loop table, traced plant_0/material_24/product_2 table, root-cause table | ✅ |
+| Ground-Truth Labels | Per-label formula table, traced cascade table, event_impact table, supplier_disrupted example | build-verified only |
+| Dataset Validation | Constraints/Topology/Statistical/Event-validation check tables (one per report) | ✅ (Constraints Report) |
+
+"✅" = clicked and visually confirmed in-browser against the real running
+backend during this task. "Build-verified only" = compiles and type-checks
+correctly (`ng build` production, zero errors) and follows the identical
+rendering path already confirmed working for the ✅ rows, but was not
+individually clicked through in this session — a reasonable inference from
+the shared rendering code, not an independent visual confirmation.
+
+**Not yet given dedicated multi-table treatment** (still generic
+formula/parameter/example view only): the individual leaf attribute nodes
+under each node-type category (e.g. selecting "Latent health" by itself
+rather than the parent "Supplier Generation") — these show one attribute's
+formula/dependency/example already in their own single-row form, which the
+original task's acceptance criteria does not separately require tables for
+beyond what the parent's consolidated table already provides.
+
 ## What this is
 
 A static, code-derived catalog of every dataset-generation, relationship,
