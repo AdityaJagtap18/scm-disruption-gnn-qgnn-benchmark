@@ -25,12 +25,15 @@ import java.util.UUID;
 public class ExplainabilityController {
 
     private final GenerationRuleCatalog ruleCatalog;
+    private final RuleNodeCatalog ruleNodeCatalog;
     private final ProjectRepository projectRepository;
     private final DatasetVersionRepository datasetVersionRepository;
 
-    public ExplainabilityController(GenerationRuleCatalog ruleCatalog, ProjectRepository projectRepository,
+    public ExplainabilityController(GenerationRuleCatalog ruleCatalog, RuleNodeCatalog ruleNodeCatalog,
+                                     ProjectRepository projectRepository,
                                      DatasetVersionRepository datasetVersionRepository) {
         this.ruleCatalog = ruleCatalog;
+        this.ruleNodeCatalog = ruleNodeCatalog;
         this.projectRepository = projectRepository;
         this.datasetVersionRepository = datasetVersionRepository;
     }
@@ -38,6 +41,12 @@ public class ExplainabilityController {
     @GetMapping("/api/v1/explainability/rules")
     public List<GenerationRule> rules() {
         return ruleCatalog.all();
+    }
+
+    /** The deepened hierarchical Rule Explorer tree (see RuleNodeCatalog). */
+    @GetMapping("/api/v1/explainability/rule-tree")
+    public List<RuleNode> ruleTree() {
+        return ruleNodeCatalog.all();
     }
 
     @GetMapping("/api/v1/projects/{projectId}/datasets/{datasetId}/explainability/rules")

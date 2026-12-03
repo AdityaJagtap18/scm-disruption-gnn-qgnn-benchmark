@@ -106,6 +106,23 @@ export interface GenerationRuleDto {
   dependsOn: string[];
 }
 
+export interface RuleNodeDto {
+  id: string;
+  parentId: string | null;
+  name: string;
+  category: string;
+  description: string;
+  formula: string | null;
+  parameters: Record<string, string>;
+  defaults: Record<string, string>;
+  dependsOn: string[];
+  exampleValues: string[];
+  sourceFile: string;
+  sourceFunction: string;
+  configurable: boolean;
+  notes: string | null;
+}
+
 export interface CircuitMeasuredMetrics {
   n_qubits: number;
   total_gate_count: number;

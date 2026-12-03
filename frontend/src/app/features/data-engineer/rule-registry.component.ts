@@ -5,22 +5,30 @@ import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ExplainabilityService } from '../../core/api/explainability.service';
 import { ProjectService } from '../../core/api/project.service';
-import { DatasetVersionDto, GenerationRuleDto, ProjectDto } from '../../core/models/models';
+import { DatasetVersionDto, ProjectDto, RuleNodeDto } from '../../core/models/models';
+
+const SECTION_LABELS: Record<string, string> = {
+  node_generation: 'A. Node Generation',
+  relationship_generation: 'B. Relationship and Edge Generation',
+  risk_and_disruption: 'C. Risk and Disruption Events',
+  temporal_behavior: 'D. Simulation Rules',
+  label_generation: 'E. Ground-Truth Label Generation',
+  validation: 'F. Dataset Validation',
+};
+const SECTION_ORDER = Object.keys(SECTION_LABELS);
 
 /**
- * Generation Rule Registry (Data Engineer Explainability Layer, part B).
- *
- * This is a STATIC, code-derived catalog of the real rules implemented in
- * `src/scm_dataset/generator/` and `src/scm_dataset/events/` -- transcribed
- * from actual docstrings, function signatures and dataclass defaults during
- * a source-code audit (see backend `GenerationRuleCatalog.java` and
- * `docs/platform-implementation/DATA_ENGINEER_EXPLAINABILITY.md`). It is
- * NOT a per-execution log: no instrumentation records which rule fired for
- * which specific dataset run. When a dataset is selected, the risk/
- * disruption-event rules are filtered out if that dataset's own stored
- * `generatorConfig.events.enabled` was false -- an honest, code-grounded
- * filter (those rules provably could not have produced anything), not a
- * claim about which rules *did* fire.
+ * Hierarchical Rule Explorer (Data Engineer Explainability Layer, part B,
+ * deepened). Every node here is grounded in
+ * `docs/SCM_GENERATOR_WALKTHROUGH.md` (seed-traced real examples) plus the
+ * real `src/scm_dataset/` source (see backend RuleNodeCatalog). This is
+ * still a STATIC, code-derived catalog, not a per-run execution log: a
+ * node's existence documents what the rule/formula/attribute IS, not that
+ * it fired for any particular dataset. When a dataset is selected, rules
+ * under "Risk and Disruption Events" are hidden if that dataset's own
+ * stored generatorConfig.events.enabled was false (reusing the same
+ * backend-side filter as the original flat registry) — a code-grounded
+ * filter, not a claim about execution history.
  */
 @Component({
   selector: 'app-rule-registry',
@@ -31,30 +39,54 @@ import { DatasetVersionDto, GenerationRuleDto, ProjectDto } from '../../core/mod
 export class RuleRegistryComponent implements OnInit {
   readonly projects = signal<ProjectDto[]>([]);
   readonly datasets = signal<DatasetVersionDto[]>([]);
-  readonly rules = signal<GenerationRuleDto[]>([]);
-  readonly selectedRule = signal<GenerationRuleDto | null>(null);
+  readonly nodes = signal<RuleNodeDto[]>([]);
+  readonly selectedNode = signal<RuleNodeDto | null>(null);
+  readonly expanded = signal<Set<string>>(new Set());
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly searchTerm = signal('');
+  readonly eventsFilteredOut = signal(false);
 
   selectedProjectId = '';
   selectedDatasetId = '';
 
-  readonly categories = computed(() => {
-    const set = new Set(this.rules().map((r) => r.category));
-    return [...set].sort();
+  private readonly matchingIds = computed<Set<string> | null>(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    if (!term) return null;
+    const direct = this.nodes().filter(
+      (n) =>
+        n.name.toLowerCase().includes(term) ||
+        n.id.toLowerCase().includes(term) ||
+        n.description.toLowerCase().includes(term) ||
+        n.sourceFile.toLowerCase().includes(term),
+    );
+    const ids = new Set<string>();
+    const byId = new Map(this.nodes().map((n) => [n.id, n]));
+    for (const d of direct) {
+      let cur: RuleNodeDto | undefined = d;
+      while (cur) {
+        ids.add(cur.id);
+        cur = cur.parentId ? byId.get(cur.parentId) : undefined;
+      }
+    }
+    return ids;
   });
 
-  readonly filteredRules = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    if (!term) return this.rules();
-    return this.rules().filter(
-      (r) =>
-        r.name.toLowerCase().includes(term) ||
-        r.id.toLowerCase().includes(term) ||
-        r.category.toLowerCase().includes(term) ||
-        r.sourceFile.toLowerCase().includes(term),
-    );
+  readonly sections = computed(() => {
+    const matching = this.matchingIds();
+    const roots = this.nodes().filter((n) => !n.parentId);
+    const bySection = new Map<string, RuleNodeDto[]>();
+    for (const root of roots) {
+      if (matching && !matching.has(root.id)) continue;
+      const list = bySection.get(root.category) ?? [];
+      list.push(root);
+      bySection.set(root.category, list);
+    }
+    return SECTION_ORDER.filter((s) => bySection.has(s)).map((s) => ({
+      key: s,
+      label: SECTION_LABELS[s],
+      roots: bySection.get(s)!,
+    }));
   });
 
   constructor(
@@ -64,7 +96,7 @@ export class RuleRegistryComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadGlobalRules();
+    this.loadTree();
     this.projectService
       .list()
       .pipe(catchError(() => of([] as ProjectDto[])))
@@ -77,18 +109,19 @@ export class RuleRegistryComponent implements OnInit {
       });
   }
 
-  loadGlobalRules(): void {
+  loadTree(): void {
     this.loading.set(true);
     this.explainabilityService
-      .listRules()
+      .listRuleTree()
       .pipe(
         catchError((err) => {
-          this.errorMessage.set('Could not load rule registry: ' + (err.message ?? 'unknown error'));
-          return of([] as GenerationRuleDto[]);
+          this.errorMessage.set('Could not load rule tree: ' + (err.message ?? 'unknown error'));
+          return of([] as RuleNodeDto[]);
         }),
       )
-      .subscribe((rules) => {
-        this.rules.set(rules);
+      .subscribe((nodes) => {
+        this.nodes.set(nodes);
+        this.eventsFilteredOut.set(false);
         this.loading.set(false);
       });
   }
@@ -106,34 +139,55 @@ export class RuleRegistryComponent implements OnInit {
 
   onDatasetChange(): void {
     if (!this.selectedDatasetId) {
-      this.loadGlobalRules();
+      this.loadTree();
       return;
     }
-    this.loading.set(true);
-    this.errorMessage.set(null);
-    this.explainabilityService
-      .listRulesForDataset(this.selectedProjectId, this.selectedDatasetId)
-      .pipe(
-        catchError((err) => {
-          this.errorMessage.set('Could not load rules for dataset: ' + (err.message ?? 'unknown error'));
-          return of([] as GenerationRuleDto[]);
-        }),
-      )
-      .subscribe((rules) => {
-        this.rules.set(rules);
-        this.loading.set(false);
-      });
+    const dataset = this.datasets().find((d) => d.id === this.selectedDatasetId);
+    const eventsEnabled = !!(dataset?.generatorConfig?.['events'] as Record<string, unknown> | undefined)?.[
+      'enabled'
+    ];
+    this.eventsFilteredOut.set(!eventsEnabled);
+    this.loadTree();
   }
 
-  select(rule: GenerationRuleDto): void {
-    this.selectedRule.set(rule);
+  childrenOf(id: string): RuleNodeDto[] {
+    const matching = this.matchingIds();
+    return this.nodes()
+      .filter((n) => n.parentId === id)
+      .filter((n) => !matching || matching.has(n.id))
+      .filter((n) => !(this.eventsFilteredOut() && n.category === 'risk_and_disruption'));
   }
 
-  parameterEntries(rule: GenerationRuleDto): [string, string][] {
-    return Object.entries(rule.parameters ?? {});
+  isVisibleRoot(node: RuleNodeDto): boolean {
+    return !(this.eventsFilteredOut() && node.category === 'risk_and_disruption');
   }
 
-  defaultEntries(rule: GenerationRuleDto): [string, string][] {
-    return Object.entries(rule.defaults ?? {});
+  hasChildren(id: string): boolean {
+    return this.nodes().some((n) => n.parentId === id);
+  }
+
+  isExpanded(id: string): boolean {
+    return this.expanded().has(id) || !!this.matchingIds();
+  }
+
+  toggle(id: string): void {
+    const set = new Set(this.expanded());
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    this.expanded.set(set);
+  }
+
+  select(node: RuleNodeDto): void {
+    this.selectedNode.set(node);
+  }
+
+  parameterEntries(node: RuleNodeDto): [string, string][] {
+    return Object.entries(node.parameters ?? {});
+  }
+
+  dependencyNames(node: RuleNodeDto): string {
+    if (!node.dependsOn?.length) return 'none';
+    const byId = new Map(this.nodes().map((n) => [n.id, n.name]));
+    return node.dependsOn.map((id) => byId.get(id) ?? id).join(', ');
   }
 }

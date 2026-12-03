@@ -1,11 +1,11 @@
 <div class="page-header">
-  <div><h1 class="page-title">Generation Rule Registry</h1>
-    <p class="page-subtitle">Every dataset-generation and simulation rule, transcribed from the real `src/scm_dataset` source code — not a per-run execution log.</p></div>
+  <div><h1 class="page-title">Rule Explorer</h1>
+    <p class="page-subtitle">Every dataset-generation, relationship, event, simulation, label and validation rule — grounded in the real `src/scm_dataset` source and the seed-traced `SCM_GENERATOR_WALKTHROUGH.md`.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>This is a static, code-derived catalog: it documents what each rule does and how it's configured from real source files. It does not record which rule fired for a specific past run — no such instrumentation exists.</div>
+  <div>This is a static, code-derived catalog: it documents what each rule/formula/attribute IS and how it's configured. Example values are explicit seed-specific illustrations from the walkthrough, not a per-run execution log — no instrumentation records which rule fired for a specific past dataset.</div>
 </div>
 
 @if (errorMessage()) {
@@ -33,69 +33,107 @@
       </div>
       <div class="field" style="min-width:240px;">
         <label class="field-label">Search</label>
-        <input class="input" placeholder="rule name, id, category, source file…" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+        <input class="input" placeholder="rule, attribute, formula, source file…" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
       </div>
     </div>
+    @if (eventsFilteredOut()) {
+      <p class="text-sm text-tertiary" style="margin-top:var(--space-3);">Risk and Disruption Events are hidden — this dataset's own stored configuration has <code>events.enabled = false</code>, so those rules provably produced nothing for this run.</p>
+    }
   </div>
 </div>
+
+<ng-template #nodeTpl let-node="node" let-depth="depth">
+  <div class="tree-row" [style.paddingLeft.px]="depth * 16" (click)="select(node)" [class.table-row-active]="selectedNode()?.id === node.id" style="cursor:pointer; display:flex; align-items:center; gap:6px; padding-top:4px; padding-bottom:4px;">
+    @if (hasChildren(node.id)) {
+      <span (click)="toggle(node.id); $event.stopPropagation()" style="width:14px; display:inline-block;">{{ isExpanded(node.id) ? '▾' : '▸' }}</span>
+    } @else {
+      <span style="width:14px; display:inline-block;"></span>
+    }
+    <span class="text-sm">{{ node.name }}</span>
+    @if (!node.configurable && node.parentId) {
+      <span class="badge badge-neutral" style="font-size:10px;">fixed</span>
+    }
+  </div>
+  @if (hasChildren(node.id) && isExpanded(node.id)) {
+    @for (child of childrenOf(node.id); track child.id) {
+      <ng-container [ngTemplateOutlet]="nodeTpl" [ngTemplateOutletContext]="{ node: child, depth: depth + 1 }"></ng-container>
+    }
+  }
+</ng-template>
 
 @if (loading()) {
   <p class="text-sm text-tertiary">Loading…</p>
 } @else {
   <div class="row gap-4" style="align-items:flex-start;">
-    <div class="panel" style="flex:1; min-width:360px;">
-      <div class="panel-header"><div class="section-title">{{ filteredRules().length }} rules</div></div>
-      <div class="panel-body-flush">
-        <table class="table">
-          <thead><tr><th>Rule</th><th>Category</th><th>Source</th></tr></thead>
-          <tbody>
-            @for (r of filteredRules(); track r.id) {
-              <tr (click)="select(r)" style="cursor:pointer;" [class.table-row-active]="selectedRule()?.id === r.id">
-                <td>{{ r.name }}</td>
-                <td><span class="badge badge-neutral">{{ r.category }}</span></td>
-                <td class="font-mono text-xs">{{ r.sourceFile }}</td>
-              </tr>
+    <div class="panel" style="flex:1; min-width:340px; max-height:720px; overflow-y:auto;">
+      @for (section of sections(); track section.key) {
+        <div class="panel-header"><div class="section-title">{{ section.label }}</div></div>
+        <div class="panel-body-flush">
+          @for (root of section.roots; track root.id) {
+            @if (isVisibleRoot(root)) {
+              <ng-container [ngTemplateOutlet]="nodeTpl" [ngTemplateOutletContext]="{ node: root, depth: 0 }"></ng-container>
             }
-          </tbody>
-        </table>
-      </div>
+          }
+        </div>
+      }
+      @if (!sections().length) {
+        <div class="panel-body"><p class="text-sm text-tertiary">No rules match this search.</p></div>
+      }
     </div>
 
-    @if (selectedRule(); as rule) {
-      <div class="panel" style="flex:1; min-width:360px;">
-        <div class="panel-header"><div class="section-title">{{ rule.name }}</div></div>
+    @if (selectedNode(); as node) {
+      <div class="panel" style="flex:1; min-width:380px;">
+        <div class="panel-header"><div class="section-title">{{ node.name }}</div></div>
         <div class="panel-body">
-          <p class="text-sm">{{ rule.description }}</p>
-          <dl class="kv-list">
-            <dt>Rule ID</dt><dd class="font-mono text-xs">{{ rule.id }}</dd>
-            <dt>Category</dt><dd>{{ rule.category }}</dd>
-            <dt>Source file</dt><dd class="font-mono text-xs">{{ rule.sourceFile }}</dd>
-            <dt>Source function(s)</dt><dd class="font-mono text-xs">{{ rule.sourceFunction }}</dd>
-            <dt>Produces</dt><dd>{{ rule.produces.join(', ') || '—' }}</dd>
-            <dt>Depends on</dt><dd>{{ rule.dependsOn.join(', ') || 'none' }}</dd>
+          <p class="text-sm">{{ node.description }}</p>
+
+          @if (node.formula) {
+            <div class="section-title" style="margin-top:var(--space-4);">Formula</div>
+            <pre class="font-mono text-xs" style="white-space:pre-wrap; background:var(--surface-secondary); padding:var(--space-3); border-radius:6px;">{{ node.formula }}</pre>
+          }
+
+          <dl class="kv-list" style="margin-top:var(--space-4);">
+            <dt>Node ID</dt><dd class="font-mono text-xs">{{ node.id }}</dd>
+            <dt>Configurable?</dt><dd>{{ node.configurable ? 'Yes — see parameters below' : 'No — fixed in source' }}</dd>
+            <dt>Source file</dt><dd class="font-mono text-xs">{{ node.sourceFile }}</dd>
+            <dt>Source function(s)</dt><dd class="font-mono text-xs">{{ node.sourceFunction }}</dd>
+            <dt>Depends on</dt><dd>{{ dependencyNames(node) }}</dd>
           </dl>
-          @if (parameterEntries(rule).length) {
+
+          @if (parameterEntries(node).length) {
             <div class="section-title" style="margin-top:var(--space-4);">Configuration parameters</div>
             <table class="table">
               <thead><tr><th>Parameter</th><th>Config path</th><th>Default</th></tr></thead>
               <tbody>
-                @for (entry of parameterEntries(rule); track entry[0]) {
+                @for (entry of parameterEntries(node); track entry[0]) {
                   <tr>
                     <td class="font-mono text-xs">{{ entry[0] }}</td>
                     <td class="font-mono text-xs">{{ entry[1] }}</td>
-                    <td class="font-mono text-xs">{{ rule.defaults[entry[0]] ?? '—' }}</td>
+                    <td class="font-mono text-xs">{{ node.defaults[entry[0]] ?? '—' }}</td>
                   </tr>
                 }
               </tbody>
             </table>
-          } @else {
-            <p class="text-sm text-tertiary" style="margin-top:var(--space-4);">No configurable parameters for this rule.</p>
+          }
+
+          @if (node.exampleValues.length) {
+            <div class="section-title" style="margin-top:var(--space-4);">Example values (seed-specific)</div>
+            <ul class="text-sm" style="padding-left:18px;">
+              @for (ex of node.exampleValues; track ex) { <li class="font-mono text-xs" style="margin-bottom:4px;">{{ ex }}</li> }
+            </ul>
+          }
+
+          @if (node.notes) {
+            <div class="callout" style="margin-top:var(--space-4); border-color:var(--status-warning-border);">
+              <i data-lucide="alert-circle"></i>
+              <div><strong>Note / discrepancy:</strong> {{ node.notes }}</div>
+            </div>
           }
         </div>
       </div>
     } @else {
-      <div class="panel" style="flex:1; min-width:360px;">
-        <div class="panel-body"><p class="text-sm text-tertiary">Select a rule to see its full detail.</p></div>
+      <div class="panel" style="flex:1; min-width:380px;">
+        <div class="panel-body"><p class="text-sm text-tertiary">Select a rule or attribute on the left to see its full detail.</p></div>
       </div>
     }
   </div>
