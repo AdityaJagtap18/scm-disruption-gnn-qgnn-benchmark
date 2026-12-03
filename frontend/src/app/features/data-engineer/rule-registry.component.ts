@@ -6,6 +6,7 @@ import { DatasetService } from '../../core/api/dataset.service';
 import { ExplainabilityService } from '../../core/api/explainability.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto, RuleNodeDto } from '../../core/models/models';
+import { RULE_TABLES, TableSection } from './rule-tables.data';
 
 const SECTION_LABELS: Record<string, string> = {
   node_generation: 'A. Node Generation',
@@ -189,5 +190,16 @@ export class RuleRegistryComponent implements OnInit {
     if (!node.dependsOn?.length) return 'none';
     const byId = new Map(this.nodes().map((n) => [n.id, n.name]));
     return node.dependsOn.map((id) => byId.get(id) ?? id).join(', ');
+  }
+
+  /**
+   * Detailed walkthrough-derived tables for the selected node, if any exist.
+   * Only top-level/mechanism rule ids have dedicated tables (see
+   * rule-tables.data.ts) — individual leaf attribute nodes still show the
+   * generic formula/parameter/example view below, since each already
+   * documents exactly one attribute.
+   */
+  detailTables(node: RuleNodeDto): TableSection[] {
+    return RULE_TABLES[node.id] ?? [];
   }
 }

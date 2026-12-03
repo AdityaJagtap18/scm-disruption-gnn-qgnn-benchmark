@@ -82,7 +82,7 @@
     </div>
 
     @if (selectedNode(); as node) {
-      <div class="panel" style="flex:1; min-width:380px;">
+      <div class="panel" style="flex:1.6; min-width:460px; max-height:720px; overflow-y:auto;">
         <div class="panel-header"><div class="section-title">{{ node.name }}</div></div>
         <div class="panel-body">
           <p class="text-sm">{{ node.description }}</p>
@@ -92,16 +92,39 @@
             <pre class="font-mono text-xs" style="white-space:pre-wrap; background:var(--surface-secondary); padding:var(--space-3); border-radius:6px;">{{ node.formula }}</pre>
           }
 
-          <dl class="kv-list" style="margin-top:var(--space-4);">
+          @for (section of detailTables(node); track section.title) {
+            <div class="section-title" style="margin-top:var(--space-5); border-top:1px solid var(--border-subtle); padding-top:var(--space-4);">{{ section.title }}</div>
+            @if (section.caption) {
+              <p class="text-xs text-tertiary" style="margin-bottom:6px;"><em>{{ section.caption }}</em></p>
+            }
+            <div style="overflow-x:auto; max-width:100%;">
+              <table class="table" style="min-width:560px;">
+                <thead style="position:sticky; top:0; background:var(--surface-primary); z-index:1;">
+                  <tr>@for (col of section.columns; track col) { <th class="text-xs">{{ col }}</th> }</tr>
+                </thead>
+                <tbody>
+                  @for (row of section.rows; track $index) {
+                    <tr>@for (cell of row; track $index) { <td class="text-xs font-mono" style="white-space:pre-wrap;">{{ cell }}</td> }</tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (section.note) {
+              <p class="text-xs text-tertiary" style="margin-top:6px;">{{ section.note }}</p>
+            }
+          }
+
+          <div class="section-title" style="margin-top:var(--space-5); border-top:1px solid var(--border-subtle); padding-top:var(--space-4);">Technical metadata</div>
+          <dl class="kv-list" style="margin-top:var(--space-2);">
             <dt>Node ID</dt><dd class="font-mono text-xs">{{ node.id }}</dd>
-            <dt>Configurable?</dt><dd>{{ node.configurable ? 'Yes — see parameters below' : 'No — fixed in source' }}</dd>
+            <dt>Configurable?</dt><dd>{{ node.configurable ? 'Yes — user-overridable parameter (see below)' : 'No — hardcoded implementation constant' }}</dd>
             <dt>Source file</dt><dd class="font-mono text-xs">{{ node.sourceFile }}</dd>
             <dt>Source function(s)</dt><dd class="font-mono text-xs">{{ node.sourceFunction }}</dd>
             <dt>Depends on</dt><dd>{{ dependencyNames(node) }}</dd>
           </dl>
 
           @if (parameterEntries(node).length) {
-            <div class="section-title" style="margin-top:var(--space-4);">Configuration parameters</div>
+            <div class="section-title" style="margin-top:var(--space-4);">Configurable parameters (default configuration)</div>
             <table class="table">
               <thead><tr><th>Parameter</th><th>Config path</th><th>Default</th></tr></thead>
               <tbody>
@@ -116,8 +139,8 @@
             </table>
           }
 
-          @if (node.exampleValues.length) {
-            <div class="section-title" style="margin-top:var(--space-4);">Example values (seed-specific)</div>
+          @if (!detailTables(node).length && node.exampleValues.length) {
+            <div class="section-title" style="margin-top:var(--space-4);">Example values (seed-specific illustration)</div>
             <ul class="text-sm" style="padding-left:18px;">
               @for (ex of node.exampleValues; track ex) { <li class="font-mono text-xs" style="margin-bottom:4px;">{{ ex }}</li> }
             </ul>
@@ -132,8 +155,8 @@
         </div>
       </div>
     } @else {
-      <div class="panel" style="flex:1; min-width:380px;">
-        <div class="panel-body"><p class="text-sm text-tertiary">Select a rule or attribute on the left to see its full detail.</p></div>
+      <div class="panel" style="flex:1.6; min-width:460px;">
+        <div class="panel-body"><p class="text-sm text-tertiary">Select a rule or attribute on the left to see its full tabular documentation.</p></div>
       </div>
     }
   </div>
