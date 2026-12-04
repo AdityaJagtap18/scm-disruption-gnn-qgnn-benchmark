@@ -12,6 +12,7 @@ import {
   QuantumHistoricalRunDto,
   QuantumResearchSummaryDto,
   TranspileComparisonDto,
+  TranspileGateListsDto,
 } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
@@ -42,6 +43,13 @@ export class QuantumService {
 
   transpile(encodingType: string, optimizationLevel: number): Observable<TranspileComparisonDto> {
     return this.http.post<TranspileComparisonDto>(`${environment.apiBaseUrl}/quantum/transpile`, {
+      encodingType,
+      optimizationLevel,
+    });
+  }
+
+  transpileGates(encodingType: string, optimizationLevel: number): Observable<TranspileGateListsDto> {
+    return this.http.post<TranspileGateListsDto>(`${environment.apiBaseUrl}/quantum/transpile-gates`, {
       encodingType,
       optimizationLevel,
     });

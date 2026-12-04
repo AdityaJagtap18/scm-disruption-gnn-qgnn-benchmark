@@ -17,6 +17,16 @@ import { ClassicalVsQuantumReportDto } from '../../core/models/models';
  * Cohen's d effect sizes, bootstrap 95% CIs, and Holm-corrected p-values
  * from `modeling/significance.py`/`effect_size.py`, already run by the
  * research package. Nothing here is recomputed or estimated.
+ *
+ * The mockup's "PR-AUC & ROC-AUC" bar chart and "Execution time vs.
+ * memory" scatter were built from `QEData.experiments`, a hardcoded
+ * fixture with no corresponding real per-run exec-time/memory data in
+ * this report -- dropped rather than faked. Its "Measurement
+ * distribution" chart used `Math.random` bitstring counts with no real
+ * shots behind them anywhere in this platform -- also dropped. Added
+ * instead: a real paired PR-AUC bar comparison (classical vs. quantum
+ * mean, per real comparison row) -- the one chart this report's own
+ * columns actually support.
  */
 @Component({
   selector: 'app-experiment-comparison',
@@ -57,5 +67,22 @@ export class ExperimentComparisonComponent implements OnInit {
   isSignificant(row: Record<string, string>): boolean {
     const p = parseFloat(row['permutation_p_holm']);
     return !Number.isNaN(p) && p < 0.05;
+  }
+
+  /** Real paired classical/quantum mean PR-AUC per comparison row, with
+   * a shared scale for the bar pair -- not recomputed, just read. */
+  get prAucChartRows(): { label: string; classical: number; quantum: number; maxVal: number }[] {
+    const maxVal = Math.max(
+      ...this.filteredRows.flatMap((r) => [parseFloat(r['nonlinear_mean_pr_auc']), parseFloat(r['quantum_mean_pr_auc'])]).filter((v) => !Number.isNaN(v)),
+      0.001,
+    );
+    return this.filteredRows
+      .map((r) => ({
+        label: `${r['encoder']} · ${r['quantum_arm']}`,
+        classical: parseFloat(r['nonlinear_mean_pr_auc']),
+        quantum: parseFloat(r['quantum_mean_pr_auc']),
+        maxVal,
+      }))
+      .filter((r) => !Number.isNaN(r.classical) && !Number.isNaN(r.quantum));
   }
 }

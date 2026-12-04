@@ -5,24 +5,109 @@
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>Nothing here is "connected" live — there is no live execution backend anywhere in this platform. These statuses are sourced from real evaluation documents already on disk, not a live health check.</div>
+  <div>Nothing here is "connected" or "selected" live — there is no live execution backend anywhere in this platform, so there is no default-target setting and no live connection check to show. These statuses are sourced from real evaluation documents already on disk, and the backend table below is a real, directly-checked device capability report.</div>
 </div>
 
-<div class="grid grid-cols-2" style="gap:var(--space-4);">
-  @for (f of frameworks; track f.name) {
-    <div class="panel">
-      <div class="panel-header">
-        <div class="section-title">{{ f.name }}</div>
-        @switch (f.status) {
-          @case ('in_use') { <span class="badge badge-success">{{ f.statusLabel }}</span> }
-          @case ('limited_use') { <span class="badge badge-info">{{ f.statusLabel }}</span> }
-          @case ('evaluated_rejected') { <span class="badge badge-neutral">{{ f.statusLabel }}</span> }
-        }
-      </div>
-      <div class="panel-body">
-        <p class="text-sm" style="margin-bottom:var(--space-3);">{{ f.description }}</p>
-        <div class="metric-row"><span class="metric-label">Evidence</span><span class="metric-value font-mono text-xs">{{ f.evidence }}</span></div>
-      </div>
-    </div>
-  }
+<div class="tabs" style="margin-bottom:var(--space-5);">
+  <div class="tab" [class.active]="activeTab() === 'frameworks'" (click)="activeTab.set('frameworks')"><i data-lucide="code-2"></i>Frameworks</div>
+  <div class="tab" [class.active]="activeTab() === 'backends'" (click)="activeTab.set('backends')"><i data-lucide="server"></i>Backends</div>
 </div>
+
+@if (activeTab() === 'frameworks') {
+  <div class="grid grid-cols-2" style="gap:var(--space-4);">
+    @for (f of frameworks; track f.name) {
+      <div class="panel">
+        <div class="panel-header">
+          <div class="section-title">{{ f.name }}</div>
+          @switch (f.status) {
+            @case ('in_use') { <span class="badge badge-success">{{ f.statusLabel }}</span> }
+            @case ('limited_use') { <span class="badge badge-info">{{ f.statusLabel }}</span> }
+            @case ('evaluated_rejected') { <span class="badge badge-neutral">{{ f.statusLabel }}</span> }
+          }
+        </div>
+        <div class="panel-body">
+          <p class="text-sm" style="margin-bottom:var(--space-3);">{{ f.description }}</p>
+          <ul style="margin:0 0 var(--space-3); padding:0; list-style:none; display:flex; flex-direction:column; gap:6px;">
+            @for (s of f.supports; track s) {
+              <li style="display:flex; align-items:center; gap:6px; font-size:var(--text-xs); color:var(--text-secondary);"><i data-lucide="check" style="width:13px;height:13px; color:var(--status-success-fg);"></i>{{ s }}</li>
+            }
+            @for (l of f.lacks; track l) {
+              <li style="display:flex; align-items:center; gap:6px; font-size:var(--text-xs); color:var(--text-secondary);"><i data-lucide="x" style="width:13px;height:13px; color:var(--status-danger-fg);"></i>{{ l }}</li>
+            }
+          </ul>
+          <div class="metric-row"><span class="metric-label">Evidence</span><span class="metric-value font-mono text-xs">{{ f.evidence }}</span></div>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Available backends — real, directly checked</div></div>
+    <div class="panel-body-flush">
+      @if (capabilities(); as caps) {
+        <table class="table">
+          <thead><tr><th>Backend</th><th>Type</th><th>Qubits used by this project</th><th>Status</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="font-medium"><i data-lucide="cpu" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>PennyLane default.qubit</td>
+              <td><span class="badge badge-info">simulator (CPU)</span></td>
+              <td class="font-mono">{{ qubitRangeUsed }}</td>
+              <td><span class="badge badge-success">available</span></td>
+              <td class="text-xs text-tertiary">Training backend (autograd)</td>
+            </tr>
+            <tr>
+              <td class="font-medium"><i data-lucide="cpu" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>PennyLane lightning.qubit</td>
+              <td><span class="badge badge-info">simulator (CPU)</span></td>
+              <td class="font-mono">{{ qubitRangeUsed }}</td>
+              <td><span class="badge badge-success">available</span></td>
+              <td class="text-xs text-tertiary">Faster CPU simulator, same circuits</td>
+            </tr>
+            <tr>
+              <td class="font-medium"><i data-lucide="cpu" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>PennyLane lightning.gpu</td>
+              <td><span class="badge badge-info">simulator (GPU)</span></td>
+              <td class="font-mono">{{ qubitRangeUsed }}</td>
+              <td>
+                <span class="badge" [class.badge-success]="caps.devices.quantum_simulator.pennylane_lightning_gpu_available" [class.badge-neutral]="!caps.devices.quantum_simulator.pennylane_lightning_gpu_available">
+                  {{ caps.devices.quantum_simulator.pennylane_lightning_gpu_available ? 'available' : 'unavailable' }}
+                </span>
+              </td>
+              <td class="text-xs text-tertiary">{{ caps.devices.quantum_simulator.pennylane_gpu_recommendation }}</td>
+            </tr>
+            <tr>
+              <td class="font-medium"><i data-lucide="server-cog" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>Qiskit-Aer (CPU)</td>
+              <td><span class="badge badge-info">simulator (CPU)</span></td>
+              <td class="font-mono">{{ qubitRangeUsed }}</td>
+              <td>
+                <span class="badge" [class.badge-success]="caps.devices.quantum_simulator.qiskit_aer_cpu_available" [class.badge-neutral]="!caps.devices.quantum_simulator.qiskit_aer_cpu_available">
+                  {{ caps.devices.quantum_simulator.qiskit_aer_cpu_available ? 'available' : 'unavailable' }}
+                </span>
+              </td>
+              <td class="text-xs text-tertiary">Transpilation / costing only</td>
+            </tr>
+            <tr>
+              <td class="font-medium"><i data-lucide="server-cog" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>Qiskit-Aer (GPU)</td>
+              <td><span class="badge badge-info">simulator (GPU)</span></td>
+              <td class="font-mono">—</td>
+              <td>
+                <span class="badge" [class.badge-success]="caps.devices.quantum_simulator.qiskit_aer_gpu_available" [class.badge-neutral]="!caps.devices.quantum_simulator.qiskit_aer_gpu_available">
+                  {{ caps.devices.quantum_simulator.qiskit_aer_gpu_available ? 'available' : 'unavailable' }}
+                </span>
+              </td>
+              <td class="text-xs text-tertiary">{{ caps.devices.quantum_simulator.qiskit_aer_gpu_note }}</td>
+            </tr>
+            <tr>
+              <td class="font-medium"><i data-lucide="server-cog" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>CUDA-Q</td>
+              <td><span class="badge badge-warning">hardware/simulator SDK</span></td>
+              <td class="font-mono">—</td>
+              <td><span class="badge" [class.badge-success]="caps.cudaq_installed" [class.badge-neutral]="!caps.cudaq_installed">{{ caps.cudaq_installed ? 'available' : 'not installed' }}</span></td>
+              <td class="text-xs text-tertiary">Evaluated — not adopted (see Frameworks tab)</td>
+            </tr>
+          </tbody>
+        </table>
+      } @else {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading real device capability check…</p>
+      }
+    </div>
+  </div>
+  <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Simulators only</div>Every backend above is a local classical simulator — there is no real quantum hardware connection anywhere in this platform, so no queue depth or per-run cost column is shown (nothing here is ever queued or billed).</div></div>
+}

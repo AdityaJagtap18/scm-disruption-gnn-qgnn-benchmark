@@ -44,6 +44,17 @@
     <div>Representative simulator configuration (linear coupling map, a fixed basis gate set) — not a specific real hardware backend.</div>
   </div>
 
+  <div class="grid grid-cols-2" style="gap:var(--space-5); margin-bottom:var(--space-5);">
+    <div class="panel" style="min-width:0; overflow:hidden;">
+      <div class="panel-header"><div class="section-title">Before (original circuit)</div></div>
+      <div class="circuit-canvas-wrap"><div [innerHTML]="originalSvg"></div></div>
+    </div>
+    <div class="panel" style="min-width:0; overflow:hidden;">
+      <div class="panel-header"><div class="section-title">After (transpiled circuit)</div></div>
+      <div class="circuit-canvas-wrap"><div [innerHTML]="transpiledSvg"></div></div>
+    </div>
+  </div>
+
   <div class="grid grid-cols-3" style="gap:var(--space-5);">
     <div class="panel">
       <div class="panel-header"><div class="section-title">Original</div></div>

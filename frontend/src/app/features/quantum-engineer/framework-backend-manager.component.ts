@@ -1,5 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
+import { catchError, of } from 'rxjs';
+import { QuantumService } from '../../core/api/quantum.service';
+import { QuantumCapabilitiesDto } from '../../core/models/models';
 
 interface FrameworkStatus {
   name: string;
@@ -7,19 +10,32 @@ interface FrameworkStatus {
   statusLabel: string;
   description: string;
   evidence: string;
+  supports: string[];
+  lacks: string[];
 }
 
 /**
- * Real implementation of "Framework & Backend Manager" (was hardcoded
- * connection/queue-status fixture cards, explicitly labeled "mock
- * values" in the prototype's own HTML comments).
+ * Real implementation of "Framework & Backend Manager" (was a
+ * clickable fw-card grid with fake "Connected"/"Degraded" badges, a
+ * fake backend table with fake queue/cost columns and a fake "Select"
+ * action, and an "Execution Settings" tab with fake connection
+ * statuses explicitly labeled "mock values" in the prototype's own
+ * HTML comments).
  *
- * HONEST SCOPE: there is nothing to "connect" to -- no live backend
- * selection exists because no live execution exists (see Execution
- * Manager). This page states the real, current status of each
- * framework/backend actually evaluated or used in this project, sourced
- * from real evaluation documents already on disk, not a live
- * connection check.
+ * HONEST SCOPE: there is nothing to "connect" to or "select" as an
+ * active backend -- no live backend selection exists because no live
+ * execution exists anywhere in this platform (see Execution Manager).
+ * The mockup's "Execution Settings" tab (default-target radio buttons,
+ * fake per-framework "Online"/"Degraded" connection badges) is dropped
+ * entirely, not kept as decoration -- there is no real default-target
+ * setting and no real live connection check behind it. Frameworks are
+ * real status sourced from real evaluation documents already on disk
+ * (unchanged from before, now shown as a feature-checklist card
+ * matching the mockup's visual style). Backends is NEW: a real,
+ * directly-checked device-capability table (same `capabilities()` call
+ * Overview/Circuit Designer already use) instead of a fixture with
+ * fake queue/cost columns -- no queue or cost column is shown, because
+ * nothing here is ever queued or billed.
  */
 @Component({
   selector: 'app-framework-backend-manager',
@@ -27,7 +43,10 @@ interface FrameworkStatus {
   imports: [CommonModule],
   templateUrl: './framework-backend-manager.component.html',
 })
-export class FrameworkBackendManagerComponent {
+export class FrameworkBackendManagerComponent implements OnInit {
+  readonly activeTab = signal<'frameworks' | 'backends'>('frameworks');
+  readonly capabilities = signal<QuantumCapabilitiesDto | null>(null);
+
   readonly frameworks: FrameworkStatus[] = [
     {
       name: 'PennyLane (default.qubit)',
@@ -35,6 +54,8 @@ export class FrameworkBackendManagerComponent {
       statusLabel: 'In real use',
       description: 'Trains the real QGNN-v4 hybrid heads via PyTorch autograd (diff_method="backprop") and backs every circuit-metrics call on this workspace.',
       evidence: 'src/scm_dataset/modeling/quantum/, quantum_encoding/',
+      supports: ['Autograd training (diff_method="backprop")', 'Device-level circuit introspection (qml.specs)', 'Backs every real circuit call in this workspace'],
+      lacks: ['Qiskit-level transpilation / hardware gate routing'],
     },
     {
       name: 'Qiskit + Qiskit-Aer',
@@ -42,6 +63,8 @@ export class FrameworkBackendManagerComponent {
       statusLabel: 'Real, costing/transpilation only',
       description: 'Used for real circuit transpilation and resource costing (this workspace\'s Circuit Optimization page) — never for training. qiskit-aer-gpu is not installed.',
       evidence: 'src/scm_dataset/modeling/quantum_encoding/transpilation.py',
+      supports: ['Real transpilation at optimization levels 0–3', 'Real gate-count / depth / two-qubit-gate costing'],
+      lacks: ['Training (never used for the QGNN heads)', 'GPU acceleration (qiskit-aer-gpu not installed)'],
     },
     {
       name: 'CUDA-Q',
@@ -49,6 +72,8 @@ export class FrameworkBackendManagerComponent {
       statusLabel: 'Evaluated — not adopted',
       description: 'Not installed. Assessment concluded no GPU-accelerated advantage at this project\'s circuit scale (4–12 qubits). Recommendation: do not adopt.',
       evidence: 'docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md',
+      supports: [],
+      lacks: ['Not installed', 'No GPU advantage found at this project\'s circuit scale'],
     },
     {
       name: 'qBraid',
@@ -56,6 +81,29 @@ export class FrameworkBackendManagerComponent {
       statusLabel: 'Evaluated — not adopted',
       description: 'Not installed. Circuits DID run correctly on qBraid\'s free cloud simulator in a one-off validation (Phases A–F), but real network/queueing overhead (4–24s/circuit) overwhelms this project\'s tiny, training-loop-heavy workload. Recommendation: do not migrate.',
       evidence: 'docs/qbraid/FINAL_QBRAID_EVALUATION.md',
+      supports: ['Circuits ran correctly on its free cloud simulator (one-off validation)'],
+      lacks: ['Not installed', 'Real network/queue overhead (4–24s/circuit) too high for this workload'],
     },
   ];
+
+  constructor(private quantumService: QuantumService) {}
+
+  ngOnInit(): void {
+    this.quantumService
+      .capabilities()
+      .pipe(catchError(() => of(null)))
+      .subscribe((caps) => this.capabilities.set(caps));
+  }
+
+  /** Real qubit-count range actually used by this project's encodings
+   * (from the same live capabilities schema Overview reads), not a
+   * fixed hardware limit -- there is no real max-qubits ceiling to
+   * report since every backend here is a local simulator. */
+  get qubitRangeUsed(): string {
+    const encodings = this.capabilities()?.encodings ?? [];
+    if (!encodings.length) return '—';
+    const counts = encodings.map((e) => e.n_qubits);
+    const min = Math.min(...counts), max = Math.max(...counts);
+    return min === max ? `${min}` : `${min}–${max}`;
+  }
 }

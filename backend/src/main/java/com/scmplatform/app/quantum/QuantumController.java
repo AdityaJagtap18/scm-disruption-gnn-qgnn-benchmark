@@ -81,6 +81,11 @@ public class QuantumController {
         return pythonRuntimeClient.getTranspileComparison(request.encodingType(), request.optimizationLevel());
     }
 
+    @PostMapping("/transpile-gates")
+    public Map<String, Object> transpileGates(@RequestBody TranspileRequest request) {
+        return pythonRuntimeClient.getTranspileGateLists(request.encodingType(), request.optimizationLevel());
+    }
+
     @GetMapping("/research-summary")
     public Map<String, Object> researchSummary() {
         return pythonRuntimeClient.getQuantumResearchSummary();

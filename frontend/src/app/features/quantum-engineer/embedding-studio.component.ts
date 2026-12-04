@@ -7,7 +7,9 @@ import { EmbeddingProjectionDto, PublishedEmbeddingDto } from '../../core/models
 
 /**
  * Real implementation of "Embedding Studio" (was a seeded-random
- * PCA/autoencoder projection over a hardcoded supplier list in
+ * PCA/autoencoder projection over a hardcoded 5-supplier list, a fake
+ * "explained variance" bar chart, and a fake per-node raw-embedding +
+ * rotation-angle inspector with a decorative mini circuit, in
  * UI design/quantum-supply-prototype/quantum-engineer/embedding-studio.html).
  *
  * This is the real consumer side of Model Registry's "Publish
@@ -16,6 +18,22 @@ import { EmbeddingProjectionDto, PublishedEmbeddingDto } from '../../core/models
  * `sklearn.decomposition.PCA` fit on the real embeddings CSV to project
  * it to 2D for the scatter plot below -- genuine linear algebra on real
  * data, not a random walk.
+ *
+ * Visual layout now matches the mockup's artifact-card grid + tabbed
+ * panel structure, but every fake knob is dropped rather than kept as
+ * decoration: the real endpoint always does a fixed 2-component PCA
+ * (there's no real "autoencoder"/"random projection" alternative, no
+ * real target-dimension stepper, and no real encoding-method/rotation-
+ * range choice behind this pipeline), so none of those controls are
+ * shown. The mockup's "Per-Node Inspector" tab (fake 32-dim raw
+ * embedding bars, fake projected-feature bars, a fake angle-mapping
+ * table, a decorative mini circuit) has no real equivalent either --
+ * `EmbeddingProjectionDto` only ever returns each point's real (x, y)
+ * PCA coordinates, never per-dimension raw/projected feature values or
+ * any encoding step (this page never touches the quantum circuit
+ * pipeline at all). Replaced with what IS real: selecting one of the
+ * real projected points highlights it on the real scatter plot and
+ * shows its real (x, y, time, supplier_id).
  *
  * Scope note: discovery is scoped to the current user's own published
  * models (`createdBy`), since this platform's `Project` entity has no
@@ -35,6 +53,8 @@ export class EmbeddingStudioComponent implements OnInit {
   readonly loadingEmbeddings = signal(true);
   readonly loadingProjection = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly activeTab = signal<'projection' | 'inspector'>('projection');
+  readonly selectedPointIndex = signal<number | null>(null);
 
   selectedModelId = '';
 
@@ -56,10 +76,15 @@ export class EmbeddingStudioComponent implements OnInit {
       });
   }
 
+  selectModel(modelId: string): void {
+    this.selectedModelId = modelId;
+  }
+
   project(): void {
     if (!this.selectedModelId) return;
     this.loadingProjection.set(true);
     this.errorMessage.set(null);
+    this.selectedPointIndex.set(null);
     this.quantumService
       .projectEmbeddings(this.selectedModelId)
       .pipe(
@@ -72,6 +97,13 @@ export class EmbeddingStudioComponent implements OnInit {
         this.projection.set(projection);
         this.loadingProjection.set(false);
       });
+  }
+
+  /** Real total variance retained by the (always 2-component) PCA --
+   * a sum of real explained_variance_ratio entries, not a fixture. */
+  get varianceRetainedPct(): number | null {
+    const ratios = this.projection()?.explained_variance_ratio;
+    return ratios?.length ? ratios.reduce((a, b) => a + b, 0) * 100 : null;
   }
 
   // Maps real projected (x, y) coordinates onto a fixed-size SVG

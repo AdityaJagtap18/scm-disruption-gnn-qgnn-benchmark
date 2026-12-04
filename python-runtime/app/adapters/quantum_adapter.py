@@ -42,7 +42,7 @@ from scm_dataset.modeling.quantum_encoding.capabilities import get_capabilities 
 from scm_dataset.modeling.quantum_encoding.circuit_builder import ENCODING_TYPES
 from scm_dataset.modeling.quantum_encoding.costing import circuit_gate_list, circuit_metrics
 from scm_dataset.modeling.quantum_encoding.execution_matrix import quantum_simulator_device_capabilities
-from scm_dataset.modeling.quantum_encoding.transpilation import transpile_and_compare
+from scm_dataset.modeling.quantum_encoding.transpilation import transpile_and_compare, transpile_gate_lists
 
 ALLOWED_ANSATZE = ("strongly_entangling", "basic_entangler")
 ALLOWED_DEVICES = ("default.qubit", "lightning.qubit", "lightning.gpu")
@@ -91,3 +91,12 @@ def get_transpile_comparison(encoding_type: str, optimization_level: int) -> dic
         raise QuantumAdapterError("optimization_level must be 0-3")
     with _pennylane_lock:
         return transpile_and_compare(encoding_type, optimization_level=optimization_level)
+
+
+def get_transpile_gate_lists(encoding_type: str, optimization_level: int) -> dict:
+    if encoding_type not in ENCODING_TYPES:
+        raise QuantumAdapterError(f"Unknown encoding_type '{encoding_type}'. Allowed: {ENCODING_TYPES}")
+    if optimization_level not in (0, 1, 2, 3):
+        raise QuantumAdapterError("optimization_level must be 0-3")
+    with _pennylane_lock:
+        return transpile_gate_lists(encoding_type, optimization_level=optimization_level)

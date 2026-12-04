@@ -242,6 +242,14 @@ export interface TranspileComparisonDto {
   };
 }
 
+export interface TranspileGateListsDto {
+  encoding_type: string;
+  optimization_level: number;
+  n_qubits: number;
+  original_gates: CircuitGate[];
+  transpiled_gates: CircuitGate[];
+}
+
 export interface QuantumResearchSummaryGroup {
   encoding: string;
   run_count: number;

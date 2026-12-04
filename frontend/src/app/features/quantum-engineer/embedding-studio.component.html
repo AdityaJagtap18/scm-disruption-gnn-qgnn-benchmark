@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Embedding Studio</h1>
-    <p class="page-subtitle">Real PCA projection of real published GraphSAGE embeddings.</p></div>
+    <p class="page-subtitle">Real PCA projection of real published GraphSAGE embeddings — no fake projection methods, encodings or per-node feature values shown.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -11,7 +11,7 @@
 }
 
 <div class="panel" style="margin-bottom:var(--space-5);">
-  <div class="panel-header"><div class="section-title">Published embeddings (yours)</div></div>
+  <div class="panel-header"><div class="section-title">Embedding artifact (published by you)</div></div>
   <div class="panel-body">
     @if (loadingEmbeddings()) {
       <p class="text-sm text-tertiary">Loading…</p>
@@ -21,47 +21,111 @@
         Data Scientist workspace's Model Registry ("Publish embeddings" button).
       </p>
     } @else {
-      <div class="row gap-3" style="flex-wrap:wrap; align-items:flex-end;">
-        <div class="field" style="min-width:320px;">
-          <label class="field-label">Model</label>
-          <select class="select" [(ngModel)]="selectedModelId">
-            @for (e of embeddings(); track e.modelId) {
-              <option [value]="e.modelId">{{ e.architecture }} — {{ e.benchmarkDatasetId }} ({{ e.modelId.slice(0, 8) }})</option>
-            }
-          </select>
-        </div>
-        <button class="btn btn-primary" [disabled]="loadingProjection() || !selectedModelId" (click)="project()">
-          {{ loadingProjection() ? 'Projecting…' : 'Project to 2D' }}
-        </button>
+      <div class="grid grid-cols-3" style="gap:var(--space-3); margin-bottom:var(--space-4);">
+        @for (e of embeddings(); track e.modelId) {
+          <div class="artifact-card" [class.selected]="e.modelId === selectedModelId"
+               style="border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:var(--space-3); cursor:pointer;"
+               [style.border-color]="e.modelId === selectedModelId ? 'var(--accent-400)' : 'var(--border-subtle)'"
+               [style.box-shadow]="e.modelId === selectedModelId ? '0 0 0 3px var(--accent-100)' : 'none'"
+               (click)="selectModel(e.modelId)">
+            <div class="row justify-between items-center">
+              <span class="font-semibold font-mono text-sm">{{ e.architecture }}</span>
+              <span class="badge badge-neutral" style="font-size:10px;">{{ e.modelId.slice(0, 8) }}</span>
+            </div>
+            <div class="text-xs text-tertiary" style="margin-top:4px;">dataset {{ e.benchmarkDatasetId }} · published {{ e.embeddingsPublishedAt | date:'short' }}</div>
+          </div>
+        }
       </div>
+      <button class="btn btn-primary" [disabled]="loadingProjection() || !selectedModelId" (click)="project()">
+        {{ loadingProjection() ? 'Projecting…' : 'Project to 2D (real PCA)' }}
+      </button>
     }
   </div>
 </div>
 
 @if (projection()) {
-  <div class="row gap-5" style="flex-wrap:wrap;">
-    <div class="panel" style="flex:0 0 auto;">
-      <div class="panel-header"><div class="section-title">2D PCA projection</div></div>
-      <div class="panel-body">
-        <svg width="360" height="360" style="background:var(--surface-sunken); border-radius:var(--radius-md);">
-          @for (pt of scaledPoints(); track pt.label) {
-            <circle [attr.cx]="pt.cx" [attr.cy]="pt.cy" r="2.5" fill="var(--accent-primary, #3b82f6)" opacity="0.7">
-              <title>{{ pt.label }}</title>
-            </circle>
-          }
-        </svg>
-      </div>
-    </div>
-    <div class="panel" style="flex:1; min-width:260px;">
-      <div class="panel-header"><div class="section-title">Real PCA statistics</div></div>
-      <div class="panel-body">
-        <div class="metric-row"><span class="metric-label">Embedding dimension</span><span class="metric-value font-mono">{{ projection()!.embedding_dim }}</span></div>
-        <div class="metric-row"><span class="metric-label">Rows in file</span><span class="metric-value font-mono">{{ projection()!.total_rows_in_file }}</span></div>
-        <div class="metric-row"><span class="metric-label">Rows projected</span><span class="metric-value font-mono">{{ projection()!.rows_projected }}</span></div>
-        @for (v of projection()!.explained_variance_ratio; track $index) {
-          <div class="metric-row"><span class="metric-label">PC{{ $index + 1 }} explained variance</span><span class="metric-value font-mono">{{ (v * 100) | number:'1.1-1' }}%</span></div>
-        }
-      </div>
-    </div>
+  <div class="tabs" style="margin-bottom:var(--space-5);">
+    <div class="tab" [class.active]="activeTab() === 'projection'" (click)="activeTab.set('projection')"><i data-lucide="workflow"></i>Projection</div>
+    <div class="tab" [class.active]="activeTab() === 'inspector'" (click)="activeTab.set('inspector')"><i data-lucide="scan-search"></i>Per-Point Inspector</div>
   </div>
+
+  @if (activeTab() === 'projection') {
+    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-5);">
+      <div class="stat-card flex-1"><div class="stat-label"><i data-lucide="box"></i>Input dimension</div><div class="stat-value">{{ projection()!.embedding_dim }}</div></div>
+      <div class="stat-card flex-1"><div class="stat-label"><i data-lucide="shrink"></i>Projected dimension</div><div class="stat-value">{{ projection()!.n_components }}</div></div>
+      <div class="stat-card flex-1"><div class="stat-label"><i data-lucide="percent"></i>Variance retained</div><div class="stat-value">{{ varianceRetainedPct !== null ? (varianceRetainedPct | number:'1.1-1') + '%' : '—' }}</div></div>
+      <div class="stat-card flex-1"><div class="stat-label"><i data-lucide="database"></i>Rows projected</div><div class="stat-value">{{ projection()!.rows_projected }} / {{ projection()!.total_rows_in_file }}</div></div>
+    </div>
+    <div class="row gap-5" style="flex-wrap:wrap;">
+      <div class="panel" style="flex:0 0 auto;">
+        <div class="panel-header"><div class="section-title">2D PCA projection</div></div>
+        <div class="panel-body">
+          <svg width="360" height="360" style="background:var(--surface-sunken); border-radius:var(--radius-md);">
+            @for (pt of scaledPoints(); track pt.label) {
+              <circle [attr.cx]="pt.cx" [attr.cy]="pt.cy" r="2.5" fill="var(--accent-primary, #3b82f6)" opacity="0.7">
+                <title>{{ pt.label }}</title>
+              </circle>
+            }
+          </svg>
+        </div>
+      </div>
+      <div class="panel" style="flex:1; min-width:260px;">
+        <div class="panel-header"><div class="section-title">Real PCA statistics</div></div>
+        <div class="panel-body">
+          <div class="metric-row"><span class="metric-label">Embedding dimension</span><span class="metric-value font-mono">{{ projection()!.embedding_dim }}</span></div>
+          <div class="metric-row"><span class="metric-label">Rows in file</span><span class="metric-value font-mono">{{ projection()!.total_rows_in_file }}</span></div>
+          <div class="metric-row"><span class="metric-label">Rows projected</span><span class="metric-value font-mono">{{ projection()!.rows_projected }}</span></div>
+          @for (v of projection()!.explained_variance_ratio; track $index) {
+            <div class="metric-row"><span class="metric-label">PC{{ $index + 1 }} explained variance</span><span class="metric-value font-mono">{{ (v * 100) | number:'1.1-1' }}%</span></div>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="grid" style="grid-template-columns: 260px 1fr; gap:var(--space-4);">
+      <div class="panel">
+        <div class="panel-header"><div class="section-title">Projected points</div></div>
+        <div class="panel-body-flush" style="max-height:420px; overflow-y:auto;">
+          @for (p of projection()!.points; track $index; let i = $index) {
+            <div class="node-row" style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; cursor:pointer;"
+                 [style.background]="selectedPointIndex() === i ? 'var(--accent-50)' : 'transparent'"
+                 [style.font-weight]="selectedPointIndex() === i ? 600 : 400"
+                 (click)="selectedPointIndex.set(i)">
+              <span class="text-sm font-mono">{{ p.supplier_id }}</span>
+              <span class="text-xs text-tertiary">t={{ p.time }}</span>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="stack" style="gap:var(--space-4);">
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Selected point — real PCA coordinates</div></div>
+          <div class="panel-body">
+            @if (selectedPointIndex() !== null) {
+              <div class="metric-row"><span class="metric-label">Supplier</span><span class="metric-value font-mono">{{ projection()!.points[selectedPointIndex()!].supplier_id }}</span></div>
+              <div class="metric-row"><span class="metric-label">Time step</span><span class="metric-value font-mono">{{ projection()!.points[selectedPointIndex()!].time }}</span></div>
+              <div class="metric-row"><span class="metric-label">PC1 (x)</span><span class="metric-value font-mono">{{ projection()!.points[selectedPointIndex()!].x | number:'1.4-4' }}</span></div>
+              <div class="metric-row"><span class="metric-label">PC2 (y)</span><span class="metric-value font-mono">{{ projection()!.points[selectedPointIndex()!].y | number:'1.4-4' }}</span></div>
+            } @else {
+              <p class="text-sm text-tertiary">Select a point from the list to inspect its real projected coordinates. No per-dimension raw embedding values or quantum encoding angles are shown here — this page never runs the circuit pipeline, only PCA.</p>
+            }
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Projection, with selection highlighted</div></div>
+          <div class="panel-body">
+            <svg width="360" height="360" style="background:var(--surface-sunken); border-radius:var(--radius-md);">
+              @for (pt of scaledPoints(); track pt.label; let i = $index) {
+                <circle [attr.cx]="pt.cx" [attr.cy]="pt.cy" [attr.r]="selectedPointIndex() === i ? 5 : 2.5"
+                        [attr.fill]="selectedPointIndex() === i ? 'var(--status-danger-text, #dc2626)' : 'var(--accent-primary, #3b82f6)'"
+                        [attr.opacity]="selectedPointIndex() === i ? 1 : 0.5">
+                  <title>{{ pt.label }}</title>
+                </circle>
+              }
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
 }

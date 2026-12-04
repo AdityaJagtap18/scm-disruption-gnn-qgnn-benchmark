@@ -152,6 +152,17 @@ public class PythonRuntimeClient {
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
     }
 
+    public Map<String, Object> getTranspileGateLists(String encodingType, int optimizationLevel) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("encoding_type", encodingType);
+        body.put("optimization_level", optimizationLevel);
+        return restClient.post()
+                .uri("/api/internal/v1/quantum/transpile-gates")
+                .body(body)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
     public Map<String, Object> getQuantumResearchSummary() {
         return restClient.get()
                 .uri("/api/internal/v1/quantum/research-summary")

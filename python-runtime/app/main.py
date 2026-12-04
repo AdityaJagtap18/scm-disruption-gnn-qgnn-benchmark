@@ -16,6 +16,7 @@ from app.adapters.quantum_adapter import (
     get_circuit_gates,
     get_circuit_metrics,
     get_transpile_comparison,
+    get_transpile_gate_lists,
 )
 from app.adapters.quantum_research_adapter import (
     get_classical_vs_quantum_report,
@@ -163,6 +164,14 @@ class TranspileRequest(BaseModel):
 def transpile_endpoint(request: TranspileRequest):
     try:
         return get_transpile_comparison(request.encoding_type, request.optimization_level)
+    except QuantumAdapterError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/internal/v1/quantum/transpile-gates", dependencies=[Depends(require_internal_api_key)])
+def transpile_gates_endpoint(request: TranspileRequest):
+    try:
+        return get_transpile_gate_lists(request.encoding_type, request.optimization_level)
     except QuantumAdapterError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

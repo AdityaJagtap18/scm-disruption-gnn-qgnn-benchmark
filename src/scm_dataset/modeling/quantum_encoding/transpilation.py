@@ -232,3 +232,36 @@ def transpile_and_compare(encoding_type: str, optimization_level: int = 1, seed:
         "final_layout": final_layout,
         "transpilation_time_seconds": transpilation_time,
     }
+
+
+def transpile_gate_lists(encoding_type: str, optimization_level: int = 1, seed: int = 0) -> dict:
+    """The literal, ordered gate sequences (name + qubit indices) for the
+    SAME original/transpiled circuit pair `transpile_and_compare`
+    measures the aggregate stats of -- for Circuit Optimization's
+    before/after diagram, the Qiskit-side analogue of
+    `costing.circuit_gate_list`'s PennyLane gate list. `measure`
+    instructions are included as ordinary real gate entries (Qiskit's
+    `measure_all()` adds one per qubit at the end), not synthesized."""
+    original = build_qiskit_circuit(encoding_type, seed=seed)
+    n_qubits = original.num_qubits
+    coupling = CouplingMap.from_line(n_qubits) if n_qubits > 1 else None
+    transpiled = transpile(original, basis_gates=DEFAULT_BASIS_GATES, coupling_map=coupling,
+                            optimization_level=optimization_level, seed_transpiler=seed)
+
+    def _gate_list(qc: QuantumCircuit) -> list[dict]:
+        gates = []
+        for instruction in qc.data:
+            if instruction.operation.name == "barrier":
+                continue
+            wires = [qc.find_bit(q).index for q in instruction.qubits]
+            gates.append({"name": instruction.operation.name, "wires": wires,
+                          "n_params": len(instruction.operation.params)})
+        return gates
+
+    return {
+        "encoding_type": encoding_type,
+        "optimization_level": optimization_level,
+        "n_qubits": n_qubits,
+        "original_gates": _gate_list(original),
+        "transpiled_gates": _gate_list(transpiled),
+    }

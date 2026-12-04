@@ -41,7 +41,14 @@
 </div>
 
 @if (result()) {
-  <div class="grid grid-cols-2" style="gap:var(--space-5);">
+  <div class="grid grid-cols-4" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Qubits (real, structural)</div><div class="stat-value">{{ result()!.measured.n_qubits }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="database"></i>Statevector memory</div><div class="stat-value" style="font-size:18px;">{{ formatBytes(result()!.estimated.estimated_statevector_memory_bytes) }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Measured exec time/call</div><div class="stat-value" style="font-size:18px;">{{ (result()!.measured.circuit_execution_time_seconds_per_call * 1000) | number:'1.2-2' }} ms</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="dollar-sign"></i>Cost</div><div class="stat-value" style="font-size:16px;">$0.00</div><div class="text-xs text-tertiary">always 0 — nothing here is ever billed</div></div>
+  </div>
+
+  <div class="grid grid-cols-2" style="gap:var(--space-5); margin-bottom:var(--space-5);">
     <div class="panel">
       <div class="panel-header"><div class="section-title">Real resource estimate</div></div>
       <div class="panel-body">
@@ -63,6 +70,20 @@
           <p class="text-sm text-tertiary">No comparable historical run found.</p>
         }
       </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Memory scaling (2<sup>n</sup> × 16 bytes, complex128) — pure math reference</div></div>
+    <div class="panel-body">
+      @for (r of memoryScalingReference; track r.qubits) {
+        <div class="reduced-state-row">
+          <span class="reduced-state-label" style="width:70px;">{{ r.qubits }} qubits</span>
+          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="(r.qubits / 32) * 100"></div></div>
+          <span class="reduced-state-val">{{ formatBytes(r.bytes) }}</span>
+        </div>
+      }
+      <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">This is the same 2<sup>n</sup> × 16-byte formula computed above for your chosen config, shown here across representative qubit counts — not tied to any specific machine's memory ceiling, since this app has no real figure for that to report.</p>
     </div>
   </div>
 }

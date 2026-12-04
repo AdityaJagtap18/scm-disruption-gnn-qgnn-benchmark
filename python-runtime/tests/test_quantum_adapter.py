@@ -8,6 +8,7 @@ from app.adapters.quantum_adapter import (
     get_circuit_gates,
     get_circuit_metrics,
     get_transpile_comparison,
+    get_transpile_gate_lists,
 )
 
 
@@ -52,6 +53,20 @@ def test_get_transpile_comparison_returns_real_before_after_metrics():
 def test_get_transpile_comparison_rejects_invalid_optimization_level():
     with pytest.raises(QuantumAdapterError):
         get_transpile_comparison("angle", optimization_level=9)
+
+
+def test_get_transpile_gate_lists_returns_real_literal_gate_sequences():
+    result = get_transpile_gate_lists("angle", optimization_level=2)
+    assert result["n_qubits"] > 0
+    assert len(result["original_gates"]) > 0
+    assert len(result["transpiled_gates"]) > 0
+    assert all("name" in g and "wires" in g for g in result["original_gates"])
+    assert all("name" in g and "wires" in g for g in result["transpiled_gates"])
+
+
+def test_get_transpile_gate_lists_rejects_invalid_optimization_level():
+    with pytest.raises(QuantumAdapterError):
+        get_transpile_gate_lists("angle", optimization_level=9)
 
 
 def test_get_capabilities_returns_real_schema():

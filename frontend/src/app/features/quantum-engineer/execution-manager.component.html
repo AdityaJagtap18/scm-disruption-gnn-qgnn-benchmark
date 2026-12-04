@@ -10,9 +10,11 @@
     <code>run_quantum_experiment_task</code> is an explicit
     <code>NotImplementedError</code> stub — a real, documented
     limitation, not something this page papers over. You cannot submit a
-    new job here. What follows is real, read-only history: every actual
-    circuit configuration a past PennyLane training run actually used,
-    sourced directly from files already on disk.
+    new job here, and there is no job queue, GPU utilization meter, or
+    execution log console to show, because nothing ever runs. What
+    follows is real, read-only history: every actual circuit
+    configuration a past PennyLane training run actually used, sourced
+    directly from files already on disk.
   </div>
 </div>
 
@@ -20,6 +22,29 @@
   <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
     <i data-lucide="alert-triangle"></i>
     <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+@if (!loading() && runs().length) {
+  <div class="grid grid-cols-4" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label"><i data-lucide="database"></i>Historical runs</div><div class="stat-value">{{ runs().length }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Encodings used</div><div class="stat-value">{{ distinctEncodings }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="server-cog"></i>Backends used</div><div class="stat-value">{{ distinctBackends }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="atom"></i>Qubit range</div><div class="stat-value">{{ qubitRange }}</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Encoding distribution across these runs</div></div>
+    <div class="panel-body">
+      @for (e of encodingDistribution; track e.encoding) {
+        <div class="reduced-state-row" [title]="e.encoding">
+          <span class="reduced-state-label" style="width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ e.shortLabel }}</span>
+          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="e.fraction * 100"></div></div>
+          <span class="reduced-state-val">{{ e.count }} ({{ (e.fraction * 100) | number:'1.0-0' }}%)</span>
+        </div>
+      }
+      <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">Hover a row for the full real encoding description (different wording is a genuinely different real config, not collapsed).</p>
+    </div>
   </div>
 }
 
@@ -32,15 +57,17 @@
       <p class="text-sm text-tertiary" style="padding:var(--space-4);">No historical run records found on disk.</p>
     } @else {
       <table class="table">
-        <thead><tr><th>Run</th><th>Encoding</th><th>Qubits</th><th>Layers</th><th>Params</th><th>Backend</th></tr></thead>
+        <thead><tr><th>Run</th><th>Encoding</th><th>Qubits</th><th>Layers</th><th>Params</th><th>Entanglement</th><th>Observable</th><th>Backend</th></tr></thead>
         <tbody>
           @for (r of runs(); track r.run_id) {
             <tr>
               <td class="font-mono text-xs">{{ r.run_id }}</td>
-              <td>{{ r.encoding ?? '—' }}</td>
+              <td class="text-xs" style="max-width:220px;" [title]="r.encoding ?? ''">{{ r.encoding ?? '—' }}</td>
               <td class="font-mono">{{ r.qubits ?? '—' }}</td>
               <td class="font-mono">{{ r.variational_layers ?? '—' }}</td>
               <td class="font-mono">{{ r.total_trainable_parameters ?? '—' }}</td>
+              <td class="text-xs">{{ r.entanglement_pattern ?? '—' }}</td>
+              <td class="text-xs">{{ r.observable ?? '—' }}</td>
               <td class="font-mono text-xs">{{ r.backend ?? '—' }}</td>
             </tr>
           }
