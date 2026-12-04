@@ -4,22 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
-import { ModelDto, ProjectDto } from '../../core/models/models';
+import { ModelDto, ProjectDto, SupplierExplanationDto } from '../../core/models/models';
 
 /**
  * Real implementation of "Explainability" (was mock-only in
  * UI design/quantum-supply-prototype/data-scientist/explainability.html).
  *
- * HONEST, DOCUMENTED SCOPE BOUNDARY: no SHAP or any other feature-
- * importance/explainability code exists anywhere in
- * `src/scm_dataset/modeling/` (confirmed by inspection -- the closest
- * thing, `representation_analysis.py`/`embedding_analysis.py`, computes
- * embedding-geometry diagnostics, not per-feature importance, and is a
- * different capability). A trained model can still be selected here, but
- * no model has any explainability artifact, because none is ever
- * computed -- so this page always shows the "not available" state,
- * honestly, rather than fabricating feature-importance values or
- * repurposing an unrelated diagnostic as if it were one.
+ * Real per-supplier feature-importance via PyG's GNNExplainer (not SHAP --
+ * see explain_adapter.py's module docstring for why SHAP is the wrong tool
+ * for a GNN). Minimal first slice, honestly scoped: per-INPUT-FEATURE
+ * importance for one supplier at the latest test-split time it has an
+ * example for. Does NOT include edge/neighbor importance (the ego-graph
+ * the original mockup's `cyNeighborhood` wants) -- GNNExplainer's hetero
+ * edge masks fail for relation types outside this model's receptive
+ * field, which needs its own follow-up to handle honestly.
  */
 @Component({
   selector: 'app-explainability',
@@ -31,10 +29,13 @@ export class ExplainabilityComponent implements OnInit {
   readonly projects = signal<ProjectDto[]>([]);
   readonly models = signal<ModelDto[]>([]);
   readonly loadingModels = signal(false);
+  readonly explaining = signal(false);
+  readonly explanation = signal<SupplierExplanationDto | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
   selectedProjectId = '';
   selectedModelId = '';
+  supplierId = 'supplier_0';
 
   constructor(
     private projectService: ProjectService,
@@ -70,5 +71,22 @@ export class ExplainabilityComponent implements OnInit {
         this.loadingModels.set(false);
         if (this.models().length && !this.selectedModelId) this.selectedModelId = this.models()[0].id;
       });
+  }
+
+  explain(): void {
+    if (!this.selectedProjectId || !this.selectedModelId || !this.supplierId.trim()) return;
+    this.errorMessage.set(null);
+    this.explanation.set(null);
+    this.explaining.set(true);
+    this.modelService.explain(this.selectedProjectId, this.selectedModelId, this.supplierId.trim()).subscribe({
+      next: (explanation) => {
+        this.explaining.set(false);
+        this.explanation.set(explanation);
+      },
+      error: (err) => {
+        this.explaining.set(false);
+        this.errorMessage.set('Could not compute explanation: ' + (err.error?.message ?? err.message ?? 'unknown error'));
+      },
+    });
   }
 }

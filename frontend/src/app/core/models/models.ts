@@ -74,6 +74,22 @@ export interface ModelDto {
   createdAt: string;
 }
 
+export interface FeatureImportance {
+  feature: string;
+  importance: number;
+}
+
+/** Field names match the raw python-runtime JSON verbatim (snake_case),
+ * same convention as ModelDto.metrics / quantum research endpoints
+ * elsewhere in this app -- not re-cased through the Java layer. */
+export interface SupplierExplanationDto {
+  supplier_id: string;
+  time: number;
+  predicted_probability: number;
+  actual_label: number | null;
+  top_features: FeatureImportance[];
+}
+
 export type JobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
 
 export interface JobDto {

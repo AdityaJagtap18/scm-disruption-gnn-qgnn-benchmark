@@ -72,6 +72,14 @@ def test_output_dim_accounts_for_missing_indicators_and_unknown_bucket():
     assert tp.output_dim() == 2 * 2 + 3
 
 
+def test_feature_names_matches_transform_column_order():
+    tp = _TypePreprocessor(numeric_columns=["a", "b"], categorical_columns=["c"])
+    df = pd.DataFrame({"a": [1.0, 2.0], "b": [3.0, 4.0], "c": ["x", "y"]})
+    tp.fit(df, pd.Series([True, True]))
+    out = tp.transform(df)
+    assert tp.feature_names() == list(out.columns)
+
+
 def test_save_and_load_roundtrip_preserves_transform(tmp_path):
     df = pd.DataFrame({"a": [1.0, 2.0, 3.0], "c": ["x", "y", "x"]})
     tp = _TypePreprocessor(numeric_columns=["a"], categorical_columns=["c"])

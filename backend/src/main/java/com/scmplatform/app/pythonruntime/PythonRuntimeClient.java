@@ -171,6 +171,22 @@ public class PythonRuntimeClient {
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
     }
 
+    public Map<String, Object> explainSupplier(String datasetId, String architecture, long seed,
+                                                Map<String, Object> hyperparameters, String checkpointDir, String supplierId) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("dataset_id", datasetId);
+        body.put("architecture", architecture);
+        body.put("seed", seed);
+        body.put("hyperparameters", hyperparameters);
+        body.put("checkpoint_dir", checkpointDir);
+        body.put("supplier_id", supplierId);
+        return restClient.post()
+                .uri("/api/internal/v1/models/explain")
+                .body(body)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
     public TaskStatusResponse getTaskStatus(String taskId) {
         PythonTaskStatusDto dto = restClient.get()
                 .uri("/api/internal/v1/tasks/{taskId}", taskId)

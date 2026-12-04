@@ -96,6 +96,21 @@ class _TypePreprocessor:
             dim += len(self.categorical_vocab[col]) + 1  # + UNKNOWN bucket
         return dim
 
+    def feature_names(self) -> list[str]:
+        """Column names in the exact order `transform()` emits them --
+        needed to label a per-dimension importance vector (e.g. from
+        GNNExplainer) back to something a human can read, instead of a
+        bare tensor index."""
+        names: list[str] = []
+        for col in self.numeric_columns:
+            names.append(col)
+            names.append(f"{col}_missing")
+        for col in self.categorical_columns:
+            for category in self.categorical_vocab[col]:
+                names.append(f"{col}__{category}")
+            names.append(f"{col}__{UNKNOWN_CATEGORY}")
+        return names
+
     def to_dict(self) -> dict:
         return {
             "numeric_columns": self.numeric_columns,
@@ -134,6 +149,9 @@ class FeaturePreprocessor:
 
     def output_dim(self, node_type: NodeType) -> int:
         return self.by_type[node_type].output_dim()
+
+    def feature_names(self, node_type: NodeType) -> list[str]:
+        return self.by_type[node_type].feature_names()
 
     def save(self, output_dir: str) -> None:
         os.makedirs(output_dir, exist_ok=True)

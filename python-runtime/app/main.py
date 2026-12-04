@@ -8,6 +8,7 @@ from app.adapters.benchmark_adapter import BenchmarkPromotionError, promote_data
 from app.adapters.dataset_adapter import ALLOWED_CONFIG_NAMES
 from app.adapters.embedding_adapter import EmbeddingPublicationError, extract_and_save_embeddings
 from app.adapters.embedding_projection_adapter import EmbeddingProjectionError, project_embeddings_to_2d
+from app.adapters.explain_adapter import ExplainAdapterError, explain_supplier
 from app.adapters.gnn_training_adapter import ALLOWED_ARCHITECTURES, _available_dataset_ids
 from app.adapters.quantum_adapter import QuantumAdapterError, get_circuit_metrics, get_transpile_comparison
 from app.adapters.quantum_research_adapter import (
@@ -170,6 +171,33 @@ def project_embeddings_endpoint(request: ProjectEmbeddingsRequest):
     try:
         return project_embeddings_to_2d(request.embeddings_path)
     except EmbeddingProjectionError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+class ExplainSupplierRequest(BaseModel):
+    dataset_id: str
+    architecture: str
+    seed: int
+    hyperparameters: dict | None = None
+    checkpoint_dir: str
+    supplier_id: str
+
+
+@app.post("/api/internal/v1/models/explain", dependencies=[Depends(require_internal_api_key)])
+def explain_supplier_endpoint(request: ExplainSupplierRequest):
+    try:
+        explanation = explain_supplier(
+            request.dataset_id, request.architecture, request.seed, request.hyperparameters or {},
+            request.checkpoint_dir, request.supplier_id,
+        )
+        return {
+            "supplier_id": explanation.supplier_id,
+            "time": explanation.time,
+            "predicted_probability": explanation.predicted_probability,
+            "actual_label": explanation.actual_label,
+            "top_features": explanation.top_features,
+        }
+    except ExplainAdapterError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 

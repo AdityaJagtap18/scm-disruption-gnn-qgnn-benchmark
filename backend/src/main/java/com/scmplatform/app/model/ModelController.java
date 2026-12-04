@@ -3,6 +3,7 @@ package com.scmplatform.app.model;
 import com.scmplatform.app.common.ResourceNotFoundException;
 import com.scmplatform.app.project.Project;
 import com.scmplatform.app.project.ProjectAccessService;
+import com.scmplatform.app.pythonruntime.PythonRuntimeClient;
 import com.scmplatform.app.security.AuthenticatedUser;
 import com.scmplatform.app.user.User;
 import com.scmplatform.app.user.UserRepository;
@@ -28,17 +29,20 @@ public class ModelController {
     private final ModelTrainingService modelTrainingService;
     private final ModelPromotionService modelPromotionService;
     private final EmbeddingPublicationService embeddingPublicationService;
+    private final PythonRuntimeClient pythonRuntimeClient;
 
     public ModelController(ProjectAccessService projectAccessService, UserRepository userRepository,
                             ModelRepository modelRepository, ModelTrainingService modelTrainingService,
                             ModelPromotionService modelPromotionService,
-                            EmbeddingPublicationService embeddingPublicationService) {
+                            EmbeddingPublicationService embeddingPublicationService,
+                            PythonRuntimeClient pythonRuntimeClient) {
         this.projectAccessService = projectAccessService;
         this.userRepository = userRepository;
         this.modelRepository = modelRepository;
         this.modelTrainingService = modelTrainingService;
         this.modelPromotionService = modelPromotionService;
         this.embeddingPublicationService = embeddingPublicationService;
+        this.pythonRuntimeClient = pythonRuntimeClient;
     }
 
     public record TrainModelRequest(@NotBlank String benchmarkDatasetId, @NotBlank String architecture,
@@ -104,6 +108,23 @@ public class ModelController {
                                   @PathVariable UUID projectId, @PathVariable UUID modelId) {
         requireWriteAccess(projectId, principal.id());
         return ModelResponse.from(modelPromotionService.archive(projectId, modelId));
+    }
+
+    @GetMapping("/{modelId}/explain")
+    public Map<String, Object> explain(@AuthenticationPrincipal AuthenticatedUser principal,
+                                        @PathVariable UUID projectId, @PathVariable UUID modelId,
+                                        @RequestParam @NotBlank String supplierId) {
+        Project project = requireOwnedProject(projectId, principal.id());
+        GnnModel model = modelRepository.findById(modelId)
+                .filter(m -> m.getProject().getId().equals(project.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Model not found in project " + projectId + ": " + modelId));
+        if (model.getStatus() != ModelStatus.completed) {
+            throw new IllegalArgumentException("Model is not completed (status: " + model.getStatus() + "); no checkpoint to explain");
+        }
+        String pythonArchitecture = ModelTrainingService.ARCHITECTURE_TO_PYTHON_NAME.get(model.getArchitecture());
+        String checkpointDir = java.nio.file.Paths.get(model.getCheckpointPath()).getParent().toString();
+        return pythonRuntimeClient.explainSupplier(model.getBenchmarkDatasetId(), pythonArchitecture, model.getSeed(),
+                model.getHyperparameters(), checkpointDir, supplierId);
     }
 
     @PostMapping("/{modelId}/publish-embeddings")

@@ -31,21 +31,63 @@
           </select>
         }
       </div>
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Supplier ID</label>
+        <input class="input" [(ngModel)]="supplierId" placeholder="e.g. supplier_0" />
+      </div>
+      <button class="btn btn-primary" (click)="explain()" [disabled]="explaining() || !selectedModelId || !supplierId.trim()">
+        {{ explaining() ? 'Explaining…' : 'Explain' }}
+      </button>
     </div>
   </div>
 </div>
 
-<div class="callout" style="border-color:var(--status-warning-border, var(--border-default));">
-  <i data-lucide="alert-circle"></i>
-  <div>
-    <div class="callout-title">No explanation available for any model</div>
-    No SHAP or other feature-importance/explainability capability exists
-    anywhere in the underlying research package
-    (<code>src/scm_dataset/modeling/</code>) — this is not specific to the
-    selected model. Global feature importance, local explanations, and
-    explanation export are all genuinely unavailable rather than faked.
-    Building real explainability support is a separate research/
-    integration task, not something this frontend phase can honestly
-    expose.
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
   </div>
-</div>
+}
+
+@if (explanation(); as exp) {
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">{{ exp.supplier_id }} at t={{ exp.time }}</div></div>
+    <div class="panel-body">
+      <div class="row gap-5" style="margin-bottom:var(--space-4);">
+        <div><span class="text-sm text-tertiary">Predicted probability</span><br/>
+          <span class="font-mono" style="font-size:1.25rem;">{{ exp.predicted_probability | number:'1.3-3' }}</span></div>
+        <div><span class="text-sm text-tertiary">Actual label</span><br/>
+          <span class="font-mono" style="font-size:1.25rem;">{{ exp.actual_label ?? '—' }}</span></div>
+      </div>
+      <div class="section-title" style="margin-bottom:var(--space-2);">Top contributing features (GNNExplainer)</div>
+      <table class="table">
+        <thead><tr><th>Feature</th><th>Importance</th></tr></thead>
+        <tbody>
+          @for (f of exp.top_features; track f.feature) {
+            <tr>
+              <td class="font-mono">{{ f.feature }}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:var(--space-2);">
+                  <div style="background:var(--accent-default, #3b82f6); height:8px; border-radius:4px;"
+                       [style.width.px]="f.importance * 150"></div>
+                  <span class="font-mono text-xs">{{ f.importance | number:'1.3-3' }}</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+} @else if (!errorMessage()) {
+  <div class="callout">
+    <i data-lucide="info"></i>
+    <div>
+      Pick a completed model, enter a supplier ID (e.g. <code>supplier_0</code>), and click Explain
+      to compute real per-feature importance via PyG's <code>GNNExplainer</code> — not SHAP, which
+      doesn't understand graph structure and is the wrong tool for a GNN (see
+      <code>python-runtime/app/adapters/explain_adapter.py</code>). This first slice covers
+      per-feature importance only, not the neighbor/ego-graph view yet.
+    </div>
+  </div>
+}

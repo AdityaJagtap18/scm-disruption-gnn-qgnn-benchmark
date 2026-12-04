@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ModelDto, TrainModelRequest } from '../models/models';
+import { ModelDto, SupplierExplanationDto, TrainModelRequest } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
 export class ModelService {
@@ -30,5 +30,12 @@ export class ModelService {
 
   publishEmbeddings(projectId: string, modelId: string): Observable<ModelDto> {
     return this.http.post<ModelDto>(`${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/publish-embeddings`, {});
+  }
+
+  explain(projectId: string, modelId: string, supplierId: string): Observable<SupplierExplanationDto> {
+    return this.http.get<SupplierExplanationDto>(
+      `${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/explain`,
+      { params: { supplierId } },
+    );
   }
 }
