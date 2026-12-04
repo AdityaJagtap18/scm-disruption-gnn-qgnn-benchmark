@@ -1,0 +1,83 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "lmstudio/qwen3.8-27b",
+  "default_agent": "build",
+  "provider": {
+    "lmstudio": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:1234/v1",
+        "timeout": 600000,
+        "headerTimeout": 300000,
+        "chunkTimeout": 300000
+      },
+      "models": {
+        "qwen3.8-27b": {
+          "name": "Qwen3.8 27B",
+          "limit": {
+            "context": 24576,
+            "input": 20480,
+            "output": 2048
+          }
+        }
+      }
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "prune": true,
+    "reserved": 2048
+  },
+  "tool_output": {
+    "max_lines": 200,
+    "max_bytes": 8192
+  },
+  "watcher": {
+    "ignore": [
+      "experiments/**",
+      ".venv/**",
+      "frontend/node_modules/**",
+      "frontend/.angular/**",
+      "frontend/dist/**",
+      "backend/target/**",
+      "data/**",
+      "MSE_Phase1/**",
+      "report_build/**",
+      "report_assets/**",
+      "final_figures/**",
+      "*.docx",
+      "*.zip"
+    ]
+  },
+  "permission": {
+    "task": "deny",
+    "skill": "deny"
+  },
+  "agent": {
+    "build": {
+      "permission": {
+        "task": "deny",
+        "skill": "deny"
+      }
+    },
+    "plan": {
+      "permission": {
+        "task": "deny",
+        "skill": "deny"
+      }
+    },
+    "explore": {
+      "disable": true
+    },
+    "general": {
+      "disable": true
+    },
+    "title": {
+      "disable": true
+    },
+    "summary": {
+      "disable": true
+    }
+  }
+}
