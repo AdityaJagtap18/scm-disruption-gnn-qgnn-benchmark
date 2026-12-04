@@ -96,6 +96,14 @@ def test_circuit_gate_list_returns_real_decomposed_gates(encoding_type):
         assert gate["n_params"] >= 0
 
 
+@pytest.mark.parametrize("encoding_type", ENCODING_TYPES)
+def test_circuit_metrics_reports_real_per_qubit_expectation_values(encoding_type):
+    metrics = circuit_metrics(encoding_type, n_layers=1, ansatz="strongly_entangling")
+    z = metrics["measured"]["per_qubit_expectation_z"]
+    assert len(z) == metrics["measured"]["n_qubits"]
+    assert all(-1.0 <= v <= 1.0 for v in z)
+
+
 def test_circuit_metrics_device_name_is_echoed_and_changes_which_device_runs():
     default_result = circuit_metrics("angle", device_name="default.qubit")
     lightning_result = circuit_metrics("angle", device_name="lightning.qubit")

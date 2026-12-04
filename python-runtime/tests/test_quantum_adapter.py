@@ -1,3 +1,5 @@
+import threading
+
 import pytest
 
 from app.adapters.quantum_adapter import (
@@ -78,3 +80,37 @@ def test_get_circuit_metrics_supports_lightning_qubit_device():
 def test_get_circuit_metrics_rejects_unknown_device():
     with pytest.raises(QuantumAdapterError):
         get_circuit_metrics("angle", n_layers=1, ansatz="strongly_entangling", device_name="not-a-real-device")
+
+
+def test_concurrent_circuit_metrics_and_gates_calls_do_not_hang_or_crash():
+    """Regression test for a real, reproduced bug: PennyLane's queuing
+    machinery is process-global, not thread-local, and two circuit
+    constructions running concurrently on separate threads (exactly
+    what two simultaneous FastAPI requests do) reliably hung or raised
+    `IndexError: pop from an empty list` before `_pennylane_lock` was
+    added. Uses amplitude encoding + lightning.qubit, the combination
+    that reproduced it."""
+    errors: list[tuple[str, Exception]] = []
+
+    def run_metrics() -> None:
+        try:
+            get_circuit_metrics("amplitude", 1, "strongly_entangling", "lightning.qubit")
+        except Exception as e:  # noqa: BLE001 -- recording for the assertion below
+            errors.append(("metrics", e))
+
+    def run_gates() -> None:
+        try:
+            get_circuit_gates("amplitude", 1, "strongly_entangling", "lightning.qubit")
+        except Exception as e:  # noqa: BLE001
+            errors.append(("gates", e))
+
+    t1 = threading.Thread(target=run_metrics)
+    t2 = threading.Thread(target=run_gates)
+    t1.start()
+    t2.start()
+    t1.join(timeout=20)
+    t2.join(timeout=20)
+
+    assert not t1.is_alive(), "circuit_metrics call hung under concurrency"
+    assert not t2.is_alive(), "circuit_gates call hung under concurrency"
+    assert errors == []

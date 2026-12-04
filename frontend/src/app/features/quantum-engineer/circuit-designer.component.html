@@ -10,11 +10,23 @@
   </div>
 }
 
-<div class="panel" style="margin-bottom:var(--space-5);">
-  <div class="panel-header"><div class="section-title">Configuration</div></div>
-  <div class="panel-body">
-    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
-      <div class="field" style="min-width:180px;">
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    Qubit count is not independently selectable — it's determined by the encoding (a real structural
+    property, not a prototype simplification). This analyzes a real <code>QuantumEncodingHead</code>'s
+    structure; it does not run this circuit against real supply-chain data (that needs the full QGNN
+    training pipeline, out of scope this phase).
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 272px 1fr 320px; gap:var(--space-4); align-items:start; margin-bottom:var(--space-5);">
+
+  <!-- Config column -->
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Circuit Configuration</div></div>
+    <div class="panel-body stack" style="gap:var(--space-4);">
+      <div class="field">
         <label class="field-label">Encoding</label>
         <select class="select" [(ngModel)]="encodingType">
           <option value="angle">Angle</option>
@@ -22,98 +34,190 @@
           <option value="basis">Basis</option>
         </select>
       </div>
-      <div class="field" style="min-width:180px;">
+      <div class="field">
         <label class="field-label">Ansatz</label>
         <select class="select" [(ngModel)]="ansatz">
           <option value="strongly_entangling">Strongly entangling</option>
           <option value="basic_entangler">Basic entangler</option>
         </select>
       </div>
-      <div class="field" style="min-width:120px;">
+      <div class="field">
         <label class="field-label">Variational layers</label>
         <input class="input" type="number" min="1" max="10" [(ngModel)]="nLayers" />
       </div>
-      <div class="field" style="min-width:180px;">
+      <div class="field">
         <label class="field-label">Device</label>
         <select class="select" [(ngModel)]="deviceName">
           @for (device of availableDevices; track device) { <option [value]="device">{{ device }}</option> }
         </select>
       </div>
+      <button class="btn btn-primary" [disabled]="loading()" (click)="analyze()">
+        {{ loading() ? 'Analyzing…' : 'Analyze circuit' }}
+      </button>
     </div>
-    <button class="btn btn-primary" [disabled]="loading()" (click)="analyze()">
-      {{ loading() ? 'Analyzing…' : 'Analyze circuit' }}
-    </button>
   </div>
-</div>
 
-<div class="callout" style="margin-bottom:var(--space-5);">
-  <i data-lucide="info"></i>
-  <div>
-    Qubit count is not independently selectable — it's determined by the
-    encoding (a real structural property, not a prototype simplification).
-    This analyzes a real <code>QuantumEncodingHead</code>'s structure; it
-    does not run this circuit against real supply-chain data (that needs
-    the full QGNN training pipeline, out of scope this phase).
+  <!-- Circuit column -->
+  <div class="panel" style="min-width:0; overflow:hidden;">
+    <div class="panel-header">
+      <div class="section-title">Quantum Circuit</div>
+      @if (result(); as r) {
+        <div class="stat-chip-row">
+          <span class="stat-chip"><i data-lucide="box-select"></i>{{ r.measured.n_qubits }} qubits</span>
+          <span class="stat-chip"><i data-lucide="layers"></i>Depth: {{ r.measured.circuit_depth }}</span>
+          <span class="stat-chip"><i data-lucide="grid-3x3"></i>Gates: {{ r.measured.total_gate_count }}</span>
+        </div>
+      }
+    </div>
+    <div class="panel-body-flush">
+      @if (gates().length) {
+        <div class="circuit-canvas-wrap" (click)="onCircuitClick($event)">
+          <div [innerHTML]="circuitSvg"></div>
+        </div>
+        <div class="gate-legend-row">
+          <span class="text-xs text-tertiary" style="align-self:center;margin-right:4px;">Gates in this circuit:</span>
+          @for (name of presentGateTypes; track name) {
+            <button class="gate-chip" (click)="showGateInfo(name, [])">{{ name }}</button>
+          }
+        </div>
+        @if (selectedGate(); as sg) {
+          <div class="gate-inspector callout">
+            <i data-lucide="atom"></i>
+            <div>
+              <div class="callout-title">{{ sg.info.title }}{{ sg.wires ? ' · qubit ' + sg.wires : '' }}</div>
+              <div class="text-sm text-secondary">{{ sg.info.desc }}</div>
+              <div class="font-mono text-xs text-tertiary" style="margin-top:4px;">Axis/angle: {{ sg.info.axis }} · {{ sg.info.matrix }}</div>
+            </div>
+          </div>
+        }
+      } @else {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Click "Analyze circuit" to render the real circuit diagram.</p>
+      }
+    </div>
+  </div>
+
+  <!-- Per-qubit state column -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="section-title">Measured State (real)</div>
+      <div class="tooltip-wrap"><i data-lucide="info" style="width:15px;height:15px;color:var(--text-tertiary);"></i>
+        <span class="tooltip-bubble">Real ⟨Z⟩ expectation per qubit from this exact circuit's forward pass (random untrained seed-0 weights, same representative input circuit-metrics measures). Only Z is measured — no full-state tomography, so the azimuthal angle isn't shown.</span>
+      </div>
+    </div>
+    <div class="panel-body">
+      @if (result(); as r) {
+        @for (z of r.measured.per_qubit_expectation_z; track $index) {
+          <div class="bloch-state-box" style="margin-bottom:var(--space-2);">
+            <div class="row justify-between"><span class="font-mono font-semibold">q{{ $index }}</span>
+              <span class="font-mono text-xs">⟨Z⟩ = {{ z | number:'1.3-3' }}</span></div>
+            <div class="reduced-state-row" style="padding:4px 0 0;">
+              <span class="reduced-state-label">P(0)</span>
+              <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="probZero(z) * 100"></div></div>
+              <span class="reduced-state-val">{{ probZero(z) | number:'1.3-3' }}</span>
+            </div>
+          </div>
+        }
+      } @else {
+        <p class="text-sm text-tertiary">Run "Analyze circuit" to see each qubit's real measured state.</p>
+      }
+    </div>
   </div>
 </div>
 
 @if (result()) {
-  <div class="grid grid-cols-2" style="gap:var(--space-5);">
+  <div class="grid grid-cols-3" style="gap:var(--space-5); margin-bottom:var(--space-5);">
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Measured (real, via qml.specs)</div></div>
+      <div class="panel-header"><div class="section-title">Per-qubit ⟨Z⟩ (real)</div></div>
       <div class="panel-body">
-        <div class="metric-row"><span class="metric-label">Qubits</span><span class="metric-value font-mono">{{ result()!.measured.n_qubits }}</span></div>
-        <div class="metric-row"><span class="metric-label">Total gates</span><span class="metric-value font-mono">{{ result()!.measured.total_gate_count }}</span></div>
-        <div class="metric-row"><span class="metric-label">Single-qubit gates</span><span class="metric-value font-mono">{{ result()!.measured.single_qubit_gate_count }}</span></div>
-        <div class="metric-row"><span class="metric-label">Two-qubit gates</span><span class="metric-value font-mono">{{ result()!.measured.two_qubit_gate_count }}</span></div>
-        <div class="metric-row"><span class="metric-label">Circuit depth</span><span class="metric-value font-mono">{{ result()!.measured.circuit_depth }}</span></div>
-        <div class="metric-row"><span class="metric-label">Encoding-only depth</span><span class="metric-value font-mono">{{ result()!.measured.encoding_circuit_depth }}</span></div>
-        <div class="metric-row"><span class="metric-label">Variational depth</span><span class="metric-value font-mono">{{ result()!.variational_circuit_depth }}</span></div>
-        <div class="metric-row"><span class="metric-label">Parameterized gates</span><span class="metric-value font-mono">{{ result()!.measured.parameterized_gate_count }}</span></div>
-        <div class="metric-row"><span class="metric-label">Measurements</span><span class="metric-value font-mono">{{ result()!.measured.measurement_count }}</span></div>
-        <div class="metric-row"><span class="metric-label">Exec time/call</span><span class="metric-value font-mono">{{ (result()!.measured.circuit_execution_time_seconds_per_call * 1000) | number:'1.2-2' }} ms</span></div>
+        @for (z of result()!.measured.per_qubit_expectation_z; track $index) {
+          <div class="metric-row">
+            <span class="metric-label">q{{ $index }}</span>
+            <span class="metric-value font-mono">{{ z | number:'1.3-3' }}</span>
+          </div>
+        }
       </div>
     </div>
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Gate breakdown + estimate</div></div>
+      <div class="panel-header"><div class="section-title">Execution Metrics</div></div>
       <div class="panel-body">
-        @for (entry of gateTypeEntries(); track entry[0]) {
-          <div class="metric-row"><span class="metric-label">{{ entry[0] }}</span><span class="metric-value font-mono">{{ entry[1] }}</span></div>
-        }
-        <div class="metric-row" style="margin-top:var(--space-3); border-top:1px solid var(--border-subtle); padding-top:var(--space-3);">
-          <span class="metric-label">Est. statevector memory</span>
-          <span class="metric-value font-mono">{{ result()!.estimated.estimated_statevector_memory_bytes }} bytes</span>
-        </div>
-        <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">{{ result()!.estimated.note }}</p>
-        @if (!result()!.measured.state_prep_decomposition_available) {
-          <p class="text-xs" style="margin-top:var(--space-2); color:var(--status-warning-fg, var(--text-secondary));">
-            Amplitude encoding's state preparation isn't decomposed into elementary gates by PennyLane's simulator — a real, documented limitation, not a missing feature of this page.
-          </p>
-        }
+        <div class="metric-row"><span class="metric-label"><i data-lucide="cog"></i>Construction + introspection</span><span class="metric-value">{{ (result()!.measured.circuit_construction_and_introspection_time_seconds * 1000) | number:'1.2-2' }} ms</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="play"></i>Exec time/call</span><span class="metric-value">{{ (result()!.measured.circuit_execution_time_seconds_per_call * 1000) | number:'1.2-2' }} ms</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="cpu"></i>Device</span><span class="metric-value font-mono">{{ result()!.device_name }}</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="check-circle-2"></i>Status</span><span class="badge badge-success">Measured</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Circuit Resources</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label"><i data-lucide="box-select"></i>Qubits</span><span class="metric-value">{{ result()!.measured.n_qubits }}</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="layers"></i>Circuit depth</span><span class="metric-value">{{ result()!.measured.circuit_depth }}</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="grid-3x3"></i>Total gates</span><span class="metric-value">{{ result()!.measured.total_gate_count }}</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="git-merge"></i>Two-qubit gates</span><span class="metric-value">{{ result()!.measured.two_qubit_gate_count }}</span></div>
       </div>
     </div>
   </div>
 
-  <div class="panel" style="margin-top:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Decomposed gate sequence ({{ gates().length }} gates, real via qml.workflow.construct_batch at device level)</div></div>
-    <div class="panel-body-flush">
-      @if (gates().length) {
-        <table class="table">
-          <thead><tr><th>#</th><th>Gate</th><th>Wires</th><th>Parameterized</th></tr></thead>
-          <tbody>
-            @for (gate of gates(); track $index) {
-              <tr>
-                <td class="font-mono text-xs">{{ $index }}</td>
-                <td class="font-mono">{{ gate.name }}</td>
-                <td class="font-mono">{{ gate.wires.join(', ') }}</td>
-                <td>{{ gate.n_params > 0 ? 'yes' : 'no' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      } @else {
-        <p class="text-sm text-tertiary" style="padding:var(--space-4);">No decomposed gate list available for this configuration.</p>
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Gate breakdown + estimate</div></div>
+    <div class="panel-body">
+      @for (entry of gateTypeEntries(); track entry[0]) {
+        <div class="metric-row"><span class="metric-label">{{ entry[0] }}</span><span class="metric-value font-mono">{{ entry[1] }}</span></div>
       }
+      <div class="metric-row" style="margin-top:var(--space-3); border-top:1px solid var(--border-subtle); padding-top:var(--space-3);">
+        <span class="metric-label">Est. statevector memory</span>
+        <span class="metric-value font-mono">{{ result()!.estimated.estimated_statevector_memory_bytes }} bytes</span>
+      </div>
+      <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">{{ result()!.estimated.note }}</p>
+      @if (!result()!.measured.state_prep_decomposition_available) {
+        <p class="text-xs" style="margin-top:var(--space-2); color:var(--status-warning-fg, var(--text-secondary));">
+          Amplitude encoding's state preparation isn't decomposed into elementary gates by PennyLane's simulator — a real, documented limitation, not a missing feature of this page.
+        </p>
+      }
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">How this circuit works</div></div>
+    <div class="panel-body">
+      <div class="explain-steps" style="display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-3);">
+        <div class="explain-step" style="border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:var(--space-4); background:var(--n-25);">
+          <div class="es-num" style="width:22px;height:22px;border-radius:50%;background:var(--accent-500);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-2);">1</div>
+          <h4 style="font-size:var(--text-sm); margin-bottom:4px;">Encode data</h4>
+          <p class="text-xs text-secondary">
+            @switch (result()!.encoding_type) {
+              @case ('angle') { Each reduced feature becomes an RY rotation angle (pi·tanh(Linear(h))) — one qubit per feature. }
+              @case ('amplitude') { The reduced feature vector is L2-normalized and loaded directly as quantum amplitudes (AmplitudeEmbedding). }
+              @default { Each reduced feature is sign-thresholded to a bit and loaded via basis embedding (one qubit per feature). }
+            }
+          </p>
+        </div>
+        <div class="explain-step" style="border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:var(--space-4); background:var(--n-25);">
+          <div class="es-num" style="width:22px;height:22px;border-radius:50%;background:var(--accent-500);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-2);">2</div>
+          <h4 style="font-size:var(--text-sm); margin-bottom:4px;">Entangle</h4>
+          <p class="text-xs text-secondary">
+            @if (result()!.ansatz === 'strongly_entangling') {
+              StronglyEntanglingLayers' own range-parameterized CNOT pattern creates correlations between qubits.
+            } @else {
+              BasicEntanglerLayers' ring CNOT pattern creates correlations between qubits.
+            }
+          </p>
+        </div>
+        <div class="explain-step" style="border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:var(--space-4); background:var(--n-25);">
+          <div class="es-num" style="width:22px;height:22px;border-radius:50%;background:var(--accent-500);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-2);">3</div>
+          <h4 style="font-size:var(--text-sm); margin-bottom:4px;">Transform</h4>
+          <p class="text-xs text-secondary">{{ result()!.n_layers }} trainable variational layer(s) learn patterns relevant to supplier disruption risk.</p>
+        </div>
+        <div class="explain-step" style="border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:var(--space-4); background:var(--n-25);">
+          <div class="es-num" style="width:22px;height:22px;border-radius:50%;background:var(--accent-500);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-2);">4</div>
+          <h4 style="font-size:var(--text-sm); margin-bottom:4px;">Measure</h4>
+          <p class="text-xs text-secondary">PauliZ expectation per qubit — the per-qubit state readout shown above, real for this configuration.</p>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:var(--space-4);">
+        <i data-lucide="briefcase"></i>
+        <div><div class="callout-title">In supply chain terms</div>This circuit is the quantum head option the real QGNN-v4 research
+          pipeline can swap in for a classical GraphSAGE/GAT/GCN bottleneck — same role, computed on a quantum state instead.</div>
+      </div>
     </div>
   </div>
 }

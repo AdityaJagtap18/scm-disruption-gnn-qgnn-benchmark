@@ -16,9 +16,27 @@ live quantum-hardware or cloud-simulator execution path anywhere in this
 project, confirmed by direct import checks, not assumed. Everything this
 adapter exposes runs on PennyLane's `default.qubit` / Qiskit-Aer local
 classical simulators only.
+
+`_pennylane_lock` serializes every call into PennyLane circuit
+construction/decomposition made through this adapter. Found necessary
+by reproducing a real failure, not assumed: PennyLane's queuing
+machinery (`QueuingManager`'s active-context stack, used while
+decomposing `AmplitudeEmbedding`/`Rot` for a device-level `qml.specs`/
+`construct_batch` call) is process-global, not thread-local, and two
+circuit constructions running concurrently on FastAPI's worker threads
+(e.g. the Quantum Engineer UI's simultaneous circuit-metrics +
+circuit-gates calls) reliably hang or raise `IndexError: pop from an
+empty list` depending on interleaving -- confirmed directly by running
+both calls in separate threads. This is a PennyLane thread-safety
+limitation, not something this adapter's own code can fix at its
+source; serializing access here is the correct mitigation available
+without patching the library. No real throughput cost: every
+measurement through this adapter is already sub-second.
 """
 
 from __future__ import annotations
+
+import threading
 
 from scm_dataset.modeling.quantum_encoding.capabilities import get_capabilities as _get_capabilities
 from scm_dataset.modeling.quantum_encoding.circuit_builder import ENCODING_TYPES
@@ -28,6 +46,8 @@ from scm_dataset.modeling.quantum_encoding.transpilation import transpile_and_co
 
 ALLOWED_ANSATZE = ("strongly_entangling", "basic_entangler")
 ALLOWED_DEVICES = ("default.qubit", "lightning.qubit", "lightning.gpu")
+
+_pennylane_lock = threading.Lock()
 
 
 class QuantumAdapterError(ValueError):
@@ -54,12 +74,14 @@ def get_capabilities() -> dict:
 
 def get_circuit_metrics(encoding_type: str, n_layers: int, ansatz: str, device_name: str = "default.qubit") -> dict:
     _validate_common(encoding_type, ansatz, n_layers, device_name)
-    return circuit_metrics(encoding_type, n_layers=n_layers, ansatz=ansatz, device_name=device_name)
+    with _pennylane_lock:
+        return circuit_metrics(encoding_type, n_layers=n_layers, ansatz=ansatz, device_name=device_name)
 
 
 def get_circuit_gates(encoding_type: str, n_layers: int, ansatz: str, device_name: str = "default.qubit") -> list[dict]:
     _validate_common(encoding_type, ansatz, n_layers, device_name)
-    return circuit_gate_list(encoding_type, n_layers=n_layers, ansatz=ansatz, device_name=device_name)
+    with _pennylane_lock:
+        return circuit_gate_list(encoding_type, n_layers=n_layers, ansatz=ansatz, device_name=device_name)
 
 
 def get_transpile_comparison(encoding_type: str, optimization_level: int) -> dict:
@@ -67,4 +89,5 @@ def get_transpile_comparison(encoding_type: str, optimization_level: int) -> dic
         raise QuantumAdapterError(f"Unknown encoding_type '{encoding_type}'. Allowed: {ENCODING_TYPES}")
     if optimization_level not in (0, 1, 2, 3):
         raise QuantumAdapterError("optimization_level must be 0-3")
-    return transpile_and_compare(encoding_type, optimization_level=optimization_level)
+    with _pennylane_lock:
+        return transpile_and_compare(encoding_type, optimization_level=optimization_level)

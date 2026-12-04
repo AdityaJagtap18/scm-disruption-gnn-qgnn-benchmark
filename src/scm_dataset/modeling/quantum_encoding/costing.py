@@ -134,8 +134,16 @@ def circuit_metrics(encoding_type: str, n_layers: int = 2, ansatz: str = "strong
 
     t1 = time.perf_counter()
     for _ in range(20):
-        head.quantum(encoded)
+        last_output = head.quantum(encoded)
     execution_time_per_call = (time.perf_counter() - t1) / 20
+    # Real per-qubit PauliZ expectation values from the SAME representative
+    # forward pass already run for timing above (random untrained seed-0
+    # weights, same input every other measurement in this function uses) --
+    # not a new computation. Only the Z-axis projection is measured (this
+    # circuit's actual observable, per `heads.py`), so a Bloch-sphere caller
+    # can plot each qubit's polar angle (theta = arccos(z)) but not its
+    # azimuthal angle (phi) -- full-state tomography is not performed.
+    per_qubit_expectation_z = [round(float(v), 6) for v in last_output.detach().tolist()]
 
     return {
         "encoding_type": encoding_type,
@@ -158,6 +166,7 @@ def circuit_metrics(encoding_type: str, n_layers: int = 2, ansatz: str = "strong
             "gate_types": gate_types,
             "circuit_construction_and_introspection_time_seconds": construction_and_spec_time,
             "circuit_execution_time_seconds_per_call": execution_time_per_call,
+            "per_qubit_expectation_z": per_qubit_expectation_z,
         },
         "estimated": {
             # 2**n_qubits complex128 amplitudes, 16 bytes each -- the

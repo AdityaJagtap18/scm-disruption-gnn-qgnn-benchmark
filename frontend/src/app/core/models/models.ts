@@ -163,6 +163,7 @@ export interface CircuitMeasuredMetrics {
   state_prep_decomposition_available: boolean;
   circuit_construction_and_introspection_time_seconds: number;
   circuit_execution_time_seconds_per_call: number;
+  per_qubit_expectation_z: number[];
 }
 
 export interface CircuitMetricsDto {
