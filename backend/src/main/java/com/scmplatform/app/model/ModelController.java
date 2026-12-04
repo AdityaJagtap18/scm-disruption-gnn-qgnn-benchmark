@@ -127,6 +127,22 @@ public class ModelController {
                 model.getHyperparameters(), checkpointDir, supplierId);
     }
 
+    @GetMapping("/{modelId}/predict-risk")
+    public Map<String, Object> predictRisk(@AuthenticationPrincipal AuthenticatedUser principal,
+                                            @PathVariable UUID projectId, @PathVariable UUID modelId) {
+        Project project = requireOwnedProject(projectId, principal.id());
+        GnnModel model = modelRepository.findById(modelId)
+                .filter(m -> m.getProject().getId().equals(project.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Model not found in project " + projectId + ": " + modelId));
+        if (model.getStatus() != ModelStatus.completed) {
+            throw new IllegalArgumentException("Model is not completed (status: " + model.getStatus() + "); no checkpoint to predict with");
+        }
+        String pythonArchitecture = ModelTrainingService.ARCHITECTURE_TO_PYTHON_NAME.get(model.getArchitecture());
+        String checkpointDir = java.nio.file.Paths.get(model.getCheckpointPath()).getParent().toString();
+        return pythonRuntimeClient.predictSupplierRisk(model.getBenchmarkDatasetId(), pythonArchitecture, model.getSeed(),
+                model.getHyperparameters(), checkpointDir);
+    }
+
     @PostMapping("/{modelId}/publish-embeddings")
     public ModelResponse publishEmbeddings(@AuthenticationPrincipal AuthenticatedUser principal,
                                             @PathVariable UUID projectId, @PathVariable UUID modelId) {

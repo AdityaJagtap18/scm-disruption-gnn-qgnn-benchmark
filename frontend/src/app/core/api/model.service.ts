@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ModelDto, SupplierExplanationDto, TrainModelRequest } from '../models/models';
+import { ModelDto, PredictSupplierRiskDto, SupplierExplanationDto, TrainModelRequest } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
 export class ModelService {
@@ -36,6 +36,12 @@ export class ModelService {
     return this.http.get<SupplierExplanationDto>(
       `${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/explain`,
       { params: { supplierId } },
+    );
+  }
+
+  predictRisk(projectId: string, modelId: string): Observable<PredictSupplierRiskDto> {
+    return this.http.get<PredictSupplierRiskDto>(
+      `${environment.apiBaseUrl}/projects/${projectId}/models/${modelId}/predict-risk`,
     );
   }
 }

@@ -10,6 +10,7 @@ from app.adapters.embedding_adapter import EmbeddingPublicationError, extract_an
 from app.adapters.embedding_projection_adapter import EmbeddingProjectionError, project_embeddings_to_2d
 from app.adapters.explain_adapter import ExplainAdapterError, explain_supplier
 from app.adapters.gnn_training_adapter import ALLOWED_ARCHITECTURES, _available_dataset_ids
+from app.adapters.prediction_adapter import PredictionAdapterError, predict_supplier_risk
 from app.adapters.quantum_adapter import (
     QuantumAdapterError,
     get_capabilities,
@@ -227,6 +228,25 @@ def explain_supplier_endpoint(request: ExplainSupplierRequest):
             "top_features": explanation.top_features,
         }
     except ExplainAdapterError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+class PredictSupplierRiskRequest(BaseModel):
+    dataset_id: str
+    architecture: str
+    seed: int
+    hyperparameters: dict | None = None
+    checkpoint_dir: str
+
+
+@app.post("/api/internal/v1/models/predict", dependencies=[Depends(require_internal_api_key)])
+def predict_supplier_risk_endpoint(request: PredictSupplierRiskRequest):
+    try:
+        return predict_supplier_risk(
+            request.dataset_id, request.architecture, request.seed,
+            request.hyperparameters or {}, request.checkpoint_dir,
+        )
+    except PredictionAdapterError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 

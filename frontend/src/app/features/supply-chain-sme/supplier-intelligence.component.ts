@@ -3,9 +3,10 @@ import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
+import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { SmeService } from '../../core/api/sme.service';
-import { DatasetVersionDto, ProjectDto, SupplierSummaryRow } from '../../core/models/models';
+import { DatasetVersionDto, ModelDto, PredictSupplierRiskDto, ProjectDto, SupplierSummaryRow } from '../../core/models/models';
 
 /**
  * Real implementation of "Supplier Intelligence" (was a fake Chart.js
@@ -15,21 +16,21 @@ import { DatasetVersionDto, ProjectDto, SupplierSummaryRow } from '../../core/mo
  * orders, and fake "suggested mitigations" copy, in
  * UI design/quantum-supply-prototype/supply-chain-sme/supplier-intelligence.html).
  *
- * HONEST SCOPE: there is no supplier-level risk-prediction model or
- * inference service anywhere in this platform (confirmed on Control
- * Tower) -- "predicted risk probability" has no real equivalent, so it
- * is NOT shown. What IS real and shown instead, from a new backend
- * aggregation (`SmeAnalyticsService.supplierSummary`, reading the full
- * real `graph/nodes.csv` + `labels/supplier_labels.csv` for the chosen
- * dataset, not the 500-row-capped generic preview): each supplier's
- * real structural attributes (tier, industry, capacity, reliability,
- * financial health, lead time, quality score, criticality, exposure
- * scores) and a real historical disruption rate + mean recorded risk
- * score computed directly from that dataset's own real per-timestep
- * labels -- a measured historical rate, never a forecast. The fake
- * "Explain" drawer's upstream/downstream narrative and suggested
- * mitigations are dropped entirely (no such modeling exists); replaced
- * with a plain real-attribute inspector panel.
+ * UPDATE: a real, trained-model prediction IS now available (added
+ * alongside this page) via `ModelService.predictRisk`, which calls a new
+ * `prediction_adapter.predict_supplier_risk` in python-runtime -- the
+ * project's own, already-tested `evaluate.generate_predictions`/
+ * `build_risk_ranking` functions (the exact code that produces
+ * `supplier_risk_ranking.csv` for the real offline evaluation report),
+ * run against a completed GAT/GraphSAGE/GCN model's real checkpoint.
+ * Scope, stated plainly: this is the model's real sigmoid output on this
+ * dataset's own existing held-out TEST-split examples (the most recent
+ * test-split prediction time) -- not live inference on brand-new,
+ * as-yet-unlabeled data (that would need a label-free prediction-example
+ * builder that doesn't exist yet; a real, larger follow-up). Still real,
+ * still a genuine forward pass of a genuinely trained model -- never
+ * fabricated. Below it, the structural/historical-rate view (unchanged)
+ * remains available for every dataset, even ones with no completed model.
  */
 @Component({
   selector: 'app-supplier-intelligence',
@@ -47,13 +48,21 @@ export class SupplierIntelligenceComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly selectedSupplier = signal<SupplierSummaryRow | null>(null);
 
+  readonly models = signal<ModelDto[]>([]);
+  readonly loadingModels = signal(false);
+  readonly predicting = signal(false);
+  readonly prediction = signal<PredictSupplierRiskDto | null>(null);
+  readonly predictionError = signal<string | null>(null);
+
   selectedProjectId = '';
   selectedDatasetId = '';
+  selectedModelId = '';
 
   constructor(
     private projectService: ProjectService,
     private datasetService: DatasetService,
     private smeService: SmeService,
+    private modelService: ModelService,
   ) {}
 
   ngOnInit(): void {
@@ -65,8 +74,39 @@ export class SupplierIntelligenceComponent implements OnInit {
         if (projects.length) {
           this.selectedProjectId = projects[0].id;
           this.loadDatasets();
+          this.loadModels();
         }
       });
+  }
+
+  loadModels(): void {
+    if (!this.selectedProjectId) return;
+    this.loadingModels.set(true);
+    this.prediction.set(null);
+    this.modelService
+      .list(this.selectedProjectId)
+      .pipe(catchError(() => of([] as ModelDto[])))
+      .subscribe((models) => {
+        this.models.set(models.filter((m) => m.status === 'completed'));
+        this.loadingModels.set(false);
+        this.selectedModelId = this.models().length ? this.models()[0].id : '';
+      });
+  }
+
+  predictRisk(): void {
+    if (!this.selectedProjectId || !this.selectedModelId) return;
+    this.predicting.set(true);
+    this.predictionError.set(null);
+    this.modelService.predictRisk(this.selectedProjectId, this.selectedModelId).subscribe({
+      next: (result) => {
+        this.predicting.set(false);
+        this.prediction.set(result);
+      },
+      error: (err) => {
+        this.predicting.set(false);
+        this.predictionError.set('Could not compute real predictions: ' + (err.error?.message ?? err.message ?? 'unknown error'));
+      },
+    });
   }
 
   loadDatasets(): void {

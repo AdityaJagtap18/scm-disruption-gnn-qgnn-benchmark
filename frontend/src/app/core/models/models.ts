@@ -90,6 +90,26 @@ export interface SupplierExplanationDto {
   top_features: FeatureImportance[];
 }
 
+/** snake_case fields: same convention as SupplierExplanationDto above --
+ * this is the FastAPI adapter's own JSON shape, passed through the Java
+ * layer unmodified (Map<String,Object>), not re-cased. */
+export interface SupplierRiskRankingRow {
+  rank: number;
+  supplier_id: string;
+  risk_probability: number;
+  predicted_disruption: number;
+  criticality: number;
+  region_id: string | null;
+}
+
+export interface PredictSupplierRiskDto {
+  dataset_id: string;
+  architecture: string;
+  ranking_time: number;
+  threshold: number;
+  suppliers: SupplierRiskRankingRow[];
+}
+
 export type JobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
 
 export interface JobDto {

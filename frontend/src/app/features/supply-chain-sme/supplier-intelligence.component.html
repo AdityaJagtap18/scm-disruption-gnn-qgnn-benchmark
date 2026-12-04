@@ -1,11 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Supplier Intelligence</h1>
-    <p class="page-subtitle">Real supplier attributes and real historical disruption rate — no prediction model exists in this platform.</p></div>
-</div>
-
-<div class="callout" style="margin-bottom:var(--space-5);">
-  <i data-lucide="info"></i>
-  <div>No supplier-level risk-prediction model or inference service exists anywhere in this platform. "Disruption rate" below is a real historical measurement (mean of this dataset's own recorded <code>supplier_disrupted</code> label across its real timesteps), not a forecast.</div>
+    <p class="page-subtitle">Real supplier attributes, real historical disruption rate, and (where a trained model exists) a real model prediction.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -16,11 +11,70 @@
 }
 
 <div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Model-predicted risk (real, from a completed GAT/GraphSAGE/GCN checkpoint)</div></div>
+  <div class="panel-body">
+    <div class="callout" style="margin-bottom:var(--space-4);">
+      <i data-lucide="info"></i>
+      <div>This runs the real trained model's forward pass on this dataset's own real graph, using its own already-computed <code>supplier_risk_ranking</code> logic (same code the offline evaluation report uses) — the model's real sigmoid output at its most recent held-out test-split time, not a live forecast on brand-new unlabeled data (that capability doesn't exist yet).</div>
+    </div>
+    <div class="row gap-3" style="flex-wrap:wrap; align-items:flex-end; margin-bottom:var(--space-3);">
+      <div class="field" style="min-width:260px;">
+        <label class="field-label">Completed model</label>
+        @if (loadingModels()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else if (!models().length) {
+          <p class="text-sm text-tertiary">No completed models in this project yet — train one in the Data Scientist workspace.</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedModelId">
+            @for (m of models(); track m.id) { <option [value]="m.id">{{ m.architecture }} — {{ m.benchmarkDatasetId }} ({{ m.id.slice(0, 8) }})</option> }
+          </select>
+        }
+      </div>
+      <button class="btn btn-primary" [disabled]="predicting() || !selectedModelId" (click)="predictRisk()">
+        {{ predicting() ? 'Running real inference…' : 'Predict risk (real)' }}
+      </button>
+    </div>
+
+    @if (predictionError()) {
+      <div class="callout" style="border-color:var(--status-danger-border); margin-bottom:var(--space-3);">
+        <i data-lucide="alert-triangle"></i>
+        <div>{{ predictionError() }}</div>
+      </div>
+    }
+
+    @if (prediction(); as p) {
+      <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
+        <div class="stat-card flex-1"><div class="stat-label">Ranking time (real)</div><div class="stat-value">{{ p.ranking_time }}</div></div>
+        <div class="stat-card flex-1"><div class="stat-label">Operating threshold (real)</div><div class="stat-value">{{ p.threshold | number:'1.3-3' }}</div></div>
+        <div class="stat-card flex-1"><div class="stat-label">Suppliers ranked</div><div class="stat-value">{{ p.suppliers.length }}</div></div>
+      </div>
+      <div class="panel-body-flush" style="overflow-x:auto; border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
+        <table class="table">
+          <thead><tr><th>Rank</th><th>Supplier</th><th>Risk probability (real)</th><th>Predicted disruption</th><th>Criticality</th><th>Region</th></tr></thead>
+          <tbody>
+            @for (s of p.suppliers; track s.supplier_id) {
+              <tr>
+                <td class="font-mono">{{ s.rank }}</td>
+                <td class="font-mono text-xs">{{ s.supplier_id }}</td>
+                <td class="font-mono">{{ s.risk_probability | number:'1.3-3' }}</td>
+                <td>@if (s.predicted_disruption) { <span class="badge badge-danger">at risk</span> } @else { <span class="badge badge-success">ok</span> }</td>
+                <td class="font-mono">{{ s.criticality | number:'1.2-2' }}</td>
+                <td class="font-mono text-xs">{{ s.region_id ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:var(--space-5);">
   <div class="panel-body">
     <div class="row gap-3" style="flex-wrap:wrap;">
       <div class="field" style="min-width:220px;">
         <label class="field-label">Project</label>
-        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets(); loadModels()">
           @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
         </select>
       </div>
@@ -36,6 +90,11 @@
       </div>
     </div>
   </div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>The structural data below is real and available for every dataset, even without a trained model. "Disruption rate" is a real historical measurement (mean of this dataset's own recorded <code>supplier_disrupted</code> label across its real timesteps), not a forecast.</div>
 </div>
 
 @if (loadingSummary()) {
