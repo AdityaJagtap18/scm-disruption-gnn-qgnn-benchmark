@@ -8,12 +8,22 @@ import { DatasetVersionDto, ProjectDto, RegionalRiskRow } from '../../core/model
 
 /**
  * Real implementation of "Control Tower" (was mock-only in
- * UI design/quantum-supply-prototype/supply-chain-sme/index.html).
- * Real regional risk from `data/processed/region_risk_calibration.csv`
+ * UI design/quantum-supply-prototype/supply-chain-sme/index.html, whose
+ * 3 Chart.js canvases -- inventory, on-time-delivery, a risk donut --
+ * were all hand-authored fixture data, not computed from any real
+ * file). Real regional risk from `data/processed/region_risk_calibration.csv`
  * (real World Governance Indicators + INFORM Risk Index, calibrated --
  * the exact file the dataset generator itself loads) + real dataset
  * stats from the active project. No supplier-level or shipment-level
  * real-time risk prediction exists anywhere in this platform.
+ *
+ * The mockup's inventory/OTD charts have no real equivalent reachable
+ * from this page (that's real operations data, shown for real on the
+ * dedicated Inventory Intelligence / Plants & Logistics pages instead,
+ * not duplicated here as a fixture). Added: a real risk-by-country bar
+ * (the same top-10 rows already in the table, as a visual) and a real
+ * dataset-status breakdown (ready/generating/failed counts across the
+ * active project's own datasets) in place of the fake risk donut.
  */
 @Component({
   selector: 'app-control-tower',
@@ -72,5 +82,20 @@ export class ControlTowerComponent implements OnInit {
 
   get readyDatasetCount(): number {
     return this.datasets().filter((d) => d.status === 'ready').length;
+  }
+
+  get maxTopRisk(): number {
+    return Math.max(...this.topRiskRegions.map((r) => this.avgRisk(r)), 0.001);
+  }
+
+  /** Real counts of the active project's own datasets by real status --
+   * replaces the mockup's fake risk donut (which had no real per-status
+   * breakdown behind it at all). */
+  get datasetStatusBreakdown(): { status: string; count: number; fraction: number }[] {
+    const datasets = this.datasets();
+    const counts = new Map<string, number>();
+    for (const d of datasets) counts.set(d.status, (counts.get(d.status) ?? 0) + 1);
+    const total = datasets.length || 1;
+    return [...counts.entries()].map(([status, count]) => ({ status, count, fraction: count / total }));
   }
 }

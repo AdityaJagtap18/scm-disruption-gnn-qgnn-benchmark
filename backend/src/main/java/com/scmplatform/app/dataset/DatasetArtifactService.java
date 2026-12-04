@@ -83,7 +83,7 @@ public class DatasetArtifactService {
         return line.split(",", -1);
     }
 
-    private Path requireStorageRoot(DatasetVersion dataset) {
+    Path requireStorageRoot(DatasetVersion dataset) {
         String storagePath = dataset.getStoragePath();
         if (storagePath == null || storagePath.isBlank()) {
             throw new ResourceNotFoundException("Dataset version has no storage path yet (status: " + dataset.getStatus() + ")");

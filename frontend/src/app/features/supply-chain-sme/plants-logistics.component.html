@@ -1,0 +1,100 @@
+<div class="page-header">
+  <div><h1 class="page-title">Plants &amp; Logistics</h1>
+    <p class="page-subtitle">Real plant attributes and real recorded production/deliveries — no geographic map exists in this dataset.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>This dataset's schema has no real latitude/longitude for a plant — only a real <code>region_id</code>. A geographic map would have to invent coordinates, so none is shown here. Real production/delivery totals and plant attributes are shown instead.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Dataset version (ready)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadSummary()">
+            @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+          </select>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loadingSummary()) {
+  <p class="text-sm text-tertiary">Loading real plants/logistics summary…</p>
+} @else if (summary()) {
+  @let s = summary()!;
+  <div class="grid grid-cols-3" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Plants tracked</div><div class="stat-value">{{ s.plants.length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Regions represented</div><div class="stat-value">{{ regionCounts.length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Geographic map</div><div class="stat-value text-tertiary" style="font-size:14px;">Not available (0)</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Plants by region (real)</div></div>
+    <div class="panel-body">
+      @for (r of regionCounts; track r.regionId) {
+        <div class="reduced-state-row">
+          <span class="reduced-state-label" style="width:90px;">{{ r.regionId }}</span>
+          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="r.fraction * 100"></div></div>
+          <span class="reduced-state-val">{{ r.count }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Total real production by plant</div></div>
+    <div class="panel-body">
+      @for (p of sortedByProduction; track p.plantId) {
+        <div class="reduced-state-row">
+          <span class="reduced-state-label" style="width:90px;">{{ p.plantId }}</span>
+          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="((p.totalRealProduction ?? 0) / maxProduction) * 100"></div></div>
+          <span class="reduced-state-val">{{ p.totalRealProduction !== null ? (p.totalRealProduction | number:'1.0-0') : '—' }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Plants — real attributes and totals</div></div>
+    <div class="panel-body-flush" style="overflow-x:auto;">
+      <table class="table">
+        <thead><tr><th>Plant</th><th>Region</th><th>Production capacity</th><th>Utilization</th><th>Resilience</th><th>Downtime cost</th><th>Recovery rate</th><th>Total real production</th><th>Total real delivered qty</th></tr></thead>
+        <tbody>
+          @for (p of s.plants; track p.plantId) {
+            <tr>
+              <td class="font-mono text-xs">{{ p.plantId }}</td>
+              <td class="font-mono text-xs">{{ p.regionId ?? '—' }}</td>
+              <td class="font-mono">{{ p.productionCapacity !== null ? (p.productionCapacity | number:'1.0-0') : '—' }}</td>
+              <td class="font-mono">{{ p.utilization !== null ? (p.utilization | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ p.resilienceScore !== null ? (p.resilienceScore | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ p.downtimeCost !== null ? (p.downtimeCost | number:'1.0-0') : '—' }}</td>
+              <td class="font-mono">{{ p.recoveryRate !== null ? (p.recoveryRate | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ p.totalRealProduction !== null ? (p.totalRealProduction | number:'1.0-0') : '—' }}</td>
+              <td class="font-mono">{{ p.totalRealDeliveredQuantity !== null ? (p.totalRealDeliveredQuantity | number:'1.0-0') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

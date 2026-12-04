@@ -322,3 +322,116 @@ export interface RegionalRiskRow {
   natural_disaster_risk: number;
   infrastructure_risk: number;
 }
+
+export interface SupplierSummaryRow {
+  supplierId: string;
+  regionId: string | null;
+  tier: number | null;
+  industry: string | null;
+  capacity: number | null;
+  capacityUtilization: number | null;
+  reliability: number | null;
+  financialHealth: number | null;
+  leadTimeMean: number | null;
+  qualityScore: number | null;
+  criticality: number | null;
+  geopoliticalExposure: number | null;
+  disasterExposure: number | null;
+  cyberExposure: number | null;
+  realDisruptionRate: number | null;
+  meanRealRiskScore: number | null;
+  timestepsObserved: number;
+}
+
+export interface SupplierSummaryDto {
+  suppliers: SupplierSummaryRow[];
+  labelsAvailable: boolean;
+}
+
+export interface NetworkNodeDto {
+  id: string;
+  nodeType: string;
+  regionId: string | null;
+  degree: number;
+}
+
+export interface NetworkEdgeDto {
+  source: string;
+  target: string;
+  edgeType: string;
+}
+
+export interface NetworkSummaryDto {
+  nodes: NetworkNodeDto[];
+  edges: NetworkEdgeDto[];
+  nodeTypeCounts: Record<string, number>;
+  edgeTypeCounts: Record<string, number>;
+  totalRealNodes: number;
+  totalRealEdges: number;
+  truncated: boolean;
+}
+
+export interface MaterialSummaryRow {
+  materialId: string;
+  materialCategory: string | null;
+  criticality: number | null;
+  substitutability: number | null;
+  demand: number | null;
+  unitCost: number | null;
+  safetyStock: number | null;
+  supplierCount: number | null;
+  concentration: number | null;
+  meanRealInventoryLevel: number | null;
+  inventoryObservations: number;
+}
+
+export interface ProductSummaryRow {
+  productId: string;
+  productCategory: string | null;
+  demand: number | null;
+  revenuePerUnit: number | null;
+  margin: number | null;
+  materialDependency: number | null;
+  criticality: number | null;
+  substitutionScore: number | null;
+  meanRealBacklog: number | null;
+  backlogObservations: number;
+}
+
+export interface InventorySummaryDto {
+  materials: MaterialSummaryRow[];
+  products: ProductSummaryRow[];
+}
+
+export interface PlantSummaryRow {
+  plantId: string;
+  regionId: string | null;
+  productionCapacity: number | null;
+  utilization: number | null;
+  resilienceScore: number | null;
+  downtimeCost: number | null;
+  recoveryRate: number | null;
+  totalRealProduction: number | null;
+  productionObservations: number;
+  totalRealDeliveredQuantity: number | null;
+  deliveryObservations: number;
+}
+
+export interface PlantsLogisticsSummaryDto {
+  plants: PlantSummaryRow[];
+}
+
+export interface ProcurementSummaryRow {
+  supplierId: string;
+  totalOrders: number;
+  totalOrdered: number;
+  totalFulfilled: number;
+  fulfillmentRate: number | null;
+  meanExpectedDeliveryTime: number | null;
+}
+
+export interface ProcurementSummaryDto {
+  bySupplier: ProcurementSummaryRow[];
+  totalOrders: number;
+  overallFulfillmentRate: number | null;
+}

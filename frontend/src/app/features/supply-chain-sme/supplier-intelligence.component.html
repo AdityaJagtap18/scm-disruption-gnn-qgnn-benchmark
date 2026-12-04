@@ -1,0 +1,121 @@
+<div class="page-header">
+  <div><h1 class="page-title">Supplier Intelligence</h1>
+    <p class="page-subtitle">Real supplier attributes and real historical disruption rate — no prediction model exists in this platform.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>No supplier-level risk-prediction model or inference service exists anywhere in this platform. "Disruption rate" below is a real historical measurement (mean of this dataset's own recorded <code>supplier_disrupted</code> label across its real timesteps), not a forecast.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Dataset version (ready)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadSummary()">
+            @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+          </select>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loadingSummary()) {
+  <p class="text-sm text-tertiary">Loading real supplier summary…</p>
+} @else if (suppliers().length) {
+  @if (!labelsAvailable()) {
+    <div class="callout" style="margin-bottom:var(--space-5);"><i data-lucide="alert-circle"></i><div>This dataset has no <code>labels/supplier_labels.csv</code> — real disruption rate/risk score columns below will be empty.</div></div>
+  }
+
+  <div class="grid grid-cols-4" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Suppliers tracked</div><div class="stat-value">{{ suppliers().length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Mean real disruption rate</div><div class="stat-value">{{ meanDisruptionRate !== null ? (meanDisruptionRate | number:'1.3-3') : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label">Suppliers with any real disruption</div><div class="stat-value">{{ suppliersWithAnyDisruption }}</div></div>
+    <div class="stat-card"><div class="stat-label">Live inference services</div><div class="stat-value text-tertiary" style="font-size:14px;">None (0)</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Top 10 suppliers by real capacity</div></div>
+    <div class="panel-body">
+      @for (s of topByCapacity; track s.supplierId) {
+        <div class="reduced-state-row">
+          <span class="reduced-state-label" style="width:90px;">{{ s.supplierId }}</span>
+          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="((s.capacity ?? 0) / maxCapacity) * 100"></div></div>
+          <span class="reduced-state-val">{{ s.capacity | number:'1.0-0' }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-5);">
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Suppliers, sorted by real disruption rate</div></div>
+      <div class="panel-body-flush" style="overflow-x:auto;">
+        <table class="table">
+          <thead><tr><th>Supplier</th><th>Tier</th><th>Industry</th><th>Real disruption rate</th><th>Criticality (real)</th><th>Reliability</th><th></th></tr></thead>
+          <tbody>
+            @for (s of sortedByDisruptionRate; track s.supplierId) {
+              <tr class="clickable" (click)="select(s)">
+                <td class="font-medium font-mono text-xs">{{ s.supplierId }}</td>
+                <td class="font-mono">{{ s.tier ?? '—' }}</td>
+                <td>{{ s.industry ?? '—' }}</td>
+                <td class="font-mono">{{ s.realDisruptionRate !== null ? (s.realDisruptionRate | number:'1.3-3') : '—' }}</td>
+                <td class="font-mono">{{ s.criticality !== null ? (s.criticality | number:'1.2-2') : '—' }}</td>
+                <td class="font-mono">{{ s.reliability !== null ? (s.reliability | number:'1.2-2') : '—' }}</td>
+                <td><button class="btn btn-sm" (click)="select(s); $event.stopPropagation()">Inspect</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="align-self:start;">
+      <div class="panel-header"><div class="section-title">Real attribute inspector</div></div>
+      <div class="panel-body">
+        @if (selectedSupplier(); as s) {
+          <div class="metric-row"><span class="metric-label">Supplier</span><span class="metric-value font-mono">{{ s.supplierId }}</span></div>
+          <div class="metric-row"><span class="metric-label">Region</span><span class="metric-value font-mono">{{ s.regionId ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Tier</span><span class="metric-value">{{ s.tier ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Industry</span><span class="metric-value">{{ s.industry ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Capacity</span><span class="metric-value font-mono">{{ s.capacity | number:'1.0-0' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Capacity utilization</span><span class="metric-value font-mono">{{ s.capacityUtilization | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Reliability</span><span class="metric-value font-mono">{{ s.reliability | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Financial health</span><span class="metric-value font-mono">{{ s.financialHealth | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Lead time (mean)</span><span class="metric-value font-mono">{{ s.leadTimeMean | number:'1.1-1' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Quality score</span><span class="metric-value font-mono">{{ s.qualityScore | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Criticality</span><span class="metric-value font-mono">{{ s.criticality | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Geopolitical exposure</span><span class="metric-value font-mono">{{ s.geopoliticalExposure | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Disaster exposure</span><span class="metric-value font-mono">{{ s.disasterExposure | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Cyber exposure</span><span class="metric-value font-mono">{{ s.cyberExposure | number:'1.2-2' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Real disruption rate</span><span class="metric-value font-mono">{{ s.realDisruptionRate !== null ? (s.realDisruptionRate | number:'1.3-3') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Mean real risk score</span><span class="metric-value font-mono">{{ s.meanRealRiskScore !== null ? (s.meanRealRiskScore | number:'1.4-4') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Timesteps observed</span><span class="metric-value font-mono">{{ s.timestepsObserved }}</span></div>
+          <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">No upstream/downstream exposure narrative, no "at-risk orders," and no suggested mitigations are shown — none of that modeling exists in this platform; everything above is this supplier's own recorded real data.</p>
+        } @else {
+          <p class="text-sm text-tertiary">Select a supplier row to inspect its real attributes.</p>
+        }
+      </div>
+    </div>
+  </div>
+} @else if (!loadingDatasets() && datasets().length === 0) {
+  <p class="text-sm text-tertiary">No ready datasets in this project yet.</p>
+}

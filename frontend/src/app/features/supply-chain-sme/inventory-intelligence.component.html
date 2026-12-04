@@ -1,0 +1,110 @@
+<div class="page-header">
+  <div><h1 class="page-title">Inventory &amp; Product Intelligence</h1>
+    <p class="page-subtitle">Real recorded inventory and backlog — no demand forecast exists in this platform.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>No demand-forecasting model exists anywhere in this platform. Everything below is a real aggregate (mean/count) of this dataset's own recorded <code>operations/inventory.csv</code> and <code>operations/backlog.csv</code> rows, joined to each material/product's real structural attributes — never a projection.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Dataset version (ready)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadSummary()">
+            @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+          </select>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loadingSummary()) {
+  <p class="text-sm text-tertiary">Loading real inventory summary…</p>
+} @else if (summary()) {
+  @let s = summary()!;
+  <div class="grid grid-cols-4" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Materials tracked</div><div class="stat-value">{{ s.materials.length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Products tracked</div><div class="stat-value">{{ s.products.length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Below real safety stock</div><div class="stat-value">{{ materialsBelowSafetyStock }}</div></div>
+    <div class="stat-card"><div class="stat-label">Demand forecast</div><div class="stat-value text-tertiary" style="font-size:14px;">Not available (0)</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Material category distribution (real)</div></div>
+    <div class="panel-body">
+      @for (c of categoryDistribution; track c.category) {
+        <div class="reduced-state-row">
+          <span class="reduced-state-label" style="width:110px;">{{ c.category }}</span>
+          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="c.fraction * 100"></div></div>
+          <span class="reduced-state-val">{{ c.count }} ({{ (c.fraction * 100) | number:'1.0-0' }}%)</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Materials, sorted by mean real inventory level (lowest first)</div></div>
+    <div class="panel-body-flush" style="overflow-x:auto;">
+      <table class="table">
+        <thead><tr><th>Material</th><th>Category</th><th>Mean real inventory</th><th>Safety stock</th><th>Unit cost</th><th>Supplier count</th><th>Concentration</th><th></th></tr></thead>
+        <tbody>
+          @for (m of sortedMaterials; track m.materialId) {
+            <tr>
+              <td class="font-mono text-xs">{{ m.materialId }}</td>
+              <td>{{ m.materialCategory ?? '—' }}</td>
+              <td class="font-mono">{{ m.meanRealInventoryLevel !== null ? (m.meanRealInventoryLevel | number:'1.0-0') : '—' }}</td>
+              <td class="font-mono">{{ m.safetyStock !== null ? (m.safetyStock | number:'1.0-0') : '—' }}</td>
+              <td class="font-mono">{{ m.unitCost !== null ? (m.unitCost | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ m.supplierCount ?? '—' }}</td>
+              <td class="font-mono">{{ m.concentration !== null ? (m.concentration | number:'1.2-2') : '—' }}</td>
+              <td>@if (isBelowSafetyStock(m)) { <span class="badge badge-danger">Below safety stock</span> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Products, sorted by mean real backlog (highest first)</div></div>
+    <div class="panel-body-flush" style="overflow-x:auto;">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Category</th><th>Demand</th><th>Revenue/unit</th><th>Margin</th><th>Material dependency</th><th>Criticality</th><th>Mean real backlog</th></tr></thead>
+        <tbody>
+          @for (p of sortedProducts; track p.productId) {
+            <tr>
+              <td class="font-mono text-xs">{{ p.productId }}</td>
+              <td>{{ p.productCategory ?? '—' }}</td>
+              <td class="font-mono">{{ p.demand !== null ? (p.demand | number:'1.0-0') : '—' }}</td>
+              <td class="font-mono">{{ p.revenuePerUnit !== null ? (p.revenuePerUnit | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ p.margin !== null ? (p.margin | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ p.materialDependency !== null ? (p.materialDependency | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ p.criticality !== null ? (p.criticality | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ p.meanRealBacklog !== null ? (p.meanRealBacklog | number:'1.1-1') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

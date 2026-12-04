@@ -27,18 +27,21 @@ public class DatasetController {
     private final DatasetGenerationService datasetGenerationService;
     private final DatasetArtifactService datasetArtifactService;
     private final DatasetBenchmarkPromotionService datasetBenchmarkPromotionService;
+    private final SmeAnalyticsService smeAnalyticsService;
 
     public DatasetController(ProjectAccessService projectAccessService, UserRepository userRepository,
                               DatasetVersionRepository datasetVersionRepository,
                               DatasetGenerationService datasetGenerationService,
                               DatasetArtifactService datasetArtifactService,
-                              DatasetBenchmarkPromotionService datasetBenchmarkPromotionService) {
+                              DatasetBenchmarkPromotionService datasetBenchmarkPromotionService,
+                              SmeAnalyticsService smeAnalyticsService) {
         this.projectAccessService = projectAccessService;
         this.userRepository = userRepository;
         this.datasetVersionRepository = datasetVersionRepository;
         this.datasetGenerationService = datasetGenerationService;
         this.datasetArtifactService = datasetArtifactService;
         this.datasetBenchmarkPromotionService = datasetBenchmarkPromotionService;
+        this.smeAnalyticsService = smeAnalyticsService;
     }
 
     public record GenerateDatasetRequest(@NotBlank String configName, Integer seed, @NotBlank String versionLabel) {}
@@ -108,6 +111,41 @@ public class DatasetController {
         DatasetVersion dataset = requireDatasetInProject(projectId, datasetId);
         int safeLimit = Math.max(1, Math.min(limit, 500));
         return datasetArtifactService.previewCsv(dataset, path, safeLimit);
+    }
+
+    @GetMapping("/{datasetId}/sme/supplier-summary")
+    public SmeAnalyticsService.SupplierSummary supplierSummary(@AuthenticationPrincipal AuthenticatedUser principal,
+                                                                 @PathVariable UUID projectId, @PathVariable UUID datasetId) {
+        requireOwnedProject(projectId, principal.id());
+        return smeAnalyticsService.supplierSummary(requireDatasetInProject(projectId, datasetId));
+    }
+
+    @GetMapping("/{datasetId}/sme/network-summary")
+    public SmeAnalyticsService.NetworkSummary networkSummary(@AuthenticationPrincipal AuthenticatedUser principal,
+                                                               @PathVariable UUID projectId, @PathVariable UUID datasetId) {
+        requireOwnedProject(projectId, principal.id());
+        return smeAnalyticsService.networkSummary(requireDatasetInProject(projectId, datasetId));
+    }
+
+    @GetMapping("/{datasetId}/sme/inventory-summary")
+    public SmeAnalyticsService.InventorySummary inventorySummary(@AuthenticationPrincipal AuthenticatedUser principal,
+                                                                   @PathVariable UUID projectId, @PathVariable UUID datasetId) {
+        requireOwnedProject(projectId, principal.id());
+        return smeAnalyticsService.inventorySummary(requireDatasetInProject(projectId, datasetId));
+    }
+
+    @GetMapping("/{datasetId}/sme/plants-logistics-summary")
+    public SmeAnalyticsService.PlantsLogisticsSummary plantsLogisticsSummary(@AuthenticationPrincipal AuthenticatedUser principal,
+                                                                              @PathVariable UUID projectId, @PathVariable UUID datasetId) {
+        requireOwnedProject(projectId, principal.id());
+        return smeAnalyticsService.plantsLogisticsSummary(requireDatasetInProject(projectId, datasetId));
+    }
+
+    @GetMapping("/{datasetId}/sme/procurement-summary")
+    public SmeAnalyticsService.ProcurementSummary procurementSummary(@AuthenticationPrincipal AuthenticatedUser principal,
+                                                                       @PathVariable UUID projectId, @PathVariable UUID datasetId) {
+        requireOwnedProject(projectId, principal.id());
+        return smeAnalyticsService.procurementSummary(requireDatasetInProject(projectId, datasetId));
     }
 
     @PostMapping("/{datasetId}/promote-to-benchmark")

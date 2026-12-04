@@ -7,13 +7,20 @@ import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
 
 /**
- * Real implementation of "Historical Analytics" (was mock-only in
+ * Real implementation of "Historical Analytics" (was a fake Chart.js
+ * timeline chart in
  * UI design/quantum-supply-prototype/supply-chain-sme/historical-analytics.html).
  * Reuses the exact same real validation-history data Data Engineer's
  * "Data Monitoring" page already shows (`validationReport` already
  * returned by the existing datasets endpoint) -- same data, SME framing
  * (data quality over time as an operational-history signal), no new
  * backend endpoint.
+ *
+ * Added: a real chronological bar of node/edge counts per dataset
+ * version -- these datasets have real `createdAt` timestamps and real
+ * node/edge counts (unlike, e.g., the Quantum Engineer historical runs,
+ * which have no real chronological ordering), so a real timeline is
+ * genuinely supportable here, not fabricated.
  */
 @Component({
   selector: 'app-historical-analytics',
@@ -67,5 +74,13 @@ export class HistoricalAnalyticsComponent implements OnInit {
   singleSourceCount(d: DatasetVersionDto): number | null {
     const report = d.validationReport as any;
     return report?.single_source_concentration?.num_single_source_materials ?? null;
+  }
+
+  get chronological(): DatasetVersionDto[] {
+    return [...this.datasets()].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  }
+
+  get maxNodeCount(): number {
+    return Math.max(...this.chronological.map((d) => d.nodeCount ?? 0), 1);
   }
 }

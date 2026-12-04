@@ -211,38 +211,32 @@ export const routes: Routes = [
       {
         path: 'suppliers',
         loadComponent: () =>
-          import('./features/supply-chain-sme/operations-explorer.component').then((m) => m.OperationsExplorerComponent),
-        data: { title: 'Supplier Intelligence', subtitle: 'Real supplier attribute data from a generated dataset — not a predicted risk score.', filePaths: ['labels/supplier_labels.csv'] },
+          import('./features/supply-chain-sme/supplier-intelligence.component').then((m) => m.SupplierIntelligenceComponent),
       },
       {
         path: 'network',
         loadComponent: () =>
-          import('./features/supply-chain-sme/operations-explorer.component').then((m) => m.OperationsExplorerComponent),
-        data: { title: 'Network Explorer', subtitle: 'Real supply-chain network nodes and edges from a generated dataset.', filePaths: ['graph/nodes.csv', 'graph/edges.csv'] },
+          import('./features/supply-chain-sme/network-explorer.component').then((m) => m.NetworkExplorerComponent),
       },
       {
         path: 'inventory',
         loadComponent: () =>
-          import('./features/supply-chain-sme/operations-explorer.component').then((m) => m.OperationsExplorerComponent),
-        data: { title: 'Inventory Intelligence', subtitle: 'Real inventory levels from a generated dataset.', filePaths: ['operations/inventory.csv'] },
+          import('./features/supply-chain-sme/inventory-intelligence.component').then((m) => m.InventoryIntelligenceComponent),
       },
       {
         path: 'plants',
         loadComponent: () =>
-          import('./features/supply-chain-sme/operations-explorer.component').then((m) => m.OperationsExplorerComponent),
-        data: { title: 'Plants & Logistics', subtitle: 'Real production and delivery records from a generated dataset.', filePaths: ['operations/production.csv', 'operations/deliveries.csv'] },
+          import('./features/supply-chain-sme/plants-logistics.component').then((m) => m.PlantsLogisticsComponent),
       },
       {
         path: 'procurement',
         loadComponent: () =>
-          import('./features/supply-chain-sme/operations-explorer.component').then((m) => m.OperationsExplorerComponent),
-        data: { title: 'Procurement Intelligence', subtitle: 'Real procurement and backlog records from a generated dataset.', filePaths: ['operations/procurement.csv', 'operations/backlog.csv'] },
+          import('./features/supply-chain-sme/procurement-intelligence.component').then((m) => m.ProcurementIntelligenceComponent),
       },
       {
         path: 'risk-propagation',
         loadComponent: () =>
-          import('./features/supply-chain-sme/operations-explorer.component').then((m) => m.OperationsExplorerComponent),
-        data: { title: 'Risk Propagation', subtitle: 'Real disruption events and their recorded impact — empty when a dataset has no injected events (e.g. base.yaml).', filePaths: ['events/events.csv', 'events/event_impact.csv'] },
+          import('./features/supply-chain-sme/risk-propagation.component').then((m) => m.RiskPropagationComponent),
       },
       {
         path: 'historical-analytics',

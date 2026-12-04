@@ -71,6 +71,18 @@ export class ScenarioSimulationComponent implements OnInit {
       });
   }
 
+  /** Real node counts for scenario runs that have settled ('ready'),
+   * compared as a bar -- a real structural-size comparison across real
+   * generated scenario datasets, not a fake "impact" chart (no impact
+   * model exists). */
+  get readyRuns(): DatasetVersionDto[] {
+    return this.runs().filter((r) => r.status === 'ready' && r.nodeCount != null);
+  }
+
+  get maxReadyNodeCount(): number {
+    return Math.max(...this.readyRuns.map((r) => r.nodeCount ?? 0), 1);
+  }
+
   private pollUntilSettled(datasetId: string, attemptsLeft = 15): void {
     if (attemptsLeft <= 0) return;
     setTimeout(() => {
