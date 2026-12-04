@@ -113,6 +113,13 @@ public class DatasetController {
         return datasetArtifactService.previewCsv(dataset, path, safeLimit);
     }
 
+    @GetMapping("/{datasetId}/sme/region-summary")
+    public SmeAnalyticsService.RegionSummary regionSummary(@AuthenticationPrincipal AuthenticatedUser principal,
+                                                            @PathVariable UUID projectId, @PathVariable UUID datasetId) {
+        requireOwnedProject(projectId, principal.id());
+        return smeAnalyticsService.regionSummary(requireDatasetInProject(projectId, datasetId));
+    }
+
     @GetMapping("/{datasetId}/sme/supplier-summary")
     public SmeAnalyticsService.SupplierSummary supplierSummary(@AuthenticationPrincipal AuthenticatedUser principal,
                                                                  @PathVariable UUID projectId, @PathVariable UUID datasetId) {

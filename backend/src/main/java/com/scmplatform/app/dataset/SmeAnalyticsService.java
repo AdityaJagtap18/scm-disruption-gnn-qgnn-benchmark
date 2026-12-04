@@ -89,6 +89,51 @@ public class SmeAnalyticsService {
         return nodes.rows.stream().filter(r -> type.equals(nodes.get(r, "node_type"))).toList();
     }
 
+    // ---- Control Tower --------------------------------------------------------
+
+    public record RegionSummaryRow(
+            String regionId, String countryOrRegion, Double geopoliticalRisk, Double naturalDisasterRisk,
+            Double infrastructureRisk, Double tradeRisk, Double cyberRisk, Double transportReliability) {}
+
+    public record RegionSummary(List<RegionSummaryRow> regions, boolean usesRealWorldCalibration) {}
+
+    /** Real per-dataset region risk, read directly from THIS dataset's own
+     * `graph/nodes.csv` region rows -- replaces a previous panel that
+     * showed a real-but-UNCONNECTED external WGI/INFORM country table
+     * (real numbers, for real countries, but not read by, or related to,
+     * any region node in any dataset this platform has ever generated,
+     * since `use_real_region_calibration` defaults to False and no
+     * dataset here has it enabled -- confirmed directly against
+     * `generator/config.py`, not assumed). `country_or_region` here is
+     * this dataset's own real synthetic label (e.g. "stable_0",
+     * "volatile_12"), never a real country name, unless that dataset was
+     * genuinely generated with real-world calibration turned on -- in
+     * which case `usesRealWorldCalibration` says so and the label really
+     * is a real country/ISO3 code the generator substituted in. */
+    public RegionSummary regionSummary(DatasetVersion dataset) {
+        Path root = datasetArtifactService.requireStorageRoot(dataset);
+        CsvTable nodes = readCsv(root, "graph/nodes.csv");
+
+        List<RegionSummaryRow> regions = new ArrayList<>();
+        boolean looksReal = false;
+        for (String[] row : nodesOfType(nodes, "region")) {
+            String countryOrRegion = nodes.get(row, "country_or_region");
+            // The generator's only 3 synthetic archetypes (generator/regions.py
+            // `_ARCHETYPES`): "stable"/"moderate"/"volatile", each suffixed
+            // "_<index>" -- anything else is a real country/ISO3 label the
+            // calibrated-region path substituted in (`_generate_calibrated_regions`).
+            if (countryOrRegion != null && !countryOrRegion.matches("(?i)(stable|moderate|volatile)_\\d+")) {
+                looksReal = true;
+            }
+            regions.add(new RegionSummaryRow(
+                    nodes.get(row, "region_id"), countryOrRegion,
+                    nodes.getDouble(row, "geopolitical_risk"), nodes.getDouble(row, "natural_disaster_risk"),
+                    nodes.getDouble(row, "infrastructure_risk"), nodes.getDouble(row, "trade_risk"),
+                    nodes.getDouble(row, "cyber_risk"), nodes.getDouble(row, "transport_reliability")));
+        }
+        return new RegionSummary(regions, looksReal);
+    }
+
     // ---- Supplier Intelligence -----------------------------------------------
 
     public record SupplierSummaryRow(

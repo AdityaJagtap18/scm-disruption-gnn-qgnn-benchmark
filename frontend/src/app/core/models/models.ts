@@ -334,14 +334,10 @@ export interface TrainModelRequest {
   hyperparameters?: Record<string, unknown>;
 }
 
-export interface RegionalRiskRow {
-  country: string;
-  iso3: string;
-  geopolitical_risk: number;
-  trade_risk: number;
-  natural_disaster_risk: number;
-  infrastructure_risk: number;
-}
+// Note: a real `GET /sme/regional-risk` endpoint still exists server-side
+// (real WGI + INFORM data), but it's disconnected from every dataset this
+// platform generates (see control-tower.component.ts's docstring) -- no
+// longer called from the frontend, so its DTO was removed from here.
 
 export interface SupplierSummaryRow {
   supplierId: string;
@@ -366,6 +362,22 @@ export interface SupplierSummaryRow {
 export interface SupplierSummaryDto {
   suppliers: SupplierSummaryRow[];
   labelsAvailable: boolean;
+}
+
+export interface RegionSummaryRow {
+  regionId: string;
+  countryOrRegion: string | null;
+  geopoliticalRisk: number | null;
+  naturalDisasterRisk: number | null;
+  infrastructureRisk: number | null;
+  tradeRisk: number | null;
+  cyberRisk: number | null;
+  transportReliability: number | null;
+}
+
+export interface RegionSummaryDto {
+  regions: RegionSummaryRow[];
+  usesRealWorldCalibration: boolean;
 }
 
 export interface NetworkNodeDto {

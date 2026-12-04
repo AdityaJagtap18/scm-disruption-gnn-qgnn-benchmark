@@ -1,13 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   InventorySummaryDto,
   NetworkSummaryDto,
   PlantsLogisticsSummaryDto,
   ProcurementSummaryDto,
-  RegionalRiskRow,
+  RegionSummaryDto,
   SupplierSummaryDto,
 } from '../models/models';
 
@@ -15,14 +15,12 @@ import {
 export class SmeService {
   constructor(private http: HttpClient) {}
 
-  regionalRisk(): Observable<RegionalRiskRow[]> {
-    return this.http
-      .get<{ regions: RegionalRiskRow[] }>(`${environment.apiBaseUrl}/sme/regional-risk`)
-      .pipe(map((res) => res.regions));
-  }
-
   private datasetBase(projectId: string, datasetId: string): string {
     return `${environment.apiBaseUrl}/projects/${projectId}/datasets/${datasetId}/sme`;
+  }
+
+  regionSummary(projectId: string, datasetId: string): Observable<RegionSummaryDto> {
+    return this.http.get<RegionSummaryDto>(`${this.datasetBase(projectId, datasetId)}/region-summary`);
   }
 
   supplierSummary(projectId: string, datasetId: string): Observable<SupplierSummaryDto> {
