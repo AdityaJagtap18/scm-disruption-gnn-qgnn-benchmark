@@ -117,11 +117,18 @@ class HeteroGCN(nn.Module):
             nn.Linear(hidden_dim // 2, 1),
         )
 
-    def encode(self, x_dict: dict[str, torch.Tensor], edge_index_dict: dict[tuple[str, str, str], torch.Tensor]) -> dict[str, torch.Tensor]:
+    def encode(self, x_dict, edge_index_dict, on_layer=None) -> dict[str, torch.Tensor]:
+        """See `graphsage.py::HeteroGraphSAGE.encode`'s docstring for what
+        `on_layer` is and why it exists (additive, optional, no behavior
+        change when omitted)."""
         h_dict = {nt: self.input_proj[nt](x) for nt, x in x_dict.items()}
-        for conv in self.convs:
+        if on_layer is not None:
+            on_layer(0, h_dict)
+        for i, conv in enumerate(self.convs, start=1):
             h_dict = conv(h_dict, edge_index_dict)
             h_dict = {nt: self.dropout(F.relu(h)) for nt, h in h_dict.items()}
+            if on_layer is not None:
+                on_layer(i, h_dict)
         return h_dict
 
     def forward(self, x_dict: dict[str, torch.Tensor], edge_index_dict: dict[tuple[str, str, str], torch.Tensor]) -> torch.Tensor:

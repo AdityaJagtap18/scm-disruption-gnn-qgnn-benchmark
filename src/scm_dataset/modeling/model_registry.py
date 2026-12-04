@@ -17,12 +17,16 @@ from __future__ import annotations
 
 from typing import Callable
 
-from . import gat, gcn, graphsage
+from . import gat, gcn, graphsage, graphsage_variants
 
 _BUILDERS: dict[str, Callable] = {
     "hetero_graphsage": graphsage.build_model,
     "gat": gat.build_model,
     "gcn": gcn.build_model,
+    # Phase 3 oversmoothing-mitigation variants (docs/research/oversmoothing-mitigation/).
+    # Additive only -- the three keys above are untouched and still
+    # dispatch to the original, unmodified classes and checkpoints.
+    "hetero_graphsage_residual": graphsage_variants.build_model,
 }
 
 
