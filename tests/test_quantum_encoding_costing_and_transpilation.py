@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from scm_dataset.modeling.quantum_encoding.circuit_builder import ENCODING_TYPES
-from scm_dataset.modeling.quantum_encoding.costing import circuit_metrics
+from scm_dataset.modeling.quantum_encoding.costing import circuit_gate_list, circuit_metrics
 from scm_dataset.modeling.quantum_encoding.transpilation import (
     build_qiskit_circuit,
     transpile_and_compare,
@@ -84,3 +84,22 @@ def test_transpile_encoding_only_amplitude_state_prep_decomposes_to_real_gates()
 def test_backend_config_is_documented_as_representative_not_hardware():
     result = transpile_and_compare("angle")
     assert "NOT a specific real hardware backend" in result["backend_config"]["note"]
+
+
+@pytest.mark.parametrize("encoding_type", ENCODING_TYPES)
+def test_circuit_gate_list_returns_real_decomposed_gates(encoding_type):
+    gates = circuit_gate_list(encoding_type, n_layers=1, ansatz="strongly_entangling")
+    assert len(gates) > 0
+    for gate in gates:
+        assert gate["name"]
+        assert isinstance(gate["wires"], list) and len(gate["wires"]) > 0
+        assert gate["n_params"] >= 0
+
+
+def test_circuit_metrics_device_name_is_echoed_and_changes_which_device_runs():
+    default_result = circuit_metrics("angle", device_name="default.qubit")
+    lightning_result = circuit_metrics("angle", device_name="lightning.qubit")
+    assert default_result["device_name"] == "default.qubit"
+    assert lightning_result["device_name"] == "lightning.qubit"
+    # same circuit structure regardless of device -- only the simulator backing it differs
+    assert default_result["measured"]["n_qubits"] == lightning_result["measured"]["n_qubits"]

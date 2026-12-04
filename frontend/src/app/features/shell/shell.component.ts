@@ -39,6 +39,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { label: 'Overview', path: '/quantum-engineer', icon: 'layout-dashboard' },
     { label: 'Circuit Designer', path: '/quantum-engineer/circuit-designer', icon: 'cpu' },
     { label: 'Circuit Optimization', path: '/quantum-engineer/circuit-optimization', icon: 'wand-sparkles' },
+    { label: 'Ansatz Explorer', path: '/quantum-engineer/ansatz-explorer', icon: 'git-branch' },
     { label: 'Embedding Studio', path: '/quantum-engineer/embeddings', icon: 'scatter-chart' },
     { label: 'Execution Manager', path: '/quantum-engineer/execution', icon: 'list-checks' },
     { label: 'Experiment Comparison', path: '/quantum-engineer/comparison', icon: 'git-compare' },

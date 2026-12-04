@@ -60,16 +60,34 @@ def _gate_wire_count(gate_name: str) -> int | None:
     return None
 
 
-def circuit_metrics(encoding_type: str, n_layers: int = 2, ansatz: str = "strongly_entangling") -> dict:
+def _diff_method_for_device(device_name: str) -> str:
+    """`default.qubit` supports `backprop` (the project's default --
+    exact, cheapest on a classical statevector simulator). The
+    `lightning.*` devices do not support `backprop` for this circuit
+    (confirmed directly: PennyLane raises `QuantumFunctionError` at QNode
+    construction otherwise) -- `adjoint` is their standard real
+    alternative for forward/introspection use (not training, which
+    neither circuit_metrics nor circuit_gate_list do here anyway)."""
+    return "backprop" if device_name == "default.qubit" else "adjoint"
+
+
+def circuit_metrics(encoding_type: str, n_layers: int = 2, ansatz: str = "strongly_entangling",
+                     device_name: str = "default.qubit") -> dict:
     """Builds a `QuantumEncodingHead` with random (untrained, seed-0)
     weights, runs one representative forward pass through it, and
     reports measured circuit-structure metrics via `qml.specs`. This
     constructs a real head (not a bare circuit) so `in_dim` matches this
     project's actual frozen-embedding width (128, GraphSAGE-Full's
     `hidden_dim`), and the reported metrics are for the EXACT circuit
-    `heads.QuantumEncodingHead` trains, not an idealized proxy."""
+    `heads.QuantumEncodingHead` trains, not an idealized proxy.
+
+    `device_name` is threaded straight through to `QuantumEncodingHead`
+    (already a real constructor parameter there) so picking a different
+    backend in the Quantum Engineer workspace actually changes which
+    PennyLane device this measurement runs on, not a decorative no-op."""
     torch.manual_seed(0)
-    head = QuantumEncodingHead(in_dim=128, encoding_type=encoding_type, n_layers=n_layers, ansatz=ansatz)
+    head = QuantumEncodingHead(in_dim=128, encoding_type=encoding_type, n_layers=n_layers, ansatz=ansatz,
+                                device_name=device_name, diff_method=_diff_method_for_device(device_name))
     x = torch.randn(1, 128)
     encoded = head.encode(x)[0]
     weights = head.quantum.qnode_weights["weights"]
@@ -123,6 +141,7 @@ def circuit_metrics(encoding_type: str, n_layers: int = 2, ansatz: str = "strong
         "encoding_type": encoding_type,
         "ansatz": ansatz,
         "n_layers": n_layers,
+        "device_name": device_name,
         "measured": {
             "n_qubits": n_qubits,
             "total_gate_count": total_gates,
@@ -154,3 +173,32 @@ def circuit_metrics(encoding_type: str, n_layers: int = 2, ansatz: str = "strong
         },
         "variational_circuit_depth": specs.resources.depth - encoding_specs.resources.depth,
     }
+
+
+def circuit_gate_list(encoding_type: str, n_layers: int = 2, ansatz: str = "strongly_entangling",
+                       device_name: str = "default.qubit") -> list[dict]:
+    """The literal, ordered, decomposed gate sequence (name + wires) for
+    the exact circuit `circuit_metrics` measures the aggregate stats of
+    -- same `QuantumEncodingHead` construction (random untrained seed-0
+    weights, one representative forward pass), but here we keep the
+    device-level DECOMPOSED tape itself (`qml.workflow.construct_batch`
+    at `level="device"`) instead of just `qml.specs`'s gate-type counts,
+    for the Circuit Configuration Studio / Ansatz Explorer's gate-by-gate
+    view. Same amplitude-encoding limitation as `circuit_metrics`
+    (PennyLane's `default.qubit` does not decompose `AmplitudeEmbedding`
+    into elementary gates) -- that step appears as a single opaque
+    `AmplitudeEmbedding`/`StatePreparation` entry rather than RY/RZ/CNOT
+    gates, stated here via each entry's own name rather than hidden."""
+    torch.manual_seed(0)
+    head = QuantumEncodingHead(in_dim=128, encoding_type=encoding_type, n_layers=n_layers, ansatz=ansatz,
+                                device_name=device_name, diff_method=_diff_method_for_device(device_name))
+    x = torch.randn(1, 128)
+    encoded = head.encode(x)[0]
+    weights = head.quantum.qnode_weights["weights"]
+
+    tapes, _ = qml.workflow.construct_batch(head.quantum.qnode, level="device")(encoded, weights)
+    tape = tapes[0]
+    return [
+        {"name": op.name, "wires": op.wires.tolist(), "n_params": len(op.parameters)}
+        for op in tape.operations
+    ]

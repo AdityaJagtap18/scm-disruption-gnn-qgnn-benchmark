@@ -195,7 +195,51 @@ def test_circuit_metrics_returns_real_adapter_result():
         )
         assert r.status_code == 200
         assert r.json() == fake_result
-        mocked.assert_called_once_with("angle", 2, "strongly_entangling")
+        mocked.assert_called_once_with("angle", 2, "strongly_entangling", "default.qubit")
+
+
+def test_circuit_gates_requires_api_key():
+    r = client.post("/api/internal/v1/quantum/circuit-gates", json={"encoding_type": "angle"})
+    assert r.status_code == 401
+
+
+def test_circuit_gates_returns_real_adapter_result():
+    fake_gates = [{"name": "RY", "wires": [0], "n_params": 1}]
+    with patch("app.main.get_circuit_gates", return_value=fake_gates) as mocked:
+        r = client.post(
+            "/api/internal/v1/quantum/circuit-gates",
+            headers={"X-Internal-Api-Key": "dev-internal-key"},
+            json={"encoding_type": "angle", "n_layers": 1, "ansatz": "strongly_entangling", "device_name": "lightning.qubit"},
+        )
+        assert r.status_code == 200
+        assert r.json() == {"gates": fake_gates}
+        mocked.assert_called_once_with("angle", 1, "strongly_entangling", "lightning.qubit")
+
+
+def test_circuit_gates_rejects_invalid_encoding():
+    with patch("app.main.get_circuit_gates", side_effect=m.QuantumAdapterError("bad")):
+        r = client.post(
+            "/api/internal/v1/quantum/circuit-gates",
+            headers={"X-Internal-Api-Key": "dev-internal-key"},
+            json={"encoding_type": "not-real"},
+        )
+        assert r.status_code == 400
+
+
+def test_capabilities_requires_api_key():
+    r = client.get("/api/internal/v1/quantum/capabilities")
+    assert r.status_code == 401
+
+
+def test_capabilities_returns_real_adapter_result():
+    fake_caps = {"encodings": [], "live_hardware_execution_exists": False}
+    with patch("app.main.get_capabilities", return_value=fake_caps):
+        r = client.get(
+            "/api/internal/v1/quantum/capabilities",
+            headers={"X-Internal-Api-Key": "dev-internal-key"},
+        )
+        assert r.status_code == 200
+        assert r.json() == fake_caps
 
 
 def test_transpile_requires_api_key():

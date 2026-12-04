@@ -3,10 +3,12 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  CircuitGatesResponse,
   CircuitMetricsDto,
   ClassicalVsQuantumReportDto,
   EmbeddingProjectionDto,
   PublishedEmbeddingDto,
+  QuantumCapabilitiesDto,
   QuantumHistoricalRunDto,
   QuantumResearchSummaryDto,
   TranspileComparisonDto,
@@ -16,12 +18,26 @@ import {
 export class QuantumService {
   constructor(private http: HttpClient) {}
 
-  circuitMetrics(encodingType: string, nLayers: number, ansatz: string): Observable<CircuitMetricsDto> {
+  circuitMetrics(encodingType: string, nLayers: number, ansatz: string, deviceName = 'default.qubit'): Observable<CircuitMetricsDto> {
     return this.http.post<CircuitMetricsDto>(`${environment.apiBaseUrl}/quantum/circuit-metrics`, {
       encodingType,
       nLayers,
       ansatz,
+      deviceName,
     });
+  }
+
+  circuitGates(encodingType: string, nLayers: number, ansatz: string, deviceName = 'default.qubit'): Observable<CircuitGatesResponse> {
+    return this.http.post<CircuitGatesResponse>(`${environment.apiBaseUrl}/quantum/circuit-gates`, {
+      encodingType,
+      nLayers,
+      ansatz,
+      deviceName,
+    });
+  }
+
+  capabilities(): Observable<QuantumCapabilitiesDto> {
+    return this.http.get<QuantumCapabilitiesDto>(`${environment.apiBaseUrl}/quantum/capabilities`);
   }
 
   transpile(encodingType: string, optimizationLevel: number): Observable<TranspileComparisonDto> {

@@ -10,7 +10,13 @@ from app.adapters.embedding_adapter import EmbeddingPublicationError, extract_an
 from app.adapters.embedding_projection_adapter import EmbeddingProjectionError, project_embeddings_to_2d
 from app.adapters.explain_adapter import ExplainAdapterError, explain_supplier
 from app.adapters.gnn_training_adapter import ALLOWED_ARCHITECTURES, _available_dataset_ids
-from app.adapters.quantum_adapter import QuantumAdapterError, get_circuit_metrics, get_transpile_comparison
+from app.adapters.quantum_adapter import (
+    QuantumAdapterError,
+    get_capabilities,
+    get_circuit_gates,
+    get_circuit_metrics,
+    get_transpile_comparison,
+)
 from app.adapters.quantum_research_adapter import (
     get_classical_vs_quantum_report,
     get_research_summary,
@@ -124,14 +130,28 @@ class CircuitMetricsRequest(BaseModel):
     encoding_type: str
     n_layers: int = 2
     ansatz: str = "strongly_entangling"
+    device_name: str = "default.qubit"
 
 
 @app.post("/api/internal/v1/quantum/circuit-metrics", dependencies=[Depends(require_internal_api_key)])
 def circuit_metrics_endpoint(request: CircuitMetricsRequest):
     try:
-        return get_circuit_metrics(request.encoding_type, request.n_layers, request.ansatz)
+        return get_circuit_metrics(request.encoding_type, request.n_layers, request.ansatz, request.device_name)
     except QuantumAdapterError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/internal/v1/quantum/circuit-gates", dependencies=[Depends(require_internal_api_key)])
+def circuit_gates_endpoint(request: CircuitMetricsRequest):
+    try:
+        return {"gates": get_circuit_gates(request.encoding_type, request.n_layers, request.ansatz, request.device_name)}
+    except QuantumAdapterError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/internal/v1/quantum/capabilities", dependencies=[Depends(require_internal_api_key)])
+def capabilities_endpoint():
+    return get_capabilities()
 
 
 class TranspileRequest(BaseModel):

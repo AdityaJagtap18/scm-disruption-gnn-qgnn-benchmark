@@ -189,6 +189,13 @@ export const routes: Routes = [
             (m) => m.ResourceEstimatorComponent,
           ),
       },
+      {
+        path: 'ansatz-explorer',
+        loadComponent: () =>
+          import('./features/quantum-engineer/ansatz-explorer.component').then(
+            (m) => m.AnsatzExplorerComponent,
+          ),
+      },
     ],
   },
   {

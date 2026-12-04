@@ -83,7 +83,7 @@ class QuantumControllerIntegrationTest {
     @Test
     void circuitMetrics_returnsRealAdapterResult() throws Exception {
         setUp("a");
-        when(pythonRuntimeClient.getCircuitMetrics(anyString(), anyInt(), anyString()))
+        when(pythonRuntimeClient.getCircuitMetrics(anyString(), anyInt(), anyString(), anyString()))
                 .thenReturn(Map.of("encoding_type", "angle", "measured", Map.of("n_qubits", 6)));
 
         mockMvc.perform(post("/api/v1/quantum/circuit-metrics")
@@ -92,6 +92,38 @@ class QuantumControllerIntegrationTest {
                         .content("{\"encodingType\":\"angle\",\"nLayers\":2,\"ansatz\":\"strongly_entangling\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.encoding_type").value("angle"));
+    }
+
+    @Test
+    void circuitGates_returnsRealAdapterResult() throws Exception {
+        setUp("f");
+        when(pythonRuntimeClient.getCircuitGates(anyString(), anyInt(), anyString(), anyString()))
+                .thenReturn(Map.of("gates", java.util.List.of(Map.of("name", "RY", "wires", java.util.List.of(0)))));
+
+        mockMvc.perform(post("/api/v1/quantum/circuit-gates")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType("application/json")
+                        .content("{\"encodingType\":\"angle\",\"nLayers\":1,\"ansatz\":\"strongly_entangling\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gates[0].name").value("RY"));
+    }
+
+    @Test
+    void capabilities_endpointRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/quantum/capabilities"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void capabilities_returnsRealAdapterResult() throws Exception {
+        setUp("g");
+        when(pythonRuntimeClient.getQuantumCapabilities())
+                .thenReturn(Map.of("live_hardware_execution_exists", false));
+
+        mockMvc.perform(get("/api/v1/quantum/capabilities")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.live_hardware_execution_exists").value(false));
     }
 
     @Test

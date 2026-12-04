@@ -108,14 +108,35 @@ public class PythonRuntimeClient {
     // rather than exhaustively typed DTOs, same convention already used
     // for TaskStatusResponse.result above.
 
-    public Map<String, Object> getCircuitMetrics(String encodingType, int nLayers, String ansatz) {
+    public Map<String, Object> getCircuitMetrics(String encodingType, int nLayers, String ansatz, String deviceName) {
         Map<String, Object> body = new java.util.HashMap<>();
         body.put("encoding_type", encodingType);
         body.put("n_layers", nLayers);
         body.put("ansatz", ansatz);
+        body.put("device_name", deviceName);
         return restClient.post()
                 .uri("/api/internal/v1/quantum/circuit-metrics")
                 .body(body)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    public Map<String, Object> getCircuitGates(String encodingType, int nLayers, String ansatz, String deviceName) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("encoding_type", encodingType);
+        body.put("n_layers", nLayers);
+        body.put("ansatz", ansatz);
+        body.put("device_name", deviceName);
+        return restClient.post()
+                .uri("/api/internal/v1/quantum/circuit-gates")
+                .body(body)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    public Map<String, Object> getQuantumCapabilities() {
+        return restClient.get()
+                .uri("/api/internal/v1/quantum/capabilities")
                 .retrieve()
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
     }

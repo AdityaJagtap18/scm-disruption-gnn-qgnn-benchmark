@@ -45,7 +45,10 @@ public class QuantumController {
         this.modelRepository = modelRepository;
     }
 
-    public record CircuitMetricsRequest(@NotBlank String encodingType, int nLayers, @NotBlank String ansatz) {}
+    public record CircuitMetricsRequest(@NotBlank String encodingType, int nLayers, @NotBlank String ansatz,
+                                         String deviceName) {
+        String deviceNameOrDefault() { return deviceName == null || deviceName.isBlank() ? "default.qubit" : deviceName; }
+    }
     public record TranspileRequest(@NotBlank String encodingType, int optimizationLevel) {}
 
     public record EmbeddingSummary(String modelId, String projectId, String architecture, String benchmarkDatasetId,
@@ -58,7 +61,19 @@ public class QuantumController {
 
     @PostMapping("/circuit-metrics")
     public Map<String, Object> circuitMetrics(@RequestBody CircuitMetricsRequest request) {
-        return pythonRuntimeClient.getCircuitMetrics(request.encodingType(), request.nLayers(), request.ansatz());
+        return pythonRuntimeClient.getCircuitMetrics(request.encodingType(), request.nLayers(), request.ansatz(),
+                request.deviceNameOrDefault());
+    }
+
+    @PostMapping("/circuit-gates")
+    public Map<String, Object> circuitGates(@RequestBody CircuitMetricsRequest request) {
+        return pythonRuntimeClient.getCircuitGates(request.encodingType(), request.nLayers(), request.ansatz(),
+                request.deviceNameOrDefault());
+    }
+
+    @GetMapping("/capabilities")
+    public Map<String, Object> capabilities() {
+        return pythonRuntimeClient.getQuantumCapabilities();
     }
 
     @PostMapping("/transpile")

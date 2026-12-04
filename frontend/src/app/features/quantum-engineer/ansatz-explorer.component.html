@@ -1,0 +1,89 @@
+<div class="page-header">
+  <div><h1 class="page-title">Ansatz &amp; Gate Explorer</h1>
+    <p class="page-subtitle">Real per-ansatz metadata and decomposed gate sequences — from the dynamic capability schema.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Ansatz</div></div>
+  <div class="panel-body-flush">
+    <table class="table">
+      <thead><tr><th></th><th>Name</th><th>Description</th><th>Reachable via</th></tr></thead>
+      <tbody>
+        @for (a of ansatze; track a.name) {
+          <tr [style.background]="a.name === selectedAnsatz ? 'var(--surface-hover, rgba(0,0,0,0.03))' : null">
+            <td><input type="radio" name="ansatz" [value]="a.name" [(ngModel)]="selectedAnsatz" /></td>
+            <td class="font-mono">{{ a.name }}</td>
+            <td class="text-sm">{{ a.description }}</td>
+            <td class="text-xs text-tertiary">
+              @for (r of a.reachable_via; track r) { <div>{{ r }}</div> }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (!isReachable) {
+  <div class="callout" style="margin-bottom:var(--space-5);">
+    <i data-lucide="info"></i>
+    <div>
+      This ansatz only exists in the QGNN-v4 research pipeline's own training scripts — there is no web
+      endpoint behind it, so there's nothing to inspect here. Its description above is still real, from
+      the circuit source code's own docstring.
+    </div>
+  </div>
+} @else {
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Inspect gate sequence</div></div>
+    <div class="panel-body">
+      <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
+        <div class="field" style="min-width:180px;">
+          <label class="field-label">Encoding</label>
+          <select class="select" [(ngModel)]="encodingType">
+            <option value="angle">Angle</option>
+            <option value="amplitude">Amplitude</option>
+            <option value="basis">Basis</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:120px;">
+          <label class="field-label">Variational layers</label>
+          <input class="input" type="number" min="1" max="10" [(ngModel)]="nLayers" />
+        </div>
+      </div>
+      <button class="btn btn-primary" [disabled]="loading()" (click)="inspectGates()">
+        {{ loading() ? 'Inspecting…' : 'Inspect gates' }}
+      </button>
+    </div>
+  </div>
+
+  @if (gates().length) {
+    <div class="panel">
+      <div class="panel-header">
+        <div class="section-title">Gate sequence ({{ gates().length }} gates, {{ trainableParamCount() }} trainable params)</div>
+      </div>
+      <div class="panel-body-flush">
+        <table class="table">
+          <thead><tr><th>#</th><th>Gate</th><th>Wires</th><th>Parameterized</th></tr></thead>
+          <tbody>
+            @for (gate of gates(); track $index) {
+              <tr>
+                <td class="font-mono text-xs">{{ $index }}</td>
+                <td class="font-mono">{{ gate.name }}</td>
+                <td class="font-mono">{{ gate.wires.join(', ') }}</td>
+                <td>{{ gate.n_params > 0 ? 'yes' : 'no' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}

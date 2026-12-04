@@ -33,6 +33,12 @@
         <label class="field-label">Variational layers</label>
         <input class="input" type="number" min="1" max="10" [(ngModel)]="nLayers" />
       </div>
+      <div class="field" style="min-width:180px;">
+        <label class="field-label">Device</label>
+        <select class="select" [(ngModel)]="deviceName">
+          @for (device of availableDevices; track device) { <option [value]="device">{{ device }}</option> }
+        </select>
+      </div>
     </div>
     <button class="btn btn-primary" [disabled]="loading()" (click)="analyze()">
       {{ loading() ? 'Analyzing…' : 'Analyze circuit' }}
@@ -85,6 +91,29 @@
           </p>
         }
       </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Decomposed gate sequence ({{ gates().length }} gates, real via qml.workflow.construct_batch at device level)</div></div>
+    <div class="panel-body-flush">
+      @if (gates().length) {
+        <table class="table">
+          <thead><tr><th>#</th><th>Gate</th><th>Wires</th><th>Parameterized</th></tr></thead>
+          <tbody>
+            @for (gate of gates(); track $index) {
+              <tr>
+                <td class="font-mono text-xs">{{ $index }}</td>
+                <td class="font-mono">{{ gate.name }}</td>
+                <td class="font-mono">{{ gate.wires.join(', ') }}</td>
+                <td>{{ gate.n_params > 0 ? 'yes' : 'no' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">No decomposed gate list available for this configuration.</p>
+      }
     </div>
   </div>
 }

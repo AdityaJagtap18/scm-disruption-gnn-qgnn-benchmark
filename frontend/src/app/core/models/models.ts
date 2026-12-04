@@ -169,9 +169,55 @@ export interface CircuitMetricsDto {
   encoding_type: string;
   ansatz: string;
   n_layers: number;
+  device_name: string;
   measured: CircuitMeasuredMetrics;
   estimated: { estimated_statevector_memory_bytes: number; note: string };
   variational_circuit_depth: number;
+}
+
+export interface CircuitGate {
+  name: string;
+  wires: number[];
+  n_params: number;
+}
+
+export interface CircuitGatesResponse {
+  gates: CircuitGate[];
+}
+
+export interface QuantumEncodingCapability {
+  name: string;
+  description: string;
+  n_qubits: number;
+  reachable_via: string;
+}
+
+export interface QuantumAnsatzCapability {
+  name: string;
+  description: string;
+  reachable_via: string[];
+}
+
+export interface QuantumCapabilitiesDto {
+  encodings: QuantumEncodingCapability[];
+  ansatze: QuantumAnsatzCapability[];
+  diff_methods: string[];
+  measurement: string;
+  devices: {
+    classical_gnn: { cpu: boolean; cuda_available: boolean; cuda_device_name: string | null; cuda_version: string | null };
+    quantum_simulator: {
+      pennylane_default_qubit_cpu: boolean;
+      pennylane_lightning_qubit_cpu: boolean;
+      pennylane_lightning_gpu_available: boolean;
+      pennylane_gpu_recommendation: string;
+      qiskit_aer_cpu_available: boolean;
+      qiskit_aer_gpu_available: boolean;
+      qiskit_aer_gpu_note: string;
+    };
+  };
+  cudaq_installed: boolean;
+  live_hardware_execution_exists: boolean;
+  live_execution_note: string;
 }
 
 export interface TranspileSideMetrics {
