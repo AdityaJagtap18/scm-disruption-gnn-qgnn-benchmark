@@ -69,22 +69,30 @@
           </p>
         }
         @if (selectedProject?.owned) {
-          <div class="row gap-3 items-end" style="flex-wrap:wrap;">
-            <div class="field" style="min-width:240px;">
-              <label class="field-label">Invite by email</label>
-              <input class="input" [(ngModel)]="memberEmail" placeholder="e.g. quantum.engineer@dev.local" />
+          @if (availablePersonas.length) {
+            <div class="row gap-3 items-end" style="flex-wrap:wrap;">
+              <div class="field" style="min-width:240px;">
+                <label class="field-label">Persona</label>
+                <select class="select" [(ngModel)]="memberEmail">
+                  @for (persona of availablePersonas; track persona.email) {
+                    <option [value]="persona.email">{{ persona.label }} ({{ persona.email }})</option>
+                  }
+                </select>
+              </div>
+              <div class="field" style="min-width:140px;">
+                <label class="field-label">Role</label>
+                <select class="select" [(ngModel)]="memberRole">
+                  <option value="editor">editor</option>
+                  <option value="viewer">viewer</option>
+                </select>
+              </div>
+              <button class="btn" (click)="addMember()" [disabled]="addingMember() || !memberEmail.trim()">
+                {{ addingMember() ? 'Adding…' : 'Add member' }}
+              </button>
             </div>
-            <div class="field" style="min-width:140px;">
-              <label class="field-label">Role</label>
-              <select class="select" [(ngModel)]="memberRole">
-                <option value="editor">editor</option>
-                <option value="viewer">viewer</option>
-              </select>
-            </div>
-            <button class="btn" (click)="addMember()" [disabled]="addingMember() || !memberEmail.trim()">
-              {{ addingMember() ? 'Adding…' : 'Add member' }}
-            </button>
-          </div>
+          } @else {
+            <p class="text-xs text-tertiary">Every persona already has access to this project.</p>
+          }
         } @else {
           <p class="text-xs text-tertiary">Only the project owner can manage who has access.</p>
         }

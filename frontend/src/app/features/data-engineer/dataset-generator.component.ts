@@ -2,8 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
+import { DEV_PERSONAS } from '../../core/dev-personas';
 import { DatasetVersionDto, ProjectDto, ProjectMemberDto } from '../../core/models/models';
 
 /**
@@ -48,7 +50,19 @@ export class DatasetGeneratorComponent implements OnInit {
     return this.selectedProject?.myRole !== 'viewer';
   }
 
-  constructor(private projectService: ProjectService, private datasetService: DatasetService) {}
+  /** Dev personas not already the owner or a member — who's actually left to invite. */
+  get availablePersonas() {
+    const taken = new Set(this.members().map((m) => m.email));
+    const myEmail = this.auth.currentUser()?.email;
+    if (myEmail) taken.add(myEmail);
+    return DEV_PERSONAS.filter((p) => !taken.has(p.email));
+  }
+
+  constructor(
+    private projectService: ProjectService,
+    private datasetService: DatasetService,
+    private auth: AuthService,
+  ) {}
 
   ngOnInit(): void {
     this.loadProjects();
@@ -106,7 +120,12 @@ export class DatasetGeneratorComponent implements OnInit {
       .subscribe((members) => {
         this.members.set(members);
         this.loadingMembers.set(false);
+        this.syncMemberEmailDefault();
       });
+  }
+
+  private syncMemberEmailDefault(): void {
+    this.memberEmail = this.availablePersonas[0]?.email ?? '';
   }
 
   addMember(): void {
@@ -116,8 +135,8 @@ export class DatasetGeneratorComponent implements OnInit {
     this.projectService.addMember(this.selectedProjectId, this.memberEmail.trim(), this.memberRole).subscribe({
       next: (member) => {
         this.addingMember.set(false);
-        this.memberEmail = '';
         this.members.update((ms) => [...ms, member]);
+        this.syncMemberEmailDefault();
       },
       error: (err) => {
         this.addingMember.set(false);
@@ -129,7 +148,10 @@ export class DatasetGeneratorComponent implements OnInit {
   removeMember(userId: string): void {
     if (!this.selectedProjectId) return;
     this.projectService.removeMember(this.selectedProjectId, userId).subscribe({
-      next: () => this.members.update((ms) => ms.filter((m) => m.userId !== userId)),
+      next: () => {
+        this.members.update((ms) => ms.filter((m) => m.userId !== userId));
+        this.syncMemberEmailDefault();
+      },
       error: (err) =>
         this.errorMessage.set('Could not remove member: ' + (err.error?.message ?? err.message ?? 'unknown error')),
     });
