@@ -53,8 +53,13 @@
         @if (!testMetrics) {
           <p class="text-sm text-tertiary">Not available for this experiment.</p>
         } @else {
-          <div class="metric-row"><span class="metric-label">PR-AUC</span><span class="metric-value font-mono">{{ testMetrics.pr_auc | number:'1.3-3' }}</span></div>
-          <div class="metric-row"><span class="metric-label">ROC-AUC</span><span class="metric-value font-mono">{{ testMetrics.roc_auc | number:'1.3-3' }}</span></div>
+          @if (testMetrics.pr_auc == null || testMetrics.roc_auc == null) {
+            <p class="text-xs text-tertiary" style="margin-bottom:var(--space-2);">
+              PR-AUC/ROC-AUC {{ testMetrics.roc_auc_note ?? 'undefined for this split' }}
+            </p>
+          }
+          <div class="metric-row"><span class="metric-label">PR-AUC</span><span class="metric-value font-mono">{{ testMetrics.pr_auc != null ? (testMetrics.pr_auc | number:'1.3-3') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">ROC-AUC</span><span class="metric-value font-mono">{{ testMetrics.roc_auc != null ? (testMetrics.roc_auc | number:'1.3-3') : '—' }}</span></div>
           <div class="metric-row"><span class="metric-label">Precision</span><span class="metric-value font-mono">{{ testMetrics.precision | number:'1.3-3' }}</span></div>
           <div class="metric-row"><span class="metric-label">Recall</span><span class="metric-value font-mono">{{ testMetrics.recall | number:'1.3-3' }}</span></div>
           <div class="metric-row"><span class="metric-label">F1</span><span class="metric-value font-mono">{{ testMetrics.f1 | number:'1.3-3' }}</span></div>
@@ -68,8 +73,13 @@
         @if (!validationMetrics) {
           <p class="text-sm text-tertiary">Not available for this experiment.</p>
         } @else {
-          <div class="metric-row"><span class="metric-label">PR-AUC</span><span class="metric-value font-mono">{{ validationMetrics.pr_auc | number:'1.3-3' }}</span></div>
-          <div class="metric-row"><span class="metric-label">ROC-AUC</span><span class="metric-value font-mono">{{ validationMetrics.roc_auc | number:'1.3-3' }}</span></div>
+          @if (validationMetrics.pr_auc == null || validationMetrics.roc_auc == null) {
+            <p class="text-xs text-tertiary" style="margin-bottom:var(--space-2);">
+              PR-AUC/ROC-AUC {{ validationMetrics.roc_auc_note ?? 'undefined for this split' }}
+            </p>
+          }
+          <div class="metric-row"><span class="metric-label">PR-AUC</span><span class="metric-value font-mono">{{ validationMetrics.pr_auc != null ? (validationMetrics.pr_auc | number:'1.3-3') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">ROC-AUC</span><span class="metric-value font-mono">{{ validationMetrics.roc_auc != null ? (validationMetrics.roc_auc | number:'1.3-3') : '—' }}</span></div>
           <div class="metric-row"><span class="metric-label">Precision</span><span class="metric-value font-mono">{{ validationMetrics.precision | number:'1.3-3' }}</span></div>
           <div class="metric-row"><span class="metric-label">Recall</span><span class="metric-value font-mono">{{ validationMetrics.recall | number:'1.3-3' }}</span></div>
           <div class="metric-row"><span class="metric-label">F1</span><span class="metric-value font-mono">{{ validationMetrics.f1 | number:'1.3-3' }}</span></div>

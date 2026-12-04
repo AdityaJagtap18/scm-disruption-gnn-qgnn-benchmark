@@ -7,8 +7,9 @@ import { ProjectService } from '../../core/api/project.service';
 import { ModelDto, ProjectDto } from '../../core/models/models';
 
 interface SplitMetrics {
-  pr_auc?: number;
-  roc_auc?: number;
+  pr_auc?: number | null;
+  roc_auc?: number | null;
+  roc_auc_note?: string | null;
   precision?: number;
   recall?: number;
   f1?: number;
