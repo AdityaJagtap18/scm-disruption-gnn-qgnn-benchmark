@@ -18,9 +18,9 @@ interface QuickLoginPersona {
 }
 
 const QUICK_LOGIN_PERSONAS: QuickLoginPersona[] = [
-  { label: 'Data Engineer', icon: 'database', email: 'de@dev.local' },
-  { label: 'Data Scientist', icon: 'flask-conical', email: 'ds@dev.local' },
-  { label: 'Quantum Engineer', icon: 'atom', email: 'qe@dev.local' },
+  { label: 'Data Engineer', icon: 'database', email: 'data.engineer@dev.local' },
+  { label: 'Data Scientist', icon: 'flask-conical', email: 'data.scientist@dev.local' },
+  { label: 'Quantum Engineer', icon: 'atom', email: 'quantum.engineer@dev.local' },
   { label: 'Supply Chain SME', icon: 'truck', email: 'sme@dev.local' },
 ];
 
