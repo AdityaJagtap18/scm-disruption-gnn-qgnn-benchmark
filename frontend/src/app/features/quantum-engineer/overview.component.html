@@ -40,9 +40,9 @@
     </div>
     <div class="stat-card"><div class="stat-label"><i data-lucide="octagon-x"></i>Failed executions</div><div class="stat-value">0</div><div class="text-xs text-tertiary">nothing runs to fail</div></div>
     <div class="stat-card">
-      <div class="stat-label"><i data-lucide="cpu"></i>GPU</div>
-      <div class="stat-value" style="font-size:15px;">{{ gpuAvailable ? (gpuName ?? 'Available') : 'Not available' }}</div>
-      <div class="text-xs text-tertiary">{{ gpuAvailable ? 'present, not currently utilized' : '' }}</div>
+      <div class="stat-label"><i data-lucide="cpu"></i>Quantum sim. GPU (lightning.gpu)</div>
+      <div class="stat-value" style="font-size:15px;">{{ quantumSimulatorGpuAvailable ? 'Available' : 'Not available' }}</div>
+      <div class="text-xs text-tertiary">{{ detectedGpuName ? ('detected GPU (classical-GNN check): ' + detectedGpuName) : '' }}</div>
     </div>
   </div>
 
