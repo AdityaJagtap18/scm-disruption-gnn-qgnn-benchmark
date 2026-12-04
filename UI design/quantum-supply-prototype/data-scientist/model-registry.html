@@ -39,20 +39,21 @@
   <div class="shell-body">
     <aside class="shell-sidebar">
       <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
-        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Research Overview</a></div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
-        <a class="sidebar-item" href="architecture-selection.html"><i data-lucide="git-fork"></i>Model Architecture</a>
-        <a class="sidebar-item" href="model-configuration.html"><i data-lucide="sliders-horizontal"></i>Model Configuration</a></div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
-        <a class="sidebar-item" href="experiment-configuration.html"><i data-lucide="file-sliders"></i>Experiment Configuration</a>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
         <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
-        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
-        <a class="sidebar-item" href="training-diagnostics.html"><i data-lucide="chart-line"></i>Training Diagnostics</a></div>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
-        <a class="sidebar-item" href="model-evaluation.html"><i data-lucide="gauge"></i>Model Evaluation</a>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
         <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
-        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
-        <a class="sidebar-item" href="ablation-study.html"><i data-lucide="flask-round"></i>Ablation Study</a></div>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
         <a class="sidebar-item active" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
       <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
@@ -65,32 +66,95 @@
 
         <div class="page-header">
           <div><h1 class="page-title">Model Registry</h1>
-            <p class="page-subtitle">Registered classical GNN models available to the Supply Chain SME workspace and as a QGNN comparison baseline.</p></div>
+            <p class="page-subtitle">Registered classical GNN models — the production model's embeddings are what the Quantum Engineer's QGNN consumes.</p></div>
         </div>
 
         <div class="panel">
           <div class="panel-header"><div class="section-title">Registered models</div></div>
           <div class="panel-body-flush">
-            <table class="table">
-              <thead><tr><th>Model</th><th>Architecture</th><th>PR-AUC</th><th>Registered</th><th>Stage</th><th></th></tr></thead>
-              <tbody>
-                <tr class="clickable"><td class="font-medium font-mono">sage-3l-h128-v12</td><td>GraphSAGE</td><td class="font-mono">0.812</td><td>2 days ago</td><td><span class="badge badge-success">Production</span></td><td><button class="btn btn-sm">View</button></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">gat-4h-2l-v7</td><td>GAT</td><td class="font-mono">0.793</td><td>6 days ago</td><td><span class="badge badge-info">Staging</span></td><td><button class="btn btn-sm">View</button></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">gcn-2l-v9</td><td>GCN</td><td class="font-mono">0.748</td><td>11 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">sage-2l-h64-v5</td><td>GraphSAGE</td><td class="font-mono">0.771</td><td>24 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">gat-8h-3l-v8</td><td>GAT</td><td class="font-mono">0.781</td><td>18 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
-                <tr class="clickable"><td class="font-medium font-mono">gcn-3l-v10</td><td>GCN</td><td class="font-mono">0.739</td><td>9 days ago</td><td><span class="badge badge-neutral">Archived</span></td><td><button class="btn btn-sm">View</button></td></tr>
-              </tbody>
+            <table class="table" id="regTable">
+              <thead><tr><th>Model</th><th>Architecture</th><th>Dataset</th><th>PR-AUC</th><th>Stage</th><th>Embeddings</th><th></th></tr></thead>
+              <tbody id="regBody"></tbody>
             </table>
           </div>
         </div>
-
-        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Production model</div><span class="font-mono">sage-3l-h128-v12</span> is the classical baseline the Supply Chain SME control tower currently serves predictions from, and the comparison point for the Quantum Engineer's QGNN circuits.</div></div>
 
       </div></div>
     </main>
   </div>
 </div>
+
+<div class="drawer" id="modelDrawer" style="width:460px;">
+  <div class="drawer-header"><div><div class="font-semibold" id="drawerName">—</div><div class="text-xs text-tertiary">Model provenance</div></div>
+    <button class="btn-icon btn-ghost" data-drawer-close="modelDrawer"><i data-lucide="x"></i></button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
 <script src="../assets/js/shared.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script>
+  const D = DSData;
+  const stageBadge = { production: 'badge-success', staging: 'badge-info', archived: 'badge-neutral' };
+
+  function renderTable() {
+    document.getElementById('regBody').innerHTML = D.modelRegistry.map((m,i) => `
+      <tr class="clickable" data-i="${i}">
+        <td class="font-medium font-mono">${m.id}</td><td>${m.architecture}</td><td class="font-mono">${m.dataset}</td>
+        <td class="font-mono">${m.prauc.toFixed(3)}</td><td><span class="badge ${stageBadge[m.stage]}">${m.stage}</span></td>
+        <td>${m.embeddingsPublished ? '<span class="badge badge-success"><i data-lucide="check"></i>Published</span>' : '<span class="badge badge-neutral">Not published</span>'}</td>
+        <td><button class="btn btn-sm view-btn" data-i="${i}">View</button></td></tr>`).join('');
+    window.lucide.createIcons();
+  }
+  renderTable();
+
+  function openDrawer(i) {
+    const m = D.modelRegistry[i];
+    const group = D.experimentGroups.find(g => g.name === m.id);
+    document.getElementById('drawerName').textContent = m.id;
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="metric-row"><span class="metric-label">Architecture</span><span class="metric-value">${m.architecture}</span></div>
+      <div class="metric-row"><span class="metric-label">Dataset version</span><span class="metric-value font-mono">${m.dataset}</span></div>
+      <div class="metric-row"><span class="metric-label">PR-AUC</span><span class="metric-value font-mono">${m.prauc.toFixed(3)}</span></div>
+      <div class="metric-row"><span class="metric-label">Stage</span><span class="badge ${stageBadge[m.stage]}">${m.stage}</span></div>
+      <div class="metric-row"><span class="metric-label">Registered</span><span class="metric-value">${m.registeredAt}</span></div>
+      <div class="metric-row"><span class="metric-label">Checkpoint</span><span class="metric-value font-mono" style="font-size:11px;">${m.checkpoint}</span></div>
+      ${group ? `
+      <div class="metric-row"><span class="metric-label">Training config</span><span class="metric-value font-mono" style="font-size:11px;">${JSON.stringify(group.hyperparams)}</span></div>
+      <div class="metric-row"><span class="metric-label">Seeds trained</span><span class="metric-value">${group.seeds.map(s=>s.seed).join(', ')}</span></div>` : ''}
+      <div class="metric-row"><span class="metric-label">Embeddings published</span><span class="metric-value">${m.embeddingsPublished ? 'Yes' : 'No'}</span></div>
+
+      <div class="row gap-2" style="margin-top:var(--space-4);flex-wrap:wrap;">
+        ${m.stage !== 'production' ? `<button class="btn btn-sm btn-primary promote-btn" data-i="${i}"><i data-lucide="arrow-up-circle"></i>Promote to production</button>` : ''}
+        ${m.stage === 'production' ? `<button class="btn btn-sm rollback-btn" data-i="${i}"><i data-lucide="rotate-ccw"></i>Rollback</button>` : ''}
+        ${!m.embeddingsPublished ? `<button class="btn btn-sm publish-btn" data-i="${i}"><i data-lucide="send"></i>Publish embeddings to Quantum Engineer</button>` : `<a class="btn btn-sm" href="../quantum-engineer/embedding-studio.html"><i data-lucide="arrow-right"></i>View in Quantum Engineer</a>`}
+      </div>
+      <div class="callout" style="margin-top:var(--space-4);"><i data-lucide="info"></i><div><div class="callout-title">What gets published</div>A 64-dim frozen node embedding per entity, versioned against this model's checkpoint + dataset version + seed — this is exactly what the Quantum Engineer's Embedding Inspector angle-encodes into qubit rotations.</div></div>`;
+    window.lucide.createIcons();
+    QSC.openDrawer('modelDrawer');
+
+    document.querySelector('.promote-btn')?.addEventListener('click', function () {
+      D.modelRegistry.forEach(mm => { if (mm.stage==='production') mm.stage='staging'; });
+      m.stage = 'production';
+      renderTable(); openDrawer(i);
+    });
+    document.querySelector('.rollback-btn')?.addEventListener('click', function () {
+      m.stage = 'archived';
+      renderTable(); openDrawer(i);
+    });
+    document.querySelector('.publish-btn')?.addEventListener('click', function () {
+      const btn = this;
+      btn.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Publishing…';
+      window.lucide.createIcons();
+      setTimeout(() => { m.embeddingsPublished = true; renderTable(); openDrawer(i); }, 800);
+    });
+  }
+
+  document.getElementById('regBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('.view-btn');
+    const row = e.target.closest('tr');
+    if (btn || row) openDrawer(parseInt((btn||row).getAttribute('data-i'),10));
+  });
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 </body>
 </html>

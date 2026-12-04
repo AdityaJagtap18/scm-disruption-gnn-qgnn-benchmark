@@ -78,20 +78,21 @@
       </div>
       <div class="sidebar-section">
         <div class="sidebar-section-label">Configuration</div>
-        <a class="sidebar-item" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
-        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
-        <a class="sidebar-item" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-section-label">Circuit Design</div>
         <a class="sidebar-item active" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
         <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
-        <a class="sidebar-item" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a>
       </div>
       <div class="sidebar-section">
-        <div class="sidebar-section-label">Execution &amp; Analysis</div>
-        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
+        <div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
         <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Analysis</div>
         <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
         <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
         <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a>
@@ -125,6 +126,7 @@
           <div class="tab" data-tab-target="tabEmbedding"><i data-lucide="layers-3"></i>Embedding</div>
           <div class="tab" data-tab-target="tabExec"><i data-lucide="activity"></i>Execution &amp; Results</div>
           <div class="tab" data-tab-target="tabOpt"><i data-lucide="wand-2"></i>Optimization</div>
+          <div class="tab" data-tab-target="tabVersions"><i data-lucide="history"></i>Versions</div>
         </div>
 
         <!-- ============ TAB: Circuit Design ============ -->
@@ -331,7 +333,7 @@
           <div class="panel" style="margin-bottom:var(--space-5);">
             <div class="panel-header">
               <div class="section-title">GraphSAGE embedding → quantum input</div>
-              <a class="btn btn-sm" href="embedding-inspector.html">Open full Embedding Inspector <i data-lucide="arrow-right"></i></a>
+              <a class="btn btn-sm" href="embedding-studio.html">Open full Embedding Studio <i data-lucide="arrow-right"></i></a>
             </div>
             <div class="panel-body">
               <div class="embed-flow">
@@ -356,9 +358,14 @@
           <div class="panel" style="margin-bottom:var(--space-5);">
             <div class="panel-header">
               <div class="section-title">Measurement distribution — full shot set</div>
-              <a class="btn btn-sm" href="execution-monitor.html">Open Execution Monitor <i data-lucide="arrow-right"></i></a>
+              <a class="btn btn-sm" href="execution-manager.html">Open Execution Manager <i data-lucide="arrow-right"></i></a>
             </div>
             <div class="panel-body" style="height:260px;"><canvas id="measureChartBig"></canvas></div>
+          </div>
+          <div class="panel" style="margin-bottom:var(--space-5);">
+            <div class="panel-header"><div class="section-title">Per-qubit reduced state</div></div>
+            <div class="panel-body" id="reducedStatesWrap"></div>
+            <div class="panel-body" style="padding-top:0;"><p class="text-xs text-tertiary">For an entangled multi-qubit circuit, no single Bloch sphere can represent the joint state — these bars show each qubit's own marginal P(1), derived from the measurement distribution, not a per-qubit pure-state claim.</p></div>
           </div>
           <div class="panel">
             <div class="panel-header"><div class="section-title">Recent executions of this circuit</div></div>
@@ -402,6 +409,18 @@
           </div>
         </div>
 
+        <div data-tab-panel="tabVersions" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Circuit versions</div><button class="btn btn-sm btn-primary" id="saveVersionBtn"><i data-lucide="save"></i>Save current as new version</button></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Version</th><th>Qubits</th><th>Depth</th><th>Entanglement</th><th>Encoding</th><th>Created</th><th>Note</th><th></th></tr></thead>
+                <tbody id="versionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
       </div></div>
     </main>
   </div>
@@ -410,6 +429,8 @@
 <script src="../assets/js/shared.js"></script>
 <script src="../assets/js/charts.js"></script>
 <script src="../assets/js/quantum-visualization.js"></script>
+<script src="../assets/js/qe-data.js"></script>
+<script src="../assets/js/qe-viz.js"></script>
 <script>
 (function () {
   const state = { qubits: 6, blocks: 2, entanglement: 'ring', encoding: 'RY', shots: 8192 };
@@ -480,12 +501,22 @@
     raw = raw.map((v) => v / sum).sort((a, b) => b - a);
     return { labels, data: raw };
   }
+  function reducedStateProbs(labels, data) {
+    const nShown = labels[0] ? labels[0].length : 0;
+    const probs = Array.from({ length: nShown }, () => 0);
+    labels.forEach((bitstring, i) => {
+      for (let q = 0; q < nShown; q++) if (bitstring[q] === '1') probs[q] += data[i];
+    });
+    const shownMass = data.reduce((a, b) => a + b, 0);
+    return probs.map(p => shownMass > 0 ? +(p / shownMass).toFixed(3) : 0);
+  }
   function renderMeasurement() {
     const { labels, data } = measurementData();
     if (measureChart) measureChart.destroy();
     if (measureChartBig) measureChartBig.destroy();
     measureChart = QSCCharts.bar(document.getElementById('measureChart'), labels, data);
     measureChartBig = QSCCharts.bar(document.getElementById('measureChartBig'), labels, data);
+    QEViz.renderReducedStates(document.getElementById('reducedStatesWrap'), reducedStateProbs(labels, data));
   }
 
   // ---- Embedding tab chart (static illustrative) ----
@@ -559,6 +590,37 @@
     document.querySelectorAll('[data-explain-panel]').forEach((p) => {
       p.hidden = p.getAttribute('data-explain-panel') !== e.detail.target;
     });
+  });
+
+  // ---- Circuit versions ----
+  function renderVersions() {
+    document.getElementById('versionsBody').innerHTML = QEData.circuitVersions.map((v,i) => `
+      <tr${i===0?' class="selected"':''}><td class="font-mono font-medium">${v.version}</td><td class="font-mono">${v.qubits}</td><td class="font-mono">${v.depth}</td>
+      <td>${v.entanglement}</td><td>${v.encoding}</td><td>${v.createdAt}</td><td class="text-xs text-tertiary">${v.note}</td>
+      <td><button class="btn btn-sm load-version-btn" data-v="${v.version}">Load</button></td></tr>`).join('');
+  }
+  renderVersions();
+  document.getElementById('versionsBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('.load-version-btn');
+    if (!btn) return;
+    const v = QEData.circuitVersions.find(x => x.version === btn.getAttribute('data-v'));
+    state.qubits = v.qubits;
+    state.entanglement = v.entanglement;
+    state.encoding = v.encoding;
+    const stepQ = document.getElementById('stepQubits');
+    stepQ.setAttribute('data-value', v.qubits);
+    stepQ.querySelector('.stepper-value').textContent = v.qubits;
+    document.getElementById('selEntangle').value = v.entanglement;
+    document.getElementById('selEncoding').value = v.encoding;
+    rebuildCircuit();
+    renderMeasurement();
+    document.querySelector('[data-tab-target="tabDesign"]').click();
+  });
+
+  document.getElementById('saveVersionBtn').addEventListener('click', function () {
+    const nextNum = QEData.circuitVersions.length + 1;
+    QEData.circuitVersions.unshift({ version: `v1.${6+nextNum-1}`, qubits: state.qubits, depth: depthOf(), entanglement: state.entanglement, encoding: state.encoding, createdAt: 'just now', note: 'Saved from Circuit Designer' });
+    renderVersions();
   });
 
   rebuildCircuit();

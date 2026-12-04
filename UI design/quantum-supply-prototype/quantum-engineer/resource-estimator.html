@@ -38,19 +38,18 @@
   </header>
   <div class="shell-body">
     <aside class="shell-sidebar">
-      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+            <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
         <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
-        <a class="sidebar-item" href="framework-configuration.html"><i data-lucide="settings-2"></i>Framework Configuration</a>
-        <a class="sidebar-item" href="embedding-configuration.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
-        <a class="sidebar-item" href="embedding-inspector.html"><i data-lucide="scan-search"></i>Embedding Inspector</a></div>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
         <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
-        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
-        <a class="sidebar-item" href="backend-selection.html"><i data-lucide="server"></i>Backend Selection</a></div>
-      <div class="sidebar-section"><div class="sidebar-section-label">Execution &amp; Analysis</div>
-        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
-        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
         <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
         <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
         <a class="sidebar-item active" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
@@ -101,14 +100,47 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-2" style="margin-top:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Backend compatibility</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Backend</th><th>Qubit limit</th><th>Status</th></tr></thead>
+                <tbody id="compatBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Estimate vs. actual — closest completed run</div><span class="badge badge-neutral" id="closestBadge"></span></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th></th><th>Exec time</th><th>Memory</th></tr></thead>
+                <tbody>
+                  <tr><td>Estimated (this config)</td><td class="font-mono" id="cmpEstTime">—</td><td class="font-mono" id="cmpEstMem">—</td></tr>
+                  <tr><td>Actual (closest run)</td><td class="font-mono" id="cmpActTime">—</td><td class="font-mono" id="cmpActMem">—</td></tr>
+                </tbody>
+              </table>
+              <p class="text-xs text-tertiary" style="padding:0 var(--space-4) var(--space-4);">The scaling-law estimate and the measured result from the most similar completed experiment often diverge — real runs include compilation overhead, backend scheduling and (for hardware) queueing that a pure 2<sup>n</sup>-scaling formula does not capture. Use actual measurements over estimates whenever a comparable completed run exists.</p>
+            </div>
+          </div>
+        </div>
+
       </div></div>
     </main>
   </div>
 </div>
 <script src="../assets/js/shared.js"></script>
+<script src="../assets/js/qe-data.js"></script>
 <script>
   const state = { qubits: 8, depth: 24, shots: 8192, backend: 'gpu' };
   const GPU_MEM_GB = 16, CPU_MEM_GB = 64;
+  const backendLimits = [
+    { name: 'CPU Simulator', limit: 30, note: '≤30 qubits (64 GB host memory)' },
+    { name: 'GPU Simulator', limit: 28, note: '≤28 qubits (16 GB GPU memory)' },
+    { name: 'Shot-based Simulator', limit: 34, note: '≤34 qubits (no full state vector held)' },
+    { name: 'IBM Eagle (hardware)', limit: 127, note: '≤127 physical qubits' },
+    { name: 'IonQ Aria (hardware)', limit: 25, note: '≤25 physical qubits' },
+  ];
 
   function fmtBytes(bytes) {
     const gb = bytes / 1e9;
@@ -144,6 +176,18 @@
     document.getElementById('memBar').style.width = pct + '%';
     document.getElementById('memBar').className = 'progress-bar' + (pct > 90 ? ' warning' : '');
     document.getElementById('memBarLabel').textContent = state.backend === 'hw' ? `${state.qubits} / 127 qubits` : `${memLabel} / ${limitGB} GB`;
+
+    document.getElementById('compatBody').innerHTML = backendLimits.map(b => `
+      <tr><td>${b.name}</td><td class="font-mono text-xs">${b.note}</td>
+      <td>${state.qubits <= b.limit ? '<span class="badge badge-success">OK</span>' : '<span class="badge badge-danger">Exceeds limit</span>'}</td></tr>`).join('');
+
+    const closest = [...QEData.experiments].sort((a,b) =>
+      (Math.abs(a.qubits-state.qubits)+Math.abs(a.depth-state.depth)) - (Math.abs(b.qubits-state.qubits)+Math.abs(b.depth-state.depth)))[0];
+    document.getElementById('closestBadge').textContent = closest.id;
+    document.getElementById('cmpEstTime').textContent = timeSec < 60 ? timeSec.toFixed(2) + ' s' : (timeSec/60).toFixed(1) + ' min';
+    document.getElementById('cmpEstMem').textContent = memLabel;
+    document.getElementById('cmpActTime').textContent = closest.execTimeS >= 60 ? (closest.execTimeS/60).toFixed(1) + ' min' : closest.execTimeS.toFixed(2) + ' s';
+    document.getElementById('cmpActMem').textContent = closest.memMB == null ? '— (hardware; no local state vector)' : (closest.memMB >= 1024 ? (closest.memMB/1024).toFixed(1)+' GB' : closest.memMB+' MB');
     window.lucide.createIcons();
   }
 

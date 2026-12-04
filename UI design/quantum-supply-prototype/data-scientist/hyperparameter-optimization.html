@@ -40,20 +40,21 @@
   <div class="shell-body">
     <aside class="shell-sidebar">
       <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
-        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Research Overview</a></div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
-        <a class="sidebar-item" href="architecture-selection.html"><i data-lucide="git-fork"></i>Model Architecture</a>
-        <a class="sidebar-item" href="model-configuration.html"><i data-lucide="sliders-horizontal"></i>Model Configuration</a></div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
-        <a class="sidebar-item" href="experiment-configuration.html"><i data-lucide="file-sliders"></i>Experiment Configuration</a>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
         <a class="sidebar-item active" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
-        <a class="sidebar-item" href="execution-monitor.html"><i data-lucide="activity"></i>Execution Monitor</a>
-        <a class="sidebar-item" href="training-diagnostics.html"><i data-lucide="chart-line"></i>Training Diagnostics</a></div>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
-        <a class="sidebar-item" href="model-evaluation.html"><i data-lucide="gauge"></i>Model Evaluation</a>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
         <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
-        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
-        <a class="sidebar-item" href="ablation-study.html"><i data-lucide="flask-round"></i>Ablation Study</a></div>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
       <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
         <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
       <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
@@ -66,7 +67,7 @@
 
         <div class="page-header">
           <div><h1 class="page-title">Hyperparameter Optimization</h1>
-            <p class="page-subtitle">Sweep configuration and results for GraphSAGE on SupplierRisk-QGNN v1.4.</p></div>
+            <p class="page-subtitle">Search-space sweep for GraphSAGE on SupplierRisk-QGNN v1.4 — 40 trials completed.</p></div>
           <div class="page-header-actions"><button class="btn btn-primary"><i data-lucide="play"></i>Launch sweep</button></div>
         </div>
 
@@ -74,33 +75,49 @@
           <div class="panel">
             <div class="panel-header"><div class="section-title">Sweep settings</div></div>
             <div class="panel-body stack" style="gap:var(--space-4);">
-              <div class="field"><label class="field-label">Search strategy</label><select class="select"><option selected>Bayesian optimization</option><option>Grid search</option><option>Random search</option></select></div>
-              <div class="field"><label class="field-label">Objective metric</label><select class="select"><option selected>Maximize PR-AUC</option><option>Maximize ROC-AUC</option><option>Minimize validation loss</option></select></div>
+              <div class="field"><label class="field-label">Search strategy</label><select class="select"><option>Bayesian optimization (Optuna TPE)</option><option>Grid search</option><option>Random search</option></select></div>
+              <div class="field"><label class="field-label">Objective</label><select class="select"><option selected>Maximize PR-AUC</option><option>Maximize ROC-AUC</option><option>Minimize validation loss</option></select></div>
               <div class="field"><label class="field-label">Learning rate range</label><input class="input font-mono" value="1e-4 – 1e-2"></div>
               <div class="field"><label class="field-label">Hidden dim choices</label><input class="input font-mono" value="64, 128, 256"></div>
               <div class="field"><label class="field-label">Layers choices</label><input class="input font-mono" value="2, 3, 4"></div>
               <div class="field"><label class="field-label">Dropout range</label><input class="input font-mono" value="0.1 – 0.5"></div>
               <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Trial budget</label>
                 <div class="stepper" data-stepper data-min="10" data-max="200" data-value="40" data-step="10"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+              <div class="field"><label class="field-label">Parallel workers</label><select class="select"><option>1</option><option selected>4</option><option>8</option></select></div>
+              <div class="field"><label class="field-label">Resource allocation</label><select class="select"><option>1× GPU per trial</option><option selected>0.5× GPU per trial (shared)</option></select></div>
             </div>
           </div>
-          <div class="panel">
-            <div class="panel-header"><div class="section-title">Trial results — PR-AUC vs. learning rate</div></div>
-            <div class="panel-body" style="height:320px;"><canvas id="sweepScatter"></canvas></div>
+          <div class="stack" style="gap:var(--space-4);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Optimization history — PR-AUC per trial</div></div>
+              <div class="panel-body" style="height:260px;"><canvas id="historyChart"></canvas></div>
+            </div>
+            <div class="grid grid-cols-2">
+              <div class="panel">
+                <div class="panel-header"><div class="section-title">Trial results — PR-AUC vs. learning rate</div></div>
+                <div class="panel-body" style="height:220px;"><canvas id="sweepScatter"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header"><div class="section-title">Hyperparameter importance</div></div>
+                <div class="panel-body" style="height:220px;"><canvas id="importanceChart"></canvas></div>
+              </div>
+            </div>
           </div>
         </div>
 
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="trophy"></i>Best trial</div><div class="stat-value" id="bestTrialNum">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="target"></i>Best PR-AUC</div><div class="stat-value" id="bestPrauc">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Total sweep time</div><div class="stat-value">3h 42m</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="cpu"></i>Avg. GPU utilization</div><div class="stat-value">79%</div></div>
+        </div>
+
         <div class="panel">
-          <div class="panel-header"><div class="section-title">Top trials</div></div>
+          <div class="panel-header"><div class="section-title">Trial history (top 10)</div></div>
           <div class="panel-body-flush">
             <table class="table">
               <thead><tr><th>Trial</th><th>Learning rate</th><th>Hidden dim</th><th>Layers</th><th>Dropout</th><th>PR-AUC</th></tr></thead>
-              <tbody>
-                <tr><td class="font-mono">trial_027</td><td class="font-mono">8.2e-4</td><td class="font-mono">128</td><td class="font-mono">3</td><td class="font-mono">0.31</td><td class="font-mono font-semibold">0.812</td></tr>
-                <tr><td class="font-mono">trial_014</td><td class="font-mono">1.1e-3</td><td class="font-mono">128</td><td class="font-mono">2</td><td class="font-mono">0.28</td><td class="font-mono font-semibold">0.806</td></tr>
-                <tr><td class="font-mono">trial_033</td><td class="font-mono">6.4e-4</td><td class="font-mono">256</td><td class="font-mono">3</td><td class="font-mono">0.35</td><td class="font-mono font-semibold">0.801</td></tr>
-                <tr><td class="font-mono">trial_009</td><td class="font-mono">2.0e-3</td><td class="font-mono">64</td><td class="font-mono">2</td><td class="font-mono">0.20</td><td class="font-mono font-semibold">0.784</td></tr>
-              </tbody>
+              <tbody id="trialsBody"></tbody>
             </table>
           </div>
         </div>
@@ -111,17 +128,41 @@
 </div>
 <script src="../assets/js/shared.js"></script>
 <script src="../assets/js/charts.js"></script>
+<script src="../assets/js/ds-data.js"></script>
 <script>
-  const rand = QSCCharts.mulberry32(21);
-  const points = Array.from({length:40}, () => {
-    const lr = Math.pow(10, -4 + rand()*2);
-    const praauc = 0.65 + rand()*0.18 - Math.abs(Math.log10(lr)+3)*0.02;
-    return { x: lr, y: +praauc.toFixed(3) };
-  });
-  QSCCharts.scatter(document.getElementById('sweepScatter'), points, {
+  const D = DSData;
+  const trials = D.hpoTrials;
+  const best = [...trials].sort((a,b)=>b.prauc-a.prauc)[0];
+  document.getElementById('bestTrialNum').textContent = '#' + best.trial;
+  document.getElementById('bestPrauc').textContent = best.prauc.toFixed(3);
+
+  QSCCharts.line(document.getElementById('historyChart'), trials.map(t=>t.trial), [
+    { label: 'Trial PR-AUC', data: trials.map(t=>t.prauc), color: QSCCharts.palette.neutral },
+    { label: 'Running best', data: trials.reduce((acc,t,i)=>{ acc.push(Math.max(t.prauc, acc[i-1]||0)); return acc; }, []), color: QSCCharts.palette.accent, fill:true },
+  ]);
+
+  QSCCharts.scatter(document.getElementById('sweepScatter'), trials.map(t=>({x:t.lr,y:t.prauc})), {
     color: QSCCharts.palette.accent,
-    options: { scales: { x: { type:'logarithmic', title:{display:true,text:'learning rate (log scale)'} }, y: { title:{display:true,text:'PR-AUC'} } } }
+    options: { scales: { x: { type:'logarithmic', title:{display:true,text:'learning rate (log)'} }, y: { title:{display:true,text:'PR-AUC'} } } },
   });
+
+  // Rough parameter importance: variance in PR-AUC explained per hyperparam (simple proxy via group-mean spread)
+  function importanceOf(key) {
+    const groups = {};
+    trials.forEach(t => { const k = t[key]; (groups[k] = groups[k]||[]).push(t.prauc); });
+    const means = Object.values(groups).map(arr => arr.reduce((a,b)=>a+b,0)/arr.length);
+    return Math.max(...means) - Math.min(...means);
+  }
+  const importances = [
+    { name: 'learning_rate', v: 0.09 }, { name: 'hidden_dim', v: importanceOf('hidden') },
+    { name: 'layers', v: importanceOf('layers') }, { name: 'dropout', v: importanceOf('dropout') },
+  ].sort((a,b)=>b.v-a.v);
+  QSCCharts.horizontalBar(document.getElementById('importanceChart'), importances.map(i=>i.name), importances.map(i=>+i.v.toFixed(3)), { colors: QSCCharts.palette.accent });
+
+  document.getElementById('trialsBody').innerHTML = [...trials].sort((a,b)=>b.prauc-a.prauc).slice(0,10).map(t => `
+    <tr${t.trial===best.trial?' class="selected"':''}><td class="font-mono">trial_${String(t.trial).padStart(3,'0')}</td><td class="font-mono">${t.lr}</td>
+    <td class="font-mono">${t.hidden}</td><td class="font-mono">${t.layers}</td><td class="font-mono">${t.dropout}</td>
+    <td class="font-mono font-semibold">${t.prauc.toFixed(3)}</td></tr>`).join('');
 </script>
 </body>
 </html>

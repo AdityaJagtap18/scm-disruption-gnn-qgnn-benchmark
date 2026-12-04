@@ -383,6 +383,27 @@ input[type="range"]::-moz-range-thumb {
   padding: var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.7;
 }
 
+/* ---------- Reduced-state summary (per-qubit marginal probabilities) ---------- */
+.reduced-state-row { display: flex; align-items: center; gap: var(--space-3); padding: 6px 0; }
+.reduced-state-label { font-family: var(--font-mono); font-size: 12px; font-weight: 600; width: 28px; flex-shrink: 0; }
+.reduced-state-track { flex: 1; height: 8px; background: var(--n-100); border-radius: var(--radius-full); overflow: hidden; }
+.reduced-state-fill { height: 100%; background: var(--q-state-vector); }
+.reduced-state-val { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); width: 92px; text-align: right; flex-shrink: 0; }
+
+/* ---------- Distribution plot (box / violin) ---------- */
+.dist-svg-wrap { background: var(--n-25); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: var(--space-3); }
+.dist-grid { stroke: var(--n-150); stroke-width: 1; }
+.dist-axis-label { font-size: 10px; fill: var(--n-500); font-family: var(--font-mono); }
+.dist-whisker { stroke: var(--n-500); stroke-width: 1.3; }
+
+/* ---------- Message passing animation ---------- */
+.mp-edge { stroke: var(--n-250, #c7c0b5); stroke-width: 1.3; opacity: 0.6; }
+.mp-neighbor { fill: var(--accent-100); stroke: var(--accent-400); stroke-width: 1.5; }
+.mp-center { fill: var(--accent-500); stroke: #fff; stroke-width: 2; transition: r 150ms ease; }
+.mp-center-pulse { r: 24; fill: var(--accent-600); }
+.mp-pulse { fill: var(--status-warning-fg); }
+.mp-label { font-size: 10.5px; fill: var(--n-600); font-weight: 600; }
+
 /* ---------- Pipeline execution DAG ---------- */
 .dag-flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: var(--space-2) 0; }
 .dag-step { min-width: 150px; border: 1.5px solid var(--border-default); border-radius: var(--radius-md); padding: var(--space-3); background: var(--n-0); cursor: pointer; transition: border-color 120ms ease, box-shadow 120ms ease; }
