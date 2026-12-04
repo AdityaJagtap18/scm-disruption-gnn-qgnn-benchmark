@@ -1,9 +1,8 @@
 package com.scmplatform.app.dataset;
 
-import com.scmplatform.app.common.AccessDeniedCustomException;
 import com.scmplatform.app.common.ResourceNotFoundException;
 import com.scmplatform.app.project.Project;
-import com.scmplatform.app.project.ProjectRepository;
+import com.scmplatform.app.project.ProjectAccessService;
 import com.scmplatform.app.security.AuthenticatedUser;
 import com.scmplatform.app.user.User;
 import com.scmplatform.app.user.UserRepository;
@@ -22,19 +21,19 @@ import java.util.UUID;
 @RequestMapping("/api/v1/projects/{projectId}/datasets")
 public class DatasetController {
 
-    private final ProjectRepository projectRepository;
+    private final ProjectAccessService projectAccessService;
     private final UserRepository userRepository;
     private final DatasetVersionRepository datasetVersionRepository;
     private final DatasetGenerationService datasetGenerationService;
     private final DatasetArtifactService datasetArtifactService;
     private final DatasetBenchmarkPromotionService datasetBenchmarkPromotionService;
 
-    public DatasetController(ProjectRepository projectRepository, UserRepository userRepository,
+    public DatasetController(ProjectAccessService projectAccessService, UserRepository userRepository,
                               DatasetVersionRepository datasetVersionRepository,
                               DatasetGenerationService datasetGenerationService,
                               DatasetArtifactService datasetArtifactService,
                               DatasetBenchmarkPromotionService datasetBenchmarkPromotionService) {
-        this.projectRepository = projectRepository;
+        this.projectAccessService = projectAccessService;
         this.userRepository = userRepository;
         this.datasetVersionRepository = datasetVersionRepository;
         this.datasetGenerationService = datasetGenerationService;
@@ -57,12 +56,11 @@ public class DatasetController {
     }
 
     private Project requireOwnedProject(UUID projectId, UUID requesterId) {
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
-        if (!project.getOwner().getId().equals(requesterId)) {
-            throw new AccessDeniedCustomException("Not a member of this project");
-        }
-        return project;
+        return projectAccessService.requireAccess(projectId, requesterId);
+    }
+
+    private Project requireWriteAccess(UUID projectId, UUID requesterId) {
+        return projectAccessService.requireWriteAccess(projectId, requesterId);
     }
 
     @GetMapping
@@ -76,7 +74,7 @@ public class DatasetController {
     public DatasetVersionResponse generate(@AuthenticationPrincipal AuthenticatedUser principal,
                                             @PathVariable UUID projectId,
                                             @Valid @RequestBody GenerateDatasetRequest request) {
-        Project project = requireOwnedProject(projectId, principal.id());
+        Project project = requireWriteAccess(projectId, principal.id());
         User requester = userRepository.findById(principal.id())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         DatasetVersion datasetVersion = datasetGenerationService.submit(
@@ -115,7 +113,7 @@ public class DatasetController {
     @PostMapping("/{datasetId}/promote-to-benchmark")
     public DatasetVersionResponse promoteToBenchmark(@AuthenticationPrincipal AuthenticatedUser principal,
                                                       @PathVariable UUID projectId, @PathVariable UUID datasetId) {
-        requireOwnedProject(projectId, principal.id());
+        requireWriteAccess(projectId, principal.id());
         DatasetVersion dataset = requireDatasetInProject(projectId, datasetId);
         return DatasetVersionResponse.from(datasetBenchmarkPromotionService.promote(dataset));
     }

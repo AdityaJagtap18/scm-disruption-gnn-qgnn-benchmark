@@ -1,9 +1,8 @@
 package com.scmplatform.app.model;
 
-import com.scmplatform.app.common.AccessDeniedCustomException;
 import com.scmplatform.app.common.ResourceNotFoundException;
 import com.scmplatform.app.project.Project;
-import com.scmplatform.app.project.ProjectRepository;
+import com.scmplatform.app.project.ProjectAccessService;
 import com.scmplatform.app.security.AuthenticatedUser;
 import com.scmplatform.app.user.User;
 import com.scmplatform.app.user.UserRepository;
@@ -23,18 +22,18 @@ import java.util.UUID;
 @RequestMapping("/api/v1/projects/{projectId}/models")
 public class ModelController {
 
-    private final ProjectRepository projectRepository;
+    private final ProjectAccessService projectAccessService;
     private final UserRepository userRepository;
     private final ModelRepository modelRepository;
     private final ModelTrainingService modelTrainingService;
     private final ModelPromotionService modelPromotionService;
     private final EmbeddingPublicationService embeddingPublicationService;
 
-    public ModelController(ProjectRepository projectRepository, UserRepository userRepository,
+    public ModelController(ProjectAccessService projectAccessService, UserRepository userRepository,
                             ModelRepository modelRepository, ModelTrainingService modelTrainingService,
                             ModelPromotionService modelPromotionService,
                             EmbeddingPublicationService embeddingPublicationService) {
-        this.projectRepository = projectRepository;
+        this.projectAccessService = projectAccessService;
         this.userRepository = userRepository;
         this.modelRepository = modelRepository;
         this.modelTrainingService = modelTrainingService;
@@ -60,12 +59,11 @@ public class ModelController {
     }
 
     private Project requireOwnedProject(UUID projectId, UUID requesterId) {
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
-        if (!project.getOwner().getId().equals(requesterId)) {
-            throw new AccessDeniedCustomException("Not a member of this project");
-        }
-        return project;
+        return projectAccessService.requireAccess(projectId, requesterId);
+    }
+
+    private Project requireWriteAccess(UUID projectId, UUID requesterId) {
+        return projectAccessService.requireWriteAccess(projectId, requesterId);
     }
 
     @GetMapping
@@ -79,7 +77,7 @@ public class ModelController {
     public ModelResponse train(@AuthenticationPrincipal AuthenticatedUser principal,
                                 @PathVariable UUID projectId,
                                 @Valid @RequestBody TrainModelRequest request) {
-        Project project = requireOwnedProject(projectId, principal.id());
+        Project project = requireWriteAccess(projectId, principal.id());
         User requester = userRepository.findById(principal.id())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         GnnModel model = modelTrainingService.submit(project, requester, request.benchmarkDatasetId(),
@@ -90,28 +88,28 @@ public class ModelController {
     @PostMapping("/{modelId}/promote")
     public ModelResponse promote(@AuthenticationPrincipal AuthenticatedUser principal,
                                   @PathVariable UUID projectId, @PathVariable UUID modelId) {
-        requireOwnedProject(projectId, principal.id());
+        requireWriteAccess(projectId, principal.id());
         return ModelResponse.from(modelPromotionService.promote(projectId, modelId));
     }
 
     @PostMapping("/{modelId}/rollback")
     public ModelResponse rollback(@AuthenticationPrincipal AuthenticatedUser principal,
                                    @PathVariable UUID projectId, @PathVariable UUID modelId) {
-        requireOwnedProject(projectId, principal.id());
+        requireWriteAccess(projectId, principal.id());
         return ModelResponse.from(modelPromotionService.rollback(projectId, modelId));
     }
 
     @PostMapping("/{modelId}/archive")
     public ModelResponse archive(@AuthenticationPrincipal AuthenticatedUser principal,
                                   @PathVariable UUID projectId, @PathVariable UUID modelId) {
-        requireOwnedProject(projectId, principal.id());
+        requireWriteAccess(projectId, principal.id());
         return ModelResponse.from(modelPromotionService.archive(projectId, modelId));
     }
 
     @PostMapping("/{modelId}/publish-embeddings")
     public ModelResponse publishEmbeddings(@AuthenticationPrincipal AuthenticatedUser principal,
                                             @PathVariable UUID projectId, @PathVariable UUID modelId) {
-        Project project = requireOwnedProject(projectId, principal.id());
+        Project project = requireWriteAccess(projectId, principal.id());
         GnnModel model = modelRepository.findById(modelId)
                 .filter(m -> m.getProject().getId().equals(project.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Model not found in project " + projectId + ": " + modelId));

@@ -18,8 +18,17 @@ export interface ProjectDto {
   name: string;
   description: string | null;
   ownerId: string;
+  owned: boolean;
+  myRole: 'owner' | 'editor' | 'viewer';
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ProjectMemberDto {
+  userId: string;
+  email: string;
+  displayName: string;
+  role: string;
 }
 
 export type DatasetVersionStatus = 'queued' | 'generating' | 'validating' | 'ready' | 'failed';

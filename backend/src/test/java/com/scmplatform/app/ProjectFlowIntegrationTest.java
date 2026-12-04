@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.util.Map;
 
@@ -67,6 +68,103 @@ class ProjectFlowIntegrationTest {
         mockMvc.perform(get("/api/v1/projects").header("Authorization", "Bearer " + tokenFor(other)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void addingAMember_sharesAccessUntilRemoved() throws Exception {
+        User owner = new User();
+        owner.setEmail("owner@dev.local");
+        owner.setPasswordHash(passwordEncoder.encode("x"));
+        owner.setDisplayName("Owner");
+        owner.setRole(UserRole.DATA_ENGINEER);
+        userRepository.save(owner);
+
+        User collaborator = new User();
+        collaborator.setEmail("collaborator@dev.local");
+        collaborator.setPasswordHash(passwordEncoder.encode("x"));
+        collaborator.setDisplayName("Collaborator");
+        collaborator.setRole(UserRole.DATA_SCIENTIST);
+        userRepository.save(collaborator);
+
+        String ownerToken = tokenFor(owner);
+        String collaboratorToken = tokenFor(collaborator);
+        String body = objectMapper.writeValueAsString(Map.of("name", "Shared-Project"));
+        String createResponse = mockMvc.perform(post("/api/v1/projects").header("Authorization", "Bearer " + ownerToken)
+                        .contentType(APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String projectId = objectMapper.readTree(createResponse).get("id").asText();
+
+        // Not yet a member: no access, and invisible in the list.
+        mockMvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + collaboratorToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/projects").header("Authorization", "Bearer " + collaboratorToken))
+                .andExpect(jsonPath("$.length()").value(0));
+
+        // Only the owner may add a member.
+        String addBody = objectMapper.writeValueAsString(Map.of("email", "collaborator@dev.local", "role", "editor"));
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members").header("Authorization", "Bearer " + collaboratorToken)
+                        .contentType(APPLICATION_JSON).content(addBody))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members").header("Authorization", "Bearer " + ownerToken)
+                        .contentType(APPLICATION_JSON).content(addBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value("collaborator@dev.local"))
+                .andExpect(jsonPath("$.role").value("editor"));
+
+        // Now a real member: visible and accessible, but not "owned".
+        mockMvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + collaboratorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.owned").value(false));
+        mockMvc.perform(get("/api/v1/projects").header("Authorization", "Bearer " + collaboratorToken))
+                .andExpect(jsonPath("$.length()").value(1));
+
+        // Owner removes the member: access revoked again.
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/projects/" + projectId + "/members/" + collaborator.getId())
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + collaboratorToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void viewerMember_canReadButNotWrite() throws Exception {
+        User owner = new User();
+        owner.setEmail("owner2@dev.local");
+        owner.setPasswordHash(passwordEncoder.encode("x"));
+        owner.setDisplayName("Owner2");
+        owner.setRole(UserRole.DATA_ENGINEER);
+        userRepository.save(owner);
+
+        User viewer = new User();
+        viewer.setEmail("viewer@dev.local");
+        viewer.setPasswordHash(passwordEncoder.encode("x"));
+        viewer.setDisplayName("Viewer");
+        viewer.setRole(UserRole.DATA_SCIENTIST);
+        userRepository.save(viewer);
+
+        String ownerToken = tokenFor(owner);
+        String viewerToken = tokenFor(viewer);
+        String createResponse = mockMvc.perform(post("/api/v1/projects").header("Authorization", "Bearer " + ownerToken)
+                        .contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(Map.of("name", "Viewer-Project"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String projectId = objectMapper.readTree(createResponse).get("id").asText();
+
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members").header("Authorization", "Bearer " + ownerToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", "viewer@dev.local", "role", "viewer"))))
+                .andExpect(status().isCreated());
+
+        // Read access: fine.
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/datasets").header("Authorization", "Bearer " + viewerToken))
+                .andExpect(status().isOk());
+
+        // Write access: rejected for a viewer.
+        String generateBody = objectMapper.writeValueAsString(Map.of("configName", "base.yaml", "versionLabel", "v1"));
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/datasets/generate").header("Authorization", "Bearer " + viewerToken)
+                        .contentType(APPLICATION_JSON).content(generateBody))
+                .andExpect(status().isForbidden());
     }
 
     @Test

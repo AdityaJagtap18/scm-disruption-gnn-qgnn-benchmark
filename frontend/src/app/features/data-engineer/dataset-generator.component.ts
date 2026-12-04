@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
-import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+import { DatasetVersionDto, ProjectDto, ProjectMemberDto } from '../../core/models/models';
 
 /**
  * Real implementation of the "Synthetic Generator" page (was mock-only in
@@ -24,9 +24,12 @@ import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
 export class DatasetGeneratorComponent implements OnInit {
   readonly projects = signal<ProjectDto[]>([]);
   readonly datasets = signal<DatasetVersionDto[]>([]);
+  readonly members = signal<ProjectMemberDto[]>([]);
   readonly loadingProjects = signal(true);
   readonly loadingDatasets = signal(false);
+  readonly loadingMembers = signal(false);
   readonly submitting = signal(false);
+  readonly addingMember = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
   selectedProjectId = '';
@@ -34,6 +37,16 @@ export class DatasetGeneratorComponent implements OnInit {
   configName: 'base.yaml' | 'normal.yaml' | 'black_swan.yaml' = 'base.yaml';
   seed: number | null = null;
   versionLabel = '';
+  memberEmail = '';
+  memberRole: 'editor' | 'viewer' = 'editor';
+
+  get selectedProject(): ProjectDto | undefined {
+    return this.projects().find((p) => p.id === this.selectedProjectId);
+  }
+
+  get canWrite(): boolean {
+    return this.selectedProject?.myRole !== 'viewer';
+  }
 
   constructor(private projectService: ProjectService, private datasetService: DatasetService) {}
 
@@ -56,7 +69,7 @@ export class DatasetGeneratorComponent implements OnInit {
         this.loadingProjects.set(false);
         if (projects.length && !this.selectedProjectId) {
           this.selectedProjectId = projects[0].id;
-          this.loadDatasets();
+          this.onProjectChange();
         }
       });
   }
@@ -68,9 +81,57 @@ export class DatasetGeneratorComponent implements OnInit {
         this.newProjectName = '';
         this.projects.update((ps) => [...ps, project]);
         this.selectedProjectId = project.id;
-        this.loadDatasets();
+        this.onProjectChange();
       },
       error: (err) => this.errorMessage.set('Could not create project: ' + (err.message ?? 'unknown error')),
+    });
+  }
+
+  onProjectChange(): void {
+    this.loadDatasets();
+    this.loadMembers();
+  }
+
+  loadMembers(): void {
+    if (!this.selectedProjectId) return;
+    this.loadingMembers.set(true);
+    this.projectService
+      .listMembers(this.selectedProjectId)
+      .pipe(
+        catchError((err) => {
+          this.errorMessage.set('Could not load project members: ' + (err.message ?? 'unknown error'));
+          return of([] as ProjectMemberDto[]);
+        }),
+      )
+      .subscribe((members) => {
+        this.members.set(members);
+        this.loadingMembers.set(false);
+      });
+  }
+
+  addMember(): void {
+    if (!this.selectedProjectId || !this.memberEmail.trim()) return;
+    this.errorMessage.set(null);
+    this.addingMember.set(true);
+    this.projectService.addMember(this.selectedProjectId, this.memberEmail.trim(), this.memberRole).subscribe({
+      next: (member) => {
+        this.addingMember.set(false);
+        this.memberEmail = '';
+        this.members.update((ms) => [...ms, member]);
+      },
+      error: (err) => {
+        this.addingMember.set(false);
+        this.errorMessage.set('Could not add member: ' + (err.error?.message ?? err.message ?? 'unknown error'));
+      },
+    });
+  }
+
+  removeMember(userId: string): void {
+    if (!this.selectedProjectId) return;
+    this.projectService.removeMember(this.selectedProjectId, userId).subscribe({
+      next: () => this.members.update((ms) => ms.filter((m) => m.userId !== userId)),
+      error: (err) =>
+        this.errorMessage.set('Could not remove member: ' + (err.error?.message ?? err.message ?? 'unknown error')),
     });
   }
 
@@ -92,7 +153,7 @@ export class DatasetGeneratorComponent implements OnInit {
   }
 
   generate(): void {
-    if (!this.selectedProjectId || !this.versionLabel.trim()) return;
+    if (!this.selectedProjectId || !this.versionLabel.trim() || !this.canWrite) return;
     this.errorMessage.set(null);
     this.submitting.set(true);
     this.datasetService

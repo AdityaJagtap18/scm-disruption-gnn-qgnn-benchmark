@@ -1,11 +1,10 @@
 package com.scmplatform.app.explainability;
 
-import com.scmplatform.app.common.AccessDeniedCustomException;
 import com.scmplatform.app.common.ResourceNotFoundException;
 import com.scmplatform.app.dataset.DatasetVersion;
 import com.scmplatform.app.dataset.DatasetVersionRepository;
 import com.scmplatform.app.project.Project;
-import com.scmplatform.app.project.ProjectRepository;
+import com.scmplatform.app.project.ProjectAccessService;
 import com.scmplatform.app.security.AuthenticatedUser;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -26,15 +25,15 @@ public class ExplainabilityController {
 
     private final GenerationRuleCatalog ruleCatalog;
     private final RuleNodeCatalog ruleNodeCatalog;
-    private final ProjectRepository projectRepository;
+    private final ProjectAccessService projectAccessService;
     private final DatasetVersionRepository datasetVersionRepository;
 
     public ExplainabilityController(GenerationRuleCatalog ruleCatalog, RuleNodeCatalog ruleNodeCatalog,
-                                     ProjectRepository projectRepository,
+                                     ProjectAccessService projectAccessService,
                                      DatasetVersionRepository datasetVersionRepository) {
         this.ruleCatalog = ruleCatalog;
         this.ruleNodeCatalog = ruleNodeCatalog;
-        this.projectRepository = projectRepository;
+        this.projectAccessService = projectAccessService;
         this.datasetVersionRepository = datasetVersionRepository;
     }
 
@@ -74,12 +73,7 @@ public class ExplainabilityController {
     }
 
     private Project requireOwnedProject(UUID projectId, UUID requesterId) {
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + projectId));
-        if (!project.getOwner().getId().equals(requesterId)) {
-            throw new AccessDeniedCustomException("Not a member of this project");
-        }
-        return project;
+        return projectAccessService.requireAccess(projectId, requesterId);
     }
 
     private DatasetVersion requireDatasetInProject(UUID projectId, UUID datasetId) {
