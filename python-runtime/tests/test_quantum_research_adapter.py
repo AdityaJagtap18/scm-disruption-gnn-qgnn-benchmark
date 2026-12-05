@@ -59,3 +59,41 @@ def test_load_resource_summaries_reads_a_real_shaped_file():
             assert result["total_runs_found"] == 1
             assert result["groups"][0]["encoding"] == "angle"
             assert result["groups"][0]["qubits_min"] == 6
+
+
+def test_get_seed_level_comparison_reads_the_real_csv():
+    result = qra.get_seed_level_comparison()
+    assert "groups" in result
+    if result["groups"]:
+        group = result["groups"][0]
+        assert "encoder" in group
+        assert "arm" in group
+        assert group["n_seeds"] == len(group["pr_auc_values"]) == len(group["seeds"])
+        assert group["mean_pr_auc"] is not None
+
+
+def test_get_seed_level_comparison_handles_missing_file_honestly():
+    with tempfile.TemporaryDirectory() as tmp:
+        with patch.object(qra, "PER_SEED_METRICS_PATH", os.path.join(tmp, "nope.csv")):
+            result = qra.get_seed_level_comparison()
+            assert result["groups"] == []
+
+
+def test_get_seed_level_comparison_groups_and_computes_real_stats():
+    with tempfile.TemporaryDirectory() as tmp:
+        csv_path = os.path.join(tmp, "per_seed_metrics.csv")
+        with open(csv_path, "w", newline="") as f:
+            f.write("encoder,arm,seed,pr_auc\n")
+            f.write("gat,classical_full,42,0.8\n")
+            f.write("gat,classical_full,43,0.9\n")
+            f.write("gat,angle_quantum,42,0.7\n")
+        with patch.object(qra, "PER_SEED_METRICS_PATH", csv_path):
+            result = qra.get_seed_level_comparison()
+            groups = {(g["encoder"], g["arm"]): g for g in result["groups"]}
+            classical = groups[("gat", "classical_full")]
+            assert classical["n_seeds"] == 2
+            assert classical["seeds"] == [42, 43]
+            assert classical["mean_pr_auc"] == 0.85
+            quantum = groups[("gat", "angle_quantum")]
+            assert quantum["n_seeds"] == 1
+            assert quantum["std_pr_auc"] is None

@@ -6,7 +6,7 @@ import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ModelDto, ProjectDto } from '../../core/models/models';
 import { ChartCardComponent } from '../../shared/viz/chart-card.component';
-import { boxplotOption } from '../../shared/viz/chart-builders';
+import { boxplotOption, computeBoxplotStats } from '../../shared/viz/chart-builders';
 
 interface SeedGroupSummary {
   architecture: string;
@@ -93,23 +93,10 @@ export class StatisticalAnalysisComponent implements OnInit {
     private modelService: ModelService,
   ) {}
 
-  /** Real quartiles from each group's own sorted PR-AUC values (linear
-   * interpolation) -- not a fabricated distribution, just the 5-number
-   * summary of the exact per-seed values the table below also shows. */
-  private quantile(sorted: number[], q: number): number {
-    const pos = (sorted.length - 1) * q;
-    const base = Math.floor(pos);
-    const rest = pos - base;
-    return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
-  }
-
   prAucBoxplotOption() {
     const groups = this.seedGroups();
     const categories = groups.map((g) => `${g.architecture} · ${g.benchmarkDatasetId} (n=${g.seeds.length})`);
-    const boxData = groups.map((g): [number, number, number, number, number] => {
-      const sorted = [...g.prAucValues].sort((a, b) => a - b);
-      return [sorted[0], this.quantile(sorted, 0.25), this.quantile(sorted, 0.5), this.quantile(sorted, 0.75), sorted[sorted.length - 1]];
-    });
+    const boxData = groups.map((g) => computeBoxplotStats(g.prAucValues));
     return boxplotOption(categories, boxData);
   }
 

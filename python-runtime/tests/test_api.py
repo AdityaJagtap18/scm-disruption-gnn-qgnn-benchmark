@@ -265,6 +265,11 @@ def test_classical_vs_quantum_report_requires_api_key():
     assert r.status_code == 401
 
 
+def test_seed_comparison_requires_api_key():
+    r = client.get("/api/internal/v1/quantum/seed-comparison")
+    assert r.status_code == 401
+
+
 def test_project_embeddings_requires_api_key():
     r = client.post("/api/internal/v1/quantum/embeddings/project", json={"embeddings_path": "/x"})
     assert r.status_code == 401

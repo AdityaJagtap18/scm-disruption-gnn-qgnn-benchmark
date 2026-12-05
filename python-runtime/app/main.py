@@ -22,6 +22,7 @@ from app.adapters.quantum_adapter import (
 from app.adapters.quantum_research_adapter import (
     get_classical_vs_quantum_report,
     get_research_summary,
+    get_seed_level_comparison,
     list_historical_runs,
 )
 from app.adapters.sme_adapter import SmeAdapterError, get_regional_risk_table
@@ -190,6 +191,11 @@ def historical_runs_endpoint(limit: int = 200):
 @app.get("/api/internal/v1/quantum/classical-vs-quantum-report", dependencies=[Depends(require_internal_api_key)])
 def classical_vs_quantum_report_endpoint():
     return get_classical_vs_quantum_report()
+
+
+@app.get("/api/internal/v1/quantum/seed-comparison", dependencies=[Depends(require_internal_api_key)])
+def seed_comparison_endpoint():
+    return get_seed_level_comparison()
 
 
 class ProjectEmbeddingsRequest(BaseModel):

@@ -305,13 +305,31 @@ export function lollipopOption(data: RankedBarDatum[], opts: { valueFormatter?: 
   };
 }
 
+/** Real [min, q1, median, q3, max] from a raw sample, via linear-interpolated quantiles. */
+export function computeBoxplotStats(values: number[]): [number, number, number, number, number] {
+  const sorted = [...values].sort((a, b) => a - b);
+  const quantile = (q: number): number => {
+    const pos = (sorted.length - 1) * q;
+    const base = Math.floor(pos);
+    const rest = pos - base;
+    return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
+  };
+  return [sorted[0], quantile(0.25), quantile(0.5), quantile(0.75), sorted[sorted.length - 1]];
+}
+
 /** Box plot for a statistical (min/q1/median/q3/max) comparison across real columns/groups. */
 export function boxplotOption(categories: string[], boxData: [number, number, number, number, number][]): EChartsOption {
   const p = getChartPalette();
+  const longLabels = categories.some((c) => c.length > 14);
   return {
     ...baseChartOption(),
-    grid: { left: 10, right: 16, top: 14, bottom: 10, containLabel: true },
-    xAxis: { type: 'category', data: categories, axisLabel: { color: p.textPrimary, fontSize: 11 }, axisLine: { lineStyle: { color: p.gridLine } } },
+    grid: { left: 10, right: 16, top: 14, bottom: longLabels ? 70 : 10, containLabel: true },
+    xAxis: {
+      type: 'category',
+      data: categories,
+      axisLabel: { color: p.textPrimary, fontSize: 11, interval: 0, rotate: longLabels ? 20 : 0, width: longLabels ? 110 : undefined, overflow: longLabels ? ('truncate' as const) : undefined },
+      axisLine: { lineStyle: { color: p.gridLine } },
+    },
     yAxis: { type: 'value', splitLine: { lineStyle: { color: p.gridLine } }, axisLabel: { color: p.textTertiary } },
     tooltip: { ...baseChartOption().tooltip, trigger: 'item' },
     series: [{ type: 'boxplot', data: boxData, itemStyle: { color: p.primaryLight, borderColor: p.primary } }],

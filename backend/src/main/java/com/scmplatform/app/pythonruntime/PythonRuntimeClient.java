@@ -187,6 +187,13 @@ public class PythonRuntimeClient {
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
     }
 
+    public Map<String, Object> getSeedComparison() {
+        return restClient.get()
+                .uri("/api/internal/v1/quantum/seed-comparison")
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
     public Map<String, Object> projectEmbeddingsTo2d(String embeddingsPath) {
         Map<String, Object> body = Map.of("embeddings_path", embeddingsPath);
         return restClient.post()

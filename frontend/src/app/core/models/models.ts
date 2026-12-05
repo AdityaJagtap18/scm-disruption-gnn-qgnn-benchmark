@@ -301,6 +301,22 @@ export interface ClassicalVsQuantumReportDto {
   source_path?: string;
 }
 
+export interface SeedComparisonGroupDto {
+  encoder: string;
+  arm: string;
+  n_seeds: number;
+  seeds: number[];
+  pr_auc_values: number[];
+  mean_pr_auc: number | null;
+  std_pr_auc: number | null;
+}
+
+export interface SeedComparisonReportDto {
+  groups: SeedComparisonGroupDto[];
+  source_path?: string;
+  note?: string;
+}
+
 export interface PublishedEmbeddingDto {
   modelId: string;
   projectId: string;

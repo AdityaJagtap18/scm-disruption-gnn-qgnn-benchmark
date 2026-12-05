@@ -101,6 +101,11 @@ public class QuantumController {
         return pythonRuntimeClient.getClassicalVsQuantumReport();
     }
 
+    @GetMapping("/seed-comparison")
+    public Map<String, Object> seedComparison() {
+        return pythonRuntimeClient.getSeedComparison();
+    }
+
     @GetMapping("/embeddings")
     public List<EmbeddingSummary> myPublishedEmbeddings(@AuthenticationPrincipal AuthenticatedUser principal) {
         return modelRepository.findByCreatedByIdAndEmbeddingsPathIsNotNull(principal.id()).stream()

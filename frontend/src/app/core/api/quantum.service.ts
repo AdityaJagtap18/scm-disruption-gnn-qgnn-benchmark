@@ -11,6 +11,7 @@ import {
   QuantumCapabilitiesDto,
   QuantumHistoricalRunDto,
   QuantumResearchSummaryDto,
+  SeedComparisonReportDto,
   TranspileComparisonDto,
   TranspileGateListsDto,
 } from '../models/models';
@@ -67,6 +68,10 @@ export class QuantumService {
 
   classicalVsQuantumReport(): Observable<ClassicalVsQuantumReportDto> {
     return this.http.get<ClassicalVsQuantumReportDto>(`${environment.apiBaseUrl}/quantum/classical-vs-quantum-report`);
+  }
+
+  seedComparison(): Observable<SeedComparisonReportDto> {
+    return this.http.get<SeedComparisonReportDto>(`${environment.apiBaseUrl}/quantum/seed-comparison`);
   }
 
   myPublishedEmbeddings(): Observable<PublishedEmbeddingDto[]> {

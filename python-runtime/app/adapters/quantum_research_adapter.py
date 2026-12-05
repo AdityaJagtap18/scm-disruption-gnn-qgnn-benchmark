@@ -24,12 +24,16 @@ import csv
 import glob
 import json
 import os
+import statistics
 from collections import defaultdict
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 RESOURCE_SUMMARY_GLOB = os.path.join(REPO_ROOT, "experiments", "qgnn_v2", "*", "quantum_resource_summary.json")
 COMPARISON_REPORT_PATH = os.path.join(
     REPO_ROOT, "docs", "results", "qgnn_research_validation", "CLASSICAL_VS_QUANTUM_REPORT.csv"
+)
+PER_SEED_METRICS_PATH = os.path.join(
+    REPO_ROOT, "experiments", "qgnn_research_validation", "stage1_statistical_validation", "per_seed_metrics.csv"
 )
 
 
@@ -92,3 +96,43 @@ def get_classical_vs_quantum_report() -> dict:
         reader = csv.DictReader(f)
         rows = list(reader)
     return {"rows": rows, "source_path": COMPARISON_REPORT_PATH}
+
+
+def get_seed_level_comparison() -> dict:
+    """Real per-seed test PR-AUC underlying the n=30-seed (seeds 42-71)
+    classical-vs-quantum study, read directly from the research
+    package's own `per_seed_metrics.csv` -- the exact same file
+    `scripts/run_stage2_statistical_analysis.py` reads to build
+    `CLASSICAL_VS_QUANTUM_REPORT.csv`. Grouped by (encoder, arm) and
+    reshaped for display; no value is recomputed, estimated or
+    aggregated beyond a real mean/stdev of the real per-seed values."""
+    if not os.path.isfile(PER_SEED_METRICS_PATH):
+        return {"groups": [], "note": "per-seed metrics file not found on disk"}
+    with open(PER_SEED_METRICS_PATH, newline="") as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+
+    by_key: dict[tuple[str, str], list[tuple[int, float]]] = defaultdict(list)
+    for r in rows:
+        try:
+            seed = int(r["seed"])
+            pr_auc = float(r["pr_auc"])
+        except (KeyError, ValueError):
+            continue
+        by_key[(r["encoder"], r["arm"])].append((seed, pr_auc))
+
+    groups = []
+    for (encoder, arm), pairs in sorted(by_key.items()):
+        pairs.sort(key=lambda p: p[0])
+        seeds = [p[0] for p in pairs]
+        values = [p[1] for p in pairs]
+        groups.append({
+            "encoder": encoder,
+            "arm": arm,
+            "n_seeds": len(values),
+            "seeds": seeds,
+            "pr_auc_values": values,
+            "mean_pr_auc": round(statistics.mean(values), 6) if values else None,
+            "std_pr_auc": round(statistics.stdev(values), 6) if len(values) > 1 else None,
+        })
+    return {"groups": groups, "source_path": PER_SEED_METRICS_PATH}

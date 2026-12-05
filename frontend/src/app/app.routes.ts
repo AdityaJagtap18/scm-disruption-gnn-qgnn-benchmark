@@ -196,6 +196,11 @@ export const routes: Routes = [
             (m) => m.AnsatzExplorerComponent,
           ),
       },
+      {
+        path: 'seed-study',
+        loadComponent: () =>
+          import('./features/quantum-engineer/seed-study.component').then((m) => m.SeedStudyComponent),
+      },
     ],
   },
   {
