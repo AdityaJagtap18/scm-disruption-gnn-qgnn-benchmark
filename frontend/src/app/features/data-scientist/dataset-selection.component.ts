@@ -22,6 +22,10 @@ import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
  * client-side pretending. Once promoted, "Use in Architecture Studio"
  * carries the real benchmark id forward via a router query param, which
  * `TrainModelComponent` reads and pre-selects.
+ *
+ * Visually enriched (mockup had 3 Chart.js canvases/1 SVG over fixture
+ * data): real stat cards and a real dataset-status breakdown, computed
+ * from the exact datasets already loaded.
  */
 @Component({
   selector: 'app-dataset-selection',
@@ -75,6 +79,18 @@ export class DatasetSelectionComponent implements OnInit {
         this.datasets.set(datasets);
         this.loadingDatasets.set(false);
       });
+  }
+
+  get promotedCount(): number {
+    return this.datasets().filter((d) => d.benchmarkId).length;
+  }
+
+  get statusBreakdown(): { status: string; count: number; fraction: number }[] {
+    const datasets = this.datasets();
+    const counts = new Map<string, number>();
+    for (const d of datasets) counts.set(d.status, (counts.get(d.status) ?? 0) + 1);
+    const total = datasets.length || 1;
+    return [...counts.entries()].map(([status, count]) => ({ status, count, fraction: count / total }));
   }
 
   get filteredDatasets(): DatasetVersionDto[] {

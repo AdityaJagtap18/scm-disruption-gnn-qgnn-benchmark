@@ -80,19 +80,25 @@
     } @else {
       @for (run of runs(); track run.id) {
         <div style="padding:var(--space-4); border-bottom:1px solid var(--border-subtle);">
-          <p class="text-xs text-tertiary" style="margin-bottom:var(--space-2);">Started {{ run.startedAt | date:'short' }}</p>
-          @for (step of run.steps; track step.name) {
-            <div class="row items-center gap-2" style="margin-bottom:var(--space-1);">
-              @switch (step.status) {
-                @case ('pending') { <span class="badge badge-neutral">pending</span> }
-                @case ('running') { <span class="badge badge-info">running…</span> }
-                @case ('completed') { <span class="badge badge-success">done</span> }
-                @case ('failed') { <span class="badge badge-danger">failed</span> }
-              }
-              <span class="text-sm">{{ step.name }}</span>
-              @if (step.detail) { <span class="text-xs text-tertiary">— {{ step.detail }}</span> }
-            </div>
-          }
+          <p class="text-xs text-tertiary" style="margin-bottom:var(--space-3);">Started {{ run.startedAt | date:'short' }}</p>
+          <div class="row items-center" style="gap:0; flex-wrap:wrap;">
+            @for (step of run.steps; track step.name; let last = $last) {
+              <div class="panel" style="min-width:220px; max-width:260px; padding:var(--space-3); margin:0; border-width:2px;"
+                   [style.border-color]="step.status === 'completed' ? 'var(--status-success-border, #22c55e)' : step.status === 'failed' ? 'var(--status-danger-border, #ef4444)' : step.status === 'running' ? 'var(--status-info-border, #3b82f6)' : 'var(--border-subtle)'">
+                <div class="row items-center gap-2" style="margin-bottom:4px;">
+                  @switch (step.status) {
+                    @case ('pending') { <span class="badge badge-neutral">pending</span> }
+                    @case ('running') { <span class="badge badge-info">running…</span> }
+                    @case ('completed') { <span class="badge badge-success">done</span> }
+                    @case ('failed') { <span class="badge badge-danger">failed</span> }
+                  }
+                </div>
+                <div class="text-sm font-medium">{{ step.name }}</div>
+                @if (step.detail) { <div class="text-xs text-tertiary" style="margin-top:4px;">{{ step.detail }}</div> }
+              </div>
+              @if (!last) { <i data-lucide="arrow-right" style="margin:0 var(--space-2); color:var(--text-tertiary); flex-shrink:0;"></i> }
+            }
+          </div>
         </div>
       }
     }

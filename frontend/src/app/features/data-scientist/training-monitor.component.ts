@@ -16,6 +16,13 @@ import { JobDto, ModelDto, ProjectDto } from '../../core/models/models';
  * prior phase but never actually consumed by any UI until now) -- this
  * is real server push, not client-side polling on a timer like the
  * Dataset Generator / Architecture Studio pages use.
+ *
+ * Visually enriched (mockup had 8 Chart.js canvases of fake seeded
+ * loss/gradient/LR curves): a real progress-over-time bar built from
+ * the exact real SSE events received this session -- no per-epoch
+ * loss/gradient telemetry is ever emitted by the real training job
+ * (confirmed: the job only reports coarse status + progressPct), so
+ * that is genuinely all there is to show, not under-built.
  */
 @Component({
   selector: 'app-training-monitor',

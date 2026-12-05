@@ -26,6 +26,21 @@
     <div class="stat-card"><div class="stat-label">Failed</div><div class="stat-value">{{ failedCount() }}</div></div>
   </div>
 
+  @if (checkPassRates().length) {
+    <div class="panel" style="margin-bottom:var(--space-5);">
+      <div class="panel-header"><div class="section-title">Real pass rate per check, across this project's whole history</div></div>
+      <div class="panel-body">
+        @for (c of checkPassRates(); track c.name) {
+          <div class="reduced-state-row">
+            <span class="reduced-state-label" style="width:200px;">{{ c.name }}</span>
+            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="c.fraction * 100"></div></div>
+            <span class="reduced-state-val">{{ c.passed }}/{{ c.total }} ({{ (c.fraction * 100) | number:'1.0-0' }}%)</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
   <div class="panel">
     <div class="panel-header"><div class="section-title">Validation history</div></div>
     <div class="panel-body-flush">

@@ -17,11 +17,19 @@ import { ModelDto, ProjectDto } from '../../core/models/models';
  * `EmbeddingPublicationService` (backend) -> `embedding_adapter.py`
  * (python-runtime), which runs the frozen trained encoder over the real
  * benchmark and writes a real per-supplier, per-timestep embeddings CSV
- * next to the model's checkpoint. Discoverability by an actual Quantum
- * Engineer workspace page is still blocked (that workspace remains
- * NOT_STARTED entirely — see QUANTUM_ENGINEER_STATUS.md) but the
- * artifact and its publication metadata (path + timestamp) are now real
- * and persisted, not simulated.
+ * next to the model's checkpoint.
+ *
+ * UPDATE (this phase): discoverability is now real end-to-end -- the
+ * Quantum Engineer workspace's "Embedding Studio" page genuinely calls
+ * `GET /quantum/embeddings` (`myPublishedEmbeddings()`) to list and
+ * project exactly the embeddings published from here, then runs a real
+ * PCA projection over them. The stale claim that the Quantum Engineer
+ * workspace "remains entirely NOT_STARTED" is removed below; that
+ * persona was fully built out this phase.
+ *
+ * Visually enriched (mockup had 12 badges/grid cards over fixture
+ * data): real stat cards and a real per-stage breakdown, computed from
+ * the exact models already loaded.
  */
 @Component({
   selector: 'app-model-registry',
@@ -83,6 +91,18 @@ export class ModelRegistryComponent implements OnInit {
         this.models.set(models);
         this.loadingModels.set(false);
       });
+  }
+
+  get stageBreakdown(): { stage: string; count: number; fraction: number }[] {
+    const models = this.models();
+    const counts = new Map<string, number>();
+    for (const m of models) counts.set(m.stage, (counts.get(m.stage) ?? 0) + 1);
+    const total = models.length || 1;
+    return [...counts.entries()].map(([stage, count]) => ({ stage, count, fraction: count / total }));
+  }
+
+  get publishedCount(): number {
+    return this.models().filter((m) => m.embeddingsPath).length;
   }
 
   prAuc(model: ModelDto): string {

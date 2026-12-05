@@ -22,6 +22,13 @@ interface ArchitectureInfo {
  * introspection function exists anywhere in `src/scm_dataset/modeling`
  * (confirmed by inspection), so that level of detail would have to be
  * fabricated. Stated here rather than hidden.
+ *
+ * Visually enriched (mockup had 2 Chart.js canvases + 1 SVG network
+ * diagram over fixture data): a real layer-box diagram per
+ * architecture, built from its own real default `num_layers` value
+ * (the same number already in the table above it) -- the generic
+ * default shape every model of that architecture actually starts from,
+ * not a fabricated network graphic.
  */
 @Component({
   selector: 'app-architecture-visualization',
@@ -30,6 +37,16 @@ interface ArchitectureInfo {
   templateUrl: './architecture-visualization.component.html',
 })
 export class ArchitectureVisualizationComponent {
+  defaultNumLayers(arch: ArchitectureInfo): number {
+    const hp = arch.supportedHyperparameters.find((h) => h.name === 'num_layers');
+    const n = hp ? parseInt(hp.default, 10) : NaN;
+    return Number.isNaN(n) ? 2 : n;
+  }
+
+  layerIndices(arch: ArchitectureInfo): number[] {
+    return Array.from({ length: this.defaultNumLayers(arch) }, (_, i) => i);
+  }
+
   readonly architectures: ArchitectureInfo[] = [
     {
       id: 'graphsage',

@@ -13,6 +13,11 @@ import { ModelDto, ProjectDto } from '../../core/models/models';
  * research experiments are run to populate this page, per the task's own
  * restriction. Sorting/filtering are applied client-side over the real
  * fetched list.
+ *
+ * Visually enriched (mockup had 8 Chart.js canvases over fixture data):
+ * a real PR-AUC comparison bar across every completed experiment, and
+ * (once 2+ are checked) a real side-by-side bar for just the selected
+ * subset -- the same real numbers the tables below already show.
  */
 @Component({
   selector: 'app-model-comparison',
@@ -95,5 +100,15 @@ export class ModelComparisonComponent implements OnInit {
 
   get comparedModels(): ModelDto[] {
     return this.sortedModels.filter((m) => this.selectedIds().has(m.id));
+  }
+
+  get allWithPrAuc(): { model: ModelDto; prAuc: number }[] {
+    return this.sortedModels
+      .map((model) => ({ model, prAuc: this.prAuc(model) }))
+      .filter((r): r is { model: ModelDto; prAuc: number } => r.prAuc !== null);
+  }
+
+  get maxPrAuc(): number {
+    return Math.max(...this.allWithPrAuc.map((r) => r.prAuc), 0.001);
   }
 }

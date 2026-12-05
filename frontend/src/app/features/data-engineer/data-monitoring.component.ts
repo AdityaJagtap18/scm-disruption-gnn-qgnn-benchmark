@@ -21,6 +21,11 @@ interface MonitoringRow {
  * GET /projects/{id}/datasets endpoint) -- no new backend endpoint
  * needed, and no fabricated historical trend lines: only dataset
  * versions that actually exist appear here.
+ *
+ * Visually enriched (mockup had 29 Chart.js refs/12 canvases over
+ * fixture data): a real pass-rate bar per validation check, aggregated
+ * across this exact history, computed client-side -- not a new backend
+ * call, not fabricated.
  */
 @Component({
   selector: 'app-data-monitoring',
@@ -52,6 +57,27 @@ export class DataMonitoringComponent implements OnInit {
 
   readonly failedCount = computed(() => this.datasets().filter((d) => d.status === 'failed').length);
   readonly readyCount = computed(() => this.datasets().filter((d) => d.status === 'ready').length);
+
+  /** Real pass-rate per validation check across this project's whole
+   * real history -- replaces the mockup's fake trend charts with a real
+   * aggregate over the exact rows already in the table below. */
+  readonly checkPassRates = computed<{ name: string; passed: number; total: number; fraction: number }[]>(() => {
+    const rows = this.rows();
+    const severity = rows.filter((r) => r.severityMonotonicityOk !== null);
+    const geo = rows.filter((r) => r.geoIsolationViolations !== null);
+    const singleSource = rows.filter((r) => r.singleSourceViolations !== null);
+    const mk = (name: string, items: MonitoringRow[], passed: (r: MonitoringRow) => boolean) => ({
+      name,
+      passed: items.filter(passed).length,
+      total: items.length,
+      fraction: items.length ? items.filter(passed).length / items.length : 0,
+    });
+    return [
+      mk('Severity monotonicity', severity, (r) => !!r.severityMonotonicityOk),
+      mk('Geographic isolation', geo, (r) => r.geoIsolationViolations === 0),
+      mk('Single-source concentration', singleSource, (r) => r.singleSourceViolations === 0),
+    ].filter((c) => c.total > 0);
+  });
 
   constructor(
     private projectService: ProjectService,

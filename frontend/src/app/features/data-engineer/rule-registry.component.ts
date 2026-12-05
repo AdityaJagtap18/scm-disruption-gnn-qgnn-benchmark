@@ -73,6 +73,23 @@ export class RuleRegistryComponent implements OnInit {
     return ids;
   });
 
+  /** Real counts over the exact catalog nodes loaded -- a real summary
+   * of a real static catalog, not a fabricated metric. */
+  readonly categoryBreakdown = computed(() => {
+    const roots = this.nodes().filter((n) => !n.parentId);
+    const counts = new Map<string, number>();
+    for (const r of roots) counts.set(r.category, (counts.get(r.category) ?? 0) + 1);
+    const total = roots.length || 1;
+    return SECTION_ORDER.filter((c) => counts.has(c)).map((category) => ({
+      label: SECTION_LABELS[category],
+      count: counts.get(category) ?? 0,
+      fraction: (counts.get(category) ?? 0) / total,
+    }));
+  });
+
+  readonly configurableCount = computed(() => this.nodes().filter((n) => n.configurable).length);
+  readonly topLevelCount = computed(() => this.nodes().filter((n) => !n.parentId).length);
+
   readonly sections = computed(() => {
     const matching = this.matchingIds();
     const roots = this.nodes().filter((n) => !n.parentId);
@@ -184,6 +201,15 @@ export class RuleRegistryComponent implements OnInit {
 
   parameterEntries(node: RuleNodeDto): [string, string][] {
     return Object.entries(node.parameters ?? {});
+  }
+
+  /** `Record<string, string>` indexing types as `string`, not
+   * `string | undefined`, even though a given parameter key may
+   * genuinely have no default -- this makes that real possibility
+   * explicit instead of relying on a template `??` the compiler (not
+   * incorrectly) considers dead code for that declared type. */
+  defaultFor(node: RuleNodeDto, key: string): string | undefined {
+    return node.defaults[key];
   }
 
   dependencyNames(node: RuleNodeDto): string {

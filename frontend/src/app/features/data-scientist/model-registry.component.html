@@ -23,6 +23,27 @@
   </div>
 </div>
 
+@if (models().length) {
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <div class="grid grid-cols-2" style="gap:var(--space-4);">
+      <div class="stat-card"><div class="stat-label">Total models</div><div class="stat-value">{{ models().length }}</div></div>
+      <div class="stat-card"><div class="stat-label">Embeddings published</div><div class="stat-value">{{ publishedCount }}</div></div>
+    </div>
+    <div class="panel" style="margin:0;">
+      <div class="panel-header"><div class="section-title">Stage breakdown (real)</div></div>
+      <div class="panel-body">
+        @for (s of stageBreakdown; track s.stage) {
+          <div class="reduced-state-row">
+            <span class="reduced-state-label" style="width:90px;">{{ s.stage }}</span>
+            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="s.fraction * 100"></div></div>
+            <span class="reduced-state-val">{{ s.count }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
 <div class="panel">
   <div class="panel-header"><div class="section-title">Models</div></div>
   <div class="panel-body-flush">
@@ -85,15 +106,12 @@
 <div class="callout" style="margin-top:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">Embedding publishing: real extraction, discoverability still blocked</div>
-    "Publish embeddings" now runs a real frozen-encoder inference pass
+    <div class="callout-title">Embedding publishing: real extraction, real discovery</div>
+    "Publish embeddings" runs a real frozen-encoder inference pass
     (<code>embedding_adapter.py</code>) and writes a real per-supplier,
-    per-timestep embeddings CSV next to the model's checkpoint — not
-    simulated. An actual Quantum Engineer workspace page to discover and
-    consume it does not exist yet (that persona remains entirely
-    <code>NOT_STARTED</code> — see
-    <code>docs/platform-implementation/QUANTUM_ENGINEER_STATUS.md</code>),
-    so "discoverable by the Quantum Engineer workspace" is not yet true
-    end-to-end.
+    per-timestep embeddings CSV next to the model's checkpoint. The
+    Quantum Engineer workspace's Embedding Studio page genuinely
+    discovers and projects embeddings published from here — not
+    simulated, end-to-end.
   </div>
 </div>

@@ -16,6 +16,12 @@ import { DatasetVersionDto, ProjectDto, ProjectMemberDto } from '../../core/mode
  * Celery -> scm_dataset.generator). No mock data on this page's
  * operational paths; on API failure the error is shown, never silently
  * swallowed into a fake success.
+ *
+ * Visually enriched (mockup had 24 Chart.js refs / 7 canvases over
+ * fixture data -- none of that is real here): a real config-type
+ * distribution (base/normal/black_swan.yaml, from each real dataset's
+ * own stored `generatorConfig.configName`) and a real node-count
+ * comparison across this project's own dataset versions.
  */
 @Component({
   selector: 'app-dataset-generator',
@@ -172,6 +178,25 @@ export class DatasetGeneratorComponent implements OnInit {
         this.datasets.set(datasets);
         this.loadingDatasets.set(false);
       });
+  }
+
+  get configDistribution(): { configName: string; count: number; fraction: number }[] {
+    const datasets = this.datasets();
+    const counts = new Map<string, number>();
+    for (const d of datasets) {
+      const name = (d.generatorConfig?.['configName'] as string) ?? 'unknown';
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    const total = datasets.length || 1;
+    return [...counts.entries()].map(([configName, count]) => ({ configName, count, fraction: count / total }));
+  }
+
+  get datasetsByNodeCount(): DatasetVersionDto[] {
+    return [...this.datasets()].filter((d) => d.nodeCount != null).sort((a, b) => (b.nodeCount ?? 0) - (a.nodeCount ?? 0));
+  }
+
+  get maxNodeCount(): number {
+    return Math.max(...this.datasetsByNodeCount.map((d) => d.nodeCount ?? 0), 1);
   }
 
   generate(): void {

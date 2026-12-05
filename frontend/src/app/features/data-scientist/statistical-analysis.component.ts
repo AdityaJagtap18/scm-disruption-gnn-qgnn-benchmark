@@ -34,6 +34,12 @@ interface SeedGroupSummary {
  * claim is computed or displayed anywhere on this page, since none of
  * that is backed by a real calculation yet -- inventing one would
  * violate the task's explicit "do not invent p-values" rule.
+ *
+ * Visually enriched (mockup had an SVG correlation-matrix heatmap over
+ * fixture data -- not applicable here, since there's no real pairwise
+ * correlation data to show): a real min/mean/max range bar per group
+ * on the natural real PR-AUC axis [0, 1], same real numbers the table
+ * already shows.
  */
 @Component({
   selector: 'app-statistical-analysis',

@@ -57,6 +57,21 @@
     <div class="stat-card"><div class="stat-label">Total edges</div><div class="stat-value">{{ edgesPreview()?.totalDataRows ?? '—' }}</div></div>
   </div>
 
+  <div class="panel" style="margin-bottom:var(--space-5); min-width:0; overflow:hidden;">
+    <div class="panel-header">
+      <div class="section-title">Graph diagram (circular layout, real edges)</div>
+      <div class="row gap-3">
+        @for (t of nodeTypeBreakdown(); track t.type) {
+          <span class="row items-center gap-1 text-xs text-tertiary"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;" [style.background]="'var(--n-400,#9a9388)'"></span>{{ t.type }}</span>
+        }
+      </div>
+    </div>
+    @if (graphNodesTruncated) {
+      <div class="callout" style="margin:var(--space-3) var(--space-4) 0;"><i data-lucide="info"></i><div>Showing the top {{ graphNodesTruncated ? 150 : nodeSummaryRows.length }} real nodes by real degree (out of {{ nodesPreview()!.totalDataRows }}) — rendering every node would make the diagram illegible, not because any data is hidden.</div></div>
+    }
+    <div class="circuit-canvas-wrap" (click)="onGraphClick($event)"><div [innerHTML]="graphSvg"></div></div>
+  </div>
+
   <div class="panel" style="margin-bottom:var(--space-5);">
     <div class="panel-header"><div class="section-title">Node types (in preview sample)</div></div>
     <div class="panel-body">

@@ -28,6 +28,7 @@
         <p class="text-sm" style="margin-bottom:var(--space-3);">{{ s.description }}</p>
         <div class="metric-row"><span class="metric-label">Config file</span><span class="metric-value font-mono">{{ s.configFile }}</span></div>
         <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">Synthetic generator</span></div>
+        <div class="metric-row"><span class="metric-label">Real datasets generated (all your projects)</span><span class="metric-value font-mono">{{ loadingUsage() ? '…' : usageCount(s.configFile) }}</span></div>
       </div>
     </div>
   }

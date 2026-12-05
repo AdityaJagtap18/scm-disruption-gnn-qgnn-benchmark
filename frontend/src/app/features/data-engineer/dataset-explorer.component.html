@@ -69,6 +69,15 @@
       } @else if (!preview()) {
         <p class="text-sm text-tertiary" style="padding:var(--space-4);">Select a file on the left to preview its real contents.</p>
       } @else {
+        <div class="row gap-2" style="flex-wrap:wrap; padding:var(--space-3) var(--space-4) 0;">
+          @for (c of columnSummaries; track c.name) {
+            <span class="badge badge-neutral" style="font-size:11px;" [title]="c.name">
+              {{ c.name }}:
+              @if (c.isNumeric) { {{ c.min | number:'1.0-2' }}–{{ c.max | number:'1.0-2' }} (mean {{ c.mean | number:'1.0-2' }}) }
+              @else { {{ c.distinctCount }} distinct }
+            </span>
+          }
+        </div>
         <div style="overflow-x:auto;">
           <table class="table">
             <thead><tr>@for (col of preview()!.columns; track col) { <th>{{ col }}</th> }</tr></thead>

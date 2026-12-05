@@ -22,6 +22,14 @@ import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/model
  * Engineer -> Data Scientist "Dataset Selection" page's new
  * `promoteToBenchmark()` bridge (see `dataset-selection.component.ts`
  * and `BACKEND_INTEGRATION.md` for the new `benchmark_adapter.py`).
+ *
+ * Visually enriched (mockup had an SVG architecture diagram + 15
+ * cards): a real layer-box diagram drawn from the exact hidden_dim/
+ * num_layers values currently configured in the form above it (not a
+ * generic illustration), and a real test-PR-AUC comparison bar across
+ * completed models, extracted from each model's own real stored
+ * `metrics` JSON -- the same numbers the raw JSON dump below already
+ * shows, just pulled out for a quick visual comparison.
  */
 @Component({
   selector: 'app-train-model',
@@ -157,5 +165,25 @@ export class TrainModelComponent implements OnInit {
 
   metricEntries(metrics: Record<string, unknown> | null): [string, unknown][] {
     return metrics ? Object.entries(metrics) : [];
+  }
+
+  private testPrAuc(m: ModelDto): number | null {
+    const test = (m.metrics as any)?.test;
+    const v = test?.pr_auc;
+    return typeof v === 'number' ? v : null;
+  }
+
+  get modelsWithPrAuc(): { model: ModelDto; prAuc: number }[] {
+    return this.models()
+      .map((model) => ({ model, prAuc: this.testPrAuc(model) }))
+      .filter((r): r is { model: ModelDto; prAuc: number } => r.prAuc !== null);
+  }
+
+  get maxPrAuc(): number {
+    return Math.max(...this.modelsWithPrAuc.map((r) => r.prAuc), 0.001);
+  }
+
+  get layerIndices(): number[] {
+    return Array.from({ length: Math.max(0, this.numLayers) }, (_, i) => i);
   }
 }

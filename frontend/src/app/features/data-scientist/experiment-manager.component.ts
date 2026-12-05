@@ -26,6 +26,10 @@ import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/model
  * `revoke` call, no cancel endpoint) -- a Cancel button would be
  * decorative, so it's omitted and the gap is stated here rather than
  * silently left unexplained.
+ *
+ * Visually enriched (mockup had 9 badges/grid cards over fixture data):
+ * real stat cards and a real status breakdown, computed from the exact
+ * experiment history already loaded.
  */
 @Component({
   selector: 'app-experiment-manager',
@@ -132,6 +136,18 @@ export class ExperimentManagerComponent implements OnInit {
         }
       });
     }, 2000);
+  }
+
+  get statusBreakdown(): { status: string; count: number; fraction: number }[] {
+    const models = this.models();
+    const counts = new Map<string, number>();
+    for (const m of models) counts.set(m.status, (counts.get(m.status) ?? 0) + 1);
+    const total = models.length || 1;
+    return [...counts.entries()].map(([status, count]) => ({ status, count, fraction: count / total }));
+  }
+
+  get completedCount(): number {
+    return this.models().filter((m) => m.status === 'completed').length;
   }
 
   toggleExpanded(id: string): void {

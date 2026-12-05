@@ -1,10 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { catchError, forkJoin, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { CsvPreviewDto, DatasetVersionDto, ProjectDto } from '../../core/models/models';
+
+const NODE_TYPE_COLORS: Record<string, string> = {
+  region: '#9a9388',
+  supplier: '#3b82f6',
+  material: '#f59e0b',
+  plant: '#10b981',
+  product: '#8b5cf6',
+  procurement: '#ec4899',
+};
+const GRAPH_RENDER_CAP = 150;
 
 interface GraphNode {
   id: string;
@@ -29,6 +40,13 @@ interface GraphEdge {
  * breakdown by node type, and a searchable real node/edge table. This is
  * an honest, scoped-down read-only inspector of the real graph artifact,
  * not a graph-database-backed visualization tool.
+ *
+ * Visually enriched (mockup had a canvas-based node graph + 12 Chart.js
+ * refs over fixture data): a real circular-layout SVG graph diagram,
+ * built from the exact real node/edge rows already fetched (capped to
+ * the top 150 by real degree, stated plainly when truncated), colored
+ * by real node type, clickable to inspect -- same real data the
+ * tables below already show, just a real diagram instead of plain rows.
  */
 @Component({
   selector: 'app-graph-studio',
@@ -95,7 +113,63 @@ export class GraphStudioComponent implements OnInit {
   constructor(
     private projectService: ProjectService,
     private datasetService: DatasetService,
+    private sanitizer: DomSanitizer,
   ) {}
+
+  private get degreeByNodeId(): Map<string, number> {
+    const degree = new Map<string, number>();
+    for (const e of this.edgeSummaryRows()) {
+      if (e.source) degree.set(e.source, (degree.get(e.source) ?? 0) + 1);
+      if (e.target) degree.set(e.target, (degree.get(e.target) ?? 0) + 1);
+    }
+    return degree;
+  }
+
+  get graphNodesTruncated(): boolean {
+    return this.nodeSummaryRows.length > GRAPH_RENDER_CAP;
+  }
+
+  get graphSvg(): SafeHtml {
+    const degree = this.degreeByNodeId;
+    const nodes = [...this.nodeSummaryRows]
+      .sort((a, b) => (degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0))
+      .slice(0, GRAPH_RENDER_CAP);
+    if (!nodes.length) return this.sanitizer.bypassSecurityTrustHtml('');
+
+    const ids = new Set(nodes.map((n) => n.id));
+    const edges = this.edgeSummaryRows().filter((e) => ids.has(e.source) && ids.has(e.target));
+
+    const size = 560;
+    const cx = size / 2, cy = size / 2, r = size / 2 - 40;
+    const positions = new Map<string, { x: number; y: number }>();
+    nodes.forEach((n, i) => {
+      const angle = (i / nodes.length) * 2 * Math.PI;
+      positions.set(n.id, { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+    });
+
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let svg = '';
+    for (const e of edges) {
+      const a = positions.get(e.source), b = positions.get(e.target);
+      if (!a || !b) continue;
+      svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--border-subtle)" stroke-width="1" opacity="0.5" />`;
+    }
+    for (const n of nodes) {
+      const p = positions.get(n.id)!;
+      const radius = 3 + Math.min(10, Math.sqrt(degree.get(n.id) ?? 0));
+      const color = NODE_TYPE_COLORS[n.type] ?? '#9a9388';
+      svg += `<circle cx="${p.x}" cy="${p.y}" r="${radius}" fill="${color}" data-node-id="${esc(n.id)}" style="cursor:pointer;" opacity="0.88"><title>${esc(n.id)} (${esc(n.type)}) — degree ${degree.get(n.id) ?? 0}</title></circle>`;
+    }
+    const full = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${svg}</svg>`;
+    return this.sanitizer.bypassSecurityTrustHtml(full);
+  }
+
+  onGraphClick(event: MouseEvent): void {
+    const target = (event.target as HTMLElement).closest('[data-node-id]');
+    if (!target) return;
+    const id = target.getAttribute('data-node-id');
+    if (id) this.selectNode(id);
+  }
 
   ngOnInit(): void {
     this.projectService

@@ -17,6 +17,11 @@ import { ArtifactFileDto, CsvPreviewDto, DatasetVersionDto, ProjectDto } from '.
  * rows (the backend only exposes a row-count limit, not a query
  * language, so this is as far as real filtering can go without a new
  * backend capability).
+ *
+ * Visually enriched (mockup had 29 Chart.js refs/8 canvases over
+ * fixture data): a real per-column summary (numeric min/max/mean or
+ * distinct-value count), computed client-side from the exact preview
+ * rows already fetched -- not a new backend call, not fabricated.
  */
 @Component({
   selector: 'app-dataset-explorer',
@@ -121,6 +126,31 @@ export class DatasetExplorerComponent implements OnInit {
         this.preview.set(preview);
         this.loadingPreview.set(false);
       });
+  }
+
+  /** Real per-column summary over the already-fetched preview rows
+   * (numeric columns: min/max/mean; non-numeric: distinct value count)
+   * -- note this reflects only the fetched preview rows (up to 200), not
+   * necessarily the whole real file, which the preview's own
+   * `totalDataRows`/`truncated` fields already disclose. */
+  get columnSummaries(): { name: string; isNumeric: boolean; min?: number; max?: number; mean?: number; distinctCount?: number }[] {
+    const preview = this.preview();
+    if (!preview) return [];
+    return preview.columns.map((name, colIdx) => {
+      const values = preview.rows.map((row) => row[colIdx]).filter((v) => v !== undefined && v !== '');
+      const numeric = values.map((v) => parseFloat(v));
+      const allNumeric = values.length > 0 && numeric.every((v) => !Number.isNaN(v));
+      if (allNumeric) {
+        return {
+          name,
+          isNumeric: true,
+          min: Math.min(...numeric),
+          max: Math.max(...numeric),
+          mean: numeric.reduce((a, b) => a + b, 0) / numeric.length,
+        };
+      }
+      return { name, isNumeric: false, distinctCount: new Set(values).size };
+    });
   }
 
   get filteredRows(): string[][] {

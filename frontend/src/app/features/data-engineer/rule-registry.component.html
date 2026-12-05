@@ -64,6 +64,25 @@
 @if (loading()) {
   <p class="text-sm text-tertiary">Loading…</p>
 } @else {
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <div class="grid grid-cols-2" style="gap:var(--space-4);">
+      <div class="stat-card"><div class="stat-label">Top-level rules</div><div class="stat-value">{{ topLevelCount() }}</div></div>
+      <div class="stat-card"><div class="stat-label">Configurable parameters</div><div class="stat-value">{{ configurableCount() }}</div></div>
+    </div>
+    <div class="panel" style="margin:0;">
+      <div class="panel-header"><div class="section-title">Rules by category (real counts)</div></div>
+      <div class="panel-body">
+        @for (c of categoryBreakdown(); track c.label) {
+          <div class="reduced-state-row">
+            <span class="reduced-state-label" style="width:140px; font-size:11px;">{{ c.label }}</span>
+            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="c.fraction * 100"></div></div>
+            <span class="reduced-state-val">{{ c.count }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
   <div class="row gap-4" style="align-items:flex-start;">
     <div class="panel" style="flex:1; min-width:340px; max-height:720px; overflow-y:auto;">
       @for (section of sections(); track section.key) {
@@ -132,7 +151,7 @@
                   <tr>
                     <td class="font-mono text-xs">{{ entry[0] }}</td>
                     <td class="font-mono text-xs">{{ entry[1] }}</td>
-                    <td class="font-mono text-xs">{{ node.defaults[entry[0]] ?? '—' }}</td>
+                    <td class="font-mono text-xs">{{ defaultFor(node, entry[0]) ?? '—' }}</td>
                   </tr>
                 }
               </tbody>

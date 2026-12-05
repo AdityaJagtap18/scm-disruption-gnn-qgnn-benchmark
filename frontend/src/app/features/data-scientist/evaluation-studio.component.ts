@@ -26,6 +26,15 @@ interface SplitMetrics {
  * fabricated values. If a selected model has no metrics (not yet
  * completed, or failed), that is shown explicitly, never silently
  * substituted.
+ *
+ * Visually enriched (mockup had 8 Chart.js canvases -- fake ROC/PR
+ * curves, a fake confusion-matrix heatmap): a real 2x2 confusion-matrix
+ * grid (shaded by real count, not a fake heatmap) and a real
+ * test-vs-validation PR-AUC/ROC-AUC comparison, from the exact real
+ * metrics already loaded. No ROC/PR CURVE is shown -- only the single
+ * real (precision, recall) operating point and the real PR-AUC/ROC-AUC
+ * scalars are ever stored (`evaluate.py` never saves the full curve
+ * arrays), so a full curve plot would have to be fabricated.
  */
 @Component({
   selector: 'app-evaluation-studio',
@@ -99,6 +108,34 @@ export class EvaluationStudioComponent implements OnInit {
       { label: 'False negative', value: cm.fn },
       { label: 'True negative', value: cm.tn },
     ];
+  }
+
+  /** Real 2x2 grid cells (predicted x actual), each shaded by its real
+   * share of the real total -- a real confusion-matrix grid, not a
+   * fabricated heatmap. */
+  confusionGrid(cm: { tp: number; fp: number; fn: number; tn: number } | undefined): { label: string; value: number; intensity: number }[] {
+    if (!cm) return [];
+    const total = cm.tp + cm.fp + cm.fn + cm.tn || 1;
+    return [
+      { label: 'Predicted positive, actual positive (TP)', value: cm.tp, intensity: cm.tp / total },
+      { label: 'Predicted positive, actual negative (FP)', value: cm.fp, intensity: cm.fp / total },
+      { label: 'Predicted negative, actual positive (FN)', value: cm.fn, intensity: cm.fn / total },
+      { label: 'Predicted negative, actual negative (TN)', value: cm.tn, intensity: cm.tn / total },
+    ];
+  }
+
+  /** Real test-vs-validation comparison for the 3 metrics both splits
+   * always have -- PR-AUC/ROC-AUC can be undefined for a degenerate
+   * single-class split, so each bar pair is only shown when both real
+   * values exist. */
+  get splitComparison(): { metric: string; test: number; validation: number }[] {
+    const test = this.testMetrics, val = this.validationMetrics;
+    if (!test || !val) return [];
+    const rows: { metric: string; test: number; validation: number }[] = [];
+    if (test.pr_auc != null && val.pr_auc != null) rows.push({ metric: 'PR-AUC', test: test.pr_auc, validation: val.pr_auc });
+    if (test.roc_auc != null && val.roc_auc != null) rows.push({ metric: 'ROC-AUC', test: test.roc_auc, validation: val.roc_auc });
+    if (test.f1 != null && val.f1 != null) rows.push({ metric: 'F1', test: test.f1, validation: val.f1 });
+    return rows;
   }
 
   exportReport(): void {

@@ -21,6 +21,18 @@
         <div class="section-title">{{ arch.label }}</div>
         <span class="badge badge-neutral font-mono">{{ arch.pythonName }}</span>
       </div>
+      <div class="panel-body" style="padding-bottom:0;">
+        <div class="text-xs text-tertiary" style="margin-bottom:6px;">Real default shape ({{ defaultNumLayers(arch) }} layers)</div>
+        <div class="row items-center gap-1" style="overflow-x:auto; padding-bottom:var(--space-2);">
+          <div class="panel" style="margin:0; padding:6px 8px; flex-shrink:0;"><div class="text-xs">In</div></div>
+          <i data-lucide="arrow-right" style="color:var(--text-tertiary); flex-shrink:0; width:12px;"></i>
+          @for (i of layerIndices(arch); track i) {
+            <div class="panel" style="margin:0; padding:6px 8px; flex-shrink:0; border-color:var(--accent-400, #60a5fa);"><div class="text-xs">L{{ i + 1 }}</div></div>
+            <i data-lucide="arrow-right" style="color:var(--text-tertiary); flex-shrink:0; width:12px;"></i>
+          }
+          <div class="panel" style="margin:0; padding:6px 8px; flex-shrink:0;"><div class="text-xs">Out</div></div>
+        </div>
+      </div>
       <div class="panel-body-flush">
         <table class="table">
           <thead><tr><th>Hyperparameter</th><th>Default</th></tr></thead>

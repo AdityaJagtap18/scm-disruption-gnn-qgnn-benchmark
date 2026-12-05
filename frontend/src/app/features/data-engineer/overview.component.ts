@@ -15,6 +15,15 @@ import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
  * "Drift alerts" from the prototype has NO backing data anywhere in this
  * platform (no drift-detection job exists) and is intentionally shown as
  * "Not available" rather than fabricated.
+ *
+ * Visually enriched (mockup had 4 Chart.js canvases over fixture data;
+ * none of that is real here, so instead of faking charts this adds real
+ * visuals from data already loaded): a real dataset-status breakdown
+ * bar, a real per-check quality breakdown (the 3 real validation checks
+ * individually, not just their aggregate score), and a real
+ * chronological node-count bar across this project's own dataset
+ * history (real createdAt timestamps, same pattern used on Supply Chain
+ * SME's Historical Analytics).
  */
 @Component({
   selector: 'app-data-engineer-overview',
@@ -80,6 +89,42 @@ export class DataEngineerOverviewComponent implements OnInit {
           this.loading.set(false);
         }
       });
+  }
+
+  get datasetStatusBreakdown(): { status: string; count: number; fraction: number }[] {
+    const datasets = this.datasets();
+    const counts = new Map<string, number>();
+    for (const d of datasets) counts.set(d.status, (counts.get(d.status) ?? 0) + 1);
+    const total = datasets.length || 1;
+    return [...counts.entries()].map(([status, count]) => ({ status, count, fraction: count / total }));
+  }
+
+  /** The latest ready dataset's 3 real validation checks, individually
+   * -- not just the aggregate score the stat card shows. */
+  get qualityChecks(): { name: string; passed: boolean | null }[] {
+    const report = this.latestReady()?.validationReport as any;
+    if (!report) return [];
+    const checks: { name: string; passed: boolean | null }[] = [];
+    if (report.severity_monotonicity) {
+      checks.push({ name: 'Severity monotonicity', passed: !!report.severity_monotonicity.severity_5_exceeds_severity_1 });
+    }
+    if (report.geographic_isolation) {
+      checks.push({ name: 'Geographic isolation', passed: (report.geographic_isolation.violations ?? []).length === 0 });
+    }
+    if (report.single_source_concentration) {
+      checks.push({ name: 'Single-source concentration', passed: (report.single_source_concentration.violations ?? []).length === 0 });
+    }
+    return checks;
+  }
+
+  get chronologicalDatasets(): DatasetVersionDto[] {
+    return [...this.datasets()]
+      .filter((d) => d.nodeCount != null)
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  }
+
+  get maxChronologicalNodeCount(): number {
+    return Math.max(...this.chronologicalDatasets.map((d) => d.nodeCount ?? 0), 1);
   }
 
   loadDatasets(): void {

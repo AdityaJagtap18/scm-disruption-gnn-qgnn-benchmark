@@ -22,6 +22,12 @@ import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/model
  * "Submit configuration", never "optimize" or "run sweep", and the
  * execution-history table below shows real, individually-submitted runs,
  * not optimizer trials.
+ *
+ * Visually enriched (mockup had 6 Chart.js canvases of fake search
+ * trials/param-importance data): a real scatter of hidden_dim vs. real
+ * test PR-AUC across every real run actually submitted in this project
+ * -- genuinely sparse if few configurations have been tried (no fake
+ * trials added to fill it out).
  */
 @Component({
   selector: 'app-hyperparameter-optimization',
@@ -85,6 +91,26 @@ export class HyperparameterOptimizationComponent implements OnInit {
 
   prAuc(m: ModelDto): number | null {
     return (m.metrics as any)?.test?.pr_auc ?? null;
+  }
+
+  get scatterPoints(): { cx: number; cy: number; label: string }[] {
+    const points = this.models()
+      .map((m) => {
+        const hiddenDim = (m.hyperparameters as any)?.hidden_dim;
+        const prAuc = this.prAuc(m);
+        return typeof hiddenDim === 'number' && prAuc !== null ? { hiddenDim, prAuc, label: `${m.architecture} (h=${hiddenDim}): ${prAuc.toFixed(3)}` } : null;
+      })
+      .filter((p): p is { hiddenDim: number; prAuc: number; label: string } => p !== null);
+    if (!points.length) return [];
+    const dims = points.map((p) => p.hiddenDim);
+    const minDim = Math.min(...dims), maxDim = Math.max(...dims);
+    const rangeDim = maxDim - minDim || 1;
+    const pad = 24, size = 280;
+    return points.map((p) => ({
+      cx: pad + ((p.hiddenDim - minDim) / rangeDim) * (size - 2 * pad),
+      cy: pad + (1 - p.prAuc) * (size - 2 * pad),
+      label: p.label,
+    }));
   }
 
   submitConfiguration(): void {

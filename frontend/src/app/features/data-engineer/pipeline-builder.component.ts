@@ -42,6 +42,11 @@ interface PipelineRun {
  * backend endpoint to list past jobs (only GET /jobs/{id} by id exists),
  * so a full cross-session history is a documented, real gap, not
  * fabricated data.
+ *
+ * Visually enriched (mockup had a styled flow-diagram canvas): each real
+ * run's steps are now drawn as connected boxes with real status colors,
+ * not a plain vertical badge list -- same real step data, clearer
+ * flow-diagram presentation.
  */
 @Component({
   selector: 'app-pipeline-builder',

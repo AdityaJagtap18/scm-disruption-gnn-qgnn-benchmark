@@ -27,6 +27,27 @@
   </div>
 </div>
 
+@if (datasets().length) {
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <div class="grid grid-cols-2" style="gap:var(--space-4);">
+      <div class="stat-card"><div class="stat-label">Total datasets</div><div class="stat-value">{{ datasets().length }}</div></div>
+      <div class="stat-card"><div class="stat-label">Promoted to benchmark</div><div class="stat-value">{{ promotedCount }}</div></div>
+    </div>
+    <div class="panel" style="margin:0;">
+      <div class="panel-header"><div class="section-title">Status breakdown (real)</div></div>
+      <div class="panel-body">
+        @for (s of statusBreakdown; track s.status) {
+          <div class="reduced-state-row">
+            <span class="reduced-state-label" style="width:90px;">{{ s.status }}</span>
+            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="s.fraction * 100"></div></div>
+            <span class="reduced-state-val">{{ s.count }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
 <div class="panel">
   <div class="panel-header"><div class="section-title">Datasets</div></div>
   <div class="panel-body-flush">

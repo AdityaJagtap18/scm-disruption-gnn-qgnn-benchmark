@@ -30,6 +30,11 @@ interface ColumnStats {
  * "transformation configuration" is NOT implemented, since applying a
  * transformation would require a real execution engine that does not
  * exist. This is surfaced explicitly below, not silently dropped.
+ *
+ * Visually enriched (mockup had 19 Chart.js refs/8 canvases over
+ * fixture data): a real 10-bucket histogram for any selected numeric
+ * column, computed client-side from the exact real preview values
+ * already fetched -- not a new backend call, not fabricated.
  */
 @Component({
   selector: 'app-feature-engineering',
@@ -45,6 +50,7 @@ export class FeatureEngineeringComponent implements OnInit {
   readonly selectedFeatures = signal<Set<string>>(new Set());
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly histogramColumn = signal<string>('');
 
   selectedProjectId = '';
   selectedDatasetId = '';
@@ -134,7 +140,43 @@ export class FeatureEngineeringComponent implements OnInit {
       .subscribe((preview) => {
         this.preview.set(preview);
         this.loading.set(false);
+        const firstNumeric = this.columnStats().find((c) => c.inferredType === 'numeric');
+        this.histogramColumn.set(firstNumeric?.name ?? '');
       });
+  }
+
+  get numericColumns(): string[] {
+    return this.columnStats().filter((c) => c.inferredType === 'numeric').map((c) => c.name);
+  }
+
+  /** Real 10-bucket histogram of the selected numeric column's actual
+   * preview values (equal-width buckets between the real min and max). */
+  get histogram(): { range: string; count: number; fraction: number }[] {
+    const preview = this.preview();
+    const colName = this.histogramColumn();
+    if (!preview || !colName) return [];
+    const idx = preview.columns.indexOf(colName);
+    if (idx < 0) return [];
+    const values = preview.rows.map((r) => parseFloat(r[idx])).filter((v) => !Number.isNaN(v));
+    if (!values.length) return [];
+    const min = Math.min(...values), max = Math.max(...values);
+    const bucketCount = 10;
+    const width = (max - min) / bucketCount || 1;
+    const buckets = Array(bucketCount).fill(0);
+    for (const v of values) {
+      const i = Math.min(bucketCount - 1, Math.floor((v - min) / width));
+      buckets[i]++;
+    }
+    const total = values.length;
+    return buckets.map((count, i) => ({
+      range: `${(min + i * width).toFixed(1)}–${(min + (i + 1) * width).toFixed(1)}`,
+      count,
+      fraction: count / total,
+    }));
+  }
+
+  get maxHistogramFraction(): number {
+    return Math.max(...this.histogram.map((b) => b.fraction), 0.001);
   }
 
   toggleFeature(name: string): void {

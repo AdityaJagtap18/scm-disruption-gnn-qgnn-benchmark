@@ -1,5 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
+import { catchError, forkJoin, of } from 'rxjs';
+import { DatasetService } from '../../core/api/dataset.service';
+import { ProjectService } from '../../core/api/project.service';
+import { DatasetVersionDto } from '../../core/models/models';
 
 interface DataSource {
   name: string;
@@ -10,7 +14,8 @@ interface DataSource {
 
 /**
  * Real implementation of "Data Sources" (was mock-only in
- * UI design/quantum-supply-prototype/data-engineer/data-sources.html).
+ * UI design/quantum-supply-prototype/data-engineer/data-sources.html,
+ * whose own fake "health %" bar used Math.random).
  *
  * HONEST SCOPE: this platform has exactly one real data source — the
  * synthetic generator's own config templates
@@ -20,6 +25,10 @@ interface DataSource {
  * invent fake "Connected" source cards for integrations that do not
  * exist, this page lists only the one real source and says plainly that
  * nothing else is connected.
+ *
+ * Added: a real "times used" count per config, across every project this
+ * user can see (real dataset versions' own stored `generatorConfig.configName`)
+ * -- not a fabricated health percentage.
  */
 @Component({
   selector: 'app-data-sources',
@@ -27,7 +36,7 @@ interface DataSource {
   imports: [CommonModule],
   templateUrl: './data-sources.component.html',
 })
-export class DataSourcesComponent {
+export class DataSourcesComponent implements OnInit {
   readonly sources: DataSource[] = [
     {
       name: 'Base scenario generator',
@@ -48,4 +57,40 @@ export class DataSourcesComponent {
       status: 'connected',
     },
   ];
+
+  readonly usageCounts = signal<Map<string, number>>(new Map());
+  readonly loadingUsage = signal(true);
+
+  constructor(
+    private projectService: ProjectService,
+    private datasetService: DatasetService,
+  ) {}
+
+  ngOnInit(): void {
+    this.projectService
+      .list()
+      .pipe(catchError(() => of([])))
+      .subscribe((projects) => {
+        if (!projects.length) {
+          this.loadingUsage.set(false);
+          return;
+        }
+        forkJoin(projects.map((p) => this.datasetService.list(p.id).pipe(catchError(() => of([] as DatasetVersionDto[])))))
+          .subscribe((allLists) => {
+            const counts = new Map<string, number>();
+            for (const list of allLists) {
+              for (const d of list) {
+                const name = d.generatorConfig?.['configName'] as string | undefined;
+                if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+              }
+            }
+            this.usageCounts.set(counts);
+            this.loadingUsage.set(false);
+          });
+      });
+  }
+
+  usageCount(configFile: string): number {
+    return this.usageCounts().get(configFile) ?? 0;
+  }
 }

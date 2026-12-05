@@ -88,12 +88,43 @@
     </div>
   </div>
 
+  @if (splitComparison.length) {
+    <div class="panel" style="margin-bottom:var(--space-5);">
+      <div class="panel-header"><div class="section-title">Test vs. validation (real)</div></div>
+      <div class="panel-body">
+        @for (r of splitComparison; track r.metric) {
+          <div style="margin-bottom:var(--space-3);">
+            <div class="text-xs text-tertiary font-mono" style="margin-bottom:2px;">{{ r.metric }}</div>
+            <div class="reduced-state-row">
+              <span class="reduced-state-label" style="width:70px;">test</span>
+              <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="r.test * 100"></div></div>
+              <span class="reduced-state-val">{{ r.test | number:'1.3-3' }}</span>
+            </div>
+            <div class="reduced-state-row">
+              <span class="reduced-state-label" style="width:70px;">validation</span>
+              <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="r.validation * 100"></div></div>
+              <span class="reduced-state-val">{{ r.validation | number:'1.3-3' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
   <div class="panel">
     <div class="panel-header"><div class="section-title">Confusion matrix (test split)</div></div>
     <div class="panel-body">
       @if (!testMetrics?.confusion_matrix) {
         <p class="text-sm text-tertiary">Not available for this experiment.</p>
       } @else {
+        <div class="grid grid-cols-2" style="gap:2px; max-width:420px; margin-bottom:var(--space-4); border:1px solid var(--border-subtle);">
+          @for (cell of confusionGrid(testMetrics!.confusion_matrix); track cell.label) {
+            <div style="padding:var(--space-4); text-align:center;" [style.background]="'rgba(59,130,246,' + (0.08 + cell.intensity * 0.8) + ')'">
+              <div class="text-xs" style="margin-bottom:4px;" [title]="cell.label">{{ cell.label }}</div>
+              <div class="font-mono" style="font-size:20px; font-weight:600;">{{ cell.value }}</div>
+            </div>
+          }
+        </div>
         <div class="grid grid-cols-4" style="gap:var(--space-3);">
           @for (cell of confusionCells(testMetrics!.confusion_matrix); track cell.label) {
             <div class="stat-card"><div class="stat-label">{{ cell.label }}</div><div class="stat-value">{{ cell.value }}</div></div>
