@@ -135,30 +135,18 @@
 
 @if (datasets().length) {
   <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
-    <div class="panel">
-      <div class="panel-header"><div class="section-title">Config distribution (real, this project)</div></div>
-      <div class="panel-body">
-        @for (c of configDistribution; track c.configName) {
-          <div class="reduced-state-row">
-            <span class="reduced-state-label" style="width:110px;">{{ c.configName }}</span>
-            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="c.fraction * 100"></div></div>
-            <span class="reduced-state-val">{{ c.count }} ({{ (c.fraction * 100) | number:'1.0-0' }}%)</span>
-          </div>
-        }
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-header"><div class="section-title">Node count by dataset version (real)</div></div>
-      <div class="panel-body">
-        @for (d of datasetsByNodeCount; track d.id) {
-          <div class="reduced-state-row">
-            <span class="reduced-state-label" style="width:110px;" [title]="d.versionLabel">{{ d.versionLabel }}</span>
-            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="((d.nodeCount ?? 0) / maxNodeCount) * 100"></div></div>
-            <span class="reduced-state-val">{{ d.nodeCount }}</span>
-          </div>
-        }
-      </div>
-    </div>
+    <app-chart-card
+      title="Config distribution"
+      subtitle="Real generatorConfig.configName share, this project"
+      [options]="configDonutOption()"
+      [height]="220"
+    ></app-chart-card>
+    <app-chart-card
+      title="Node count by dataset version"
+      subtitle="Real node count, ranked across this project's versions"
+      [options]="nodeCountBarOption()"
+      [height]="220"
+    ></app-chart-card>
   </div>
 }
 

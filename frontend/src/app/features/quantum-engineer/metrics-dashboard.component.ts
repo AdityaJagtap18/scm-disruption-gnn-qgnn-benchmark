@@ -3,6 +3,8 @@ import { Component, OnInit, signal } from '@angular/core';
 import { catchError, of } from 'rxjs';
 import { QuantumService } from '../../core/api/quantum.service';
 import { QuantumHistoricalRunDto, QuantumResearchSummaryDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { histogramOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Metrics Dashboard" (was fixture-array-backed
@@ -29,7 +31,7 @@ import { QuantumHistoricalRunDto, QuantumResearchSummaryDto } from '../../core/m
 @Component({
   selector: 'app-metrics-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ChartCardComponent],
   templateUrl: './metrics-dashboard.component.html',
 })
 export class MetricsDashboardComponent implements OnInit {
@@ -82,6 +84,14 @@ export class MetricsDashboardComponent implements OnInit {
     return [...counts.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([q, count]) => ({ qubits: q, count, fraction: count / total }));
+  }
+
+  qubitsHistogramOption() {
+    return histogramOption(
+      this.qubitsDistribution.map((q) => `${q.qubits}`),
+      this.qubitsDistribution.map((q) => q.count),
+      { xName: 'qubits' },
+    );
   }
 
   get distinctBackendsOverall(): string[] {

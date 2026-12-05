@@ -6,6 +6,8 @@ import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { SmeService } from '../../core/api/sme.service';
 import { DatasetVersionDto, ProjectDto, RegionSummaryRow } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption, rankedBarOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Control Tower" (was mock-only in
@@ -38,7 +40,7 @@ import { DatasetVersionDto, ProjectDto, RegionSummaryRow } from '../../core/mode
 @Component({
   selector: 'app-control-tower',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './control-tower.component.html',
 })
 export class ControlTowerComponent implements OnInit {
@@ -148,5 +150,16 @@ export class ControlTowerComponent implements OnInit {
     for (const d of datasets) counts.set(d.status, (counts.get(d.status) ?? 0) + 1);
     const total = datasets.length || 1;
     return [...counts.entries()].map(([status, count]) => ({ status, count, fraction: count / total }));
+  }
+
+  topRiskOption() {
+    return rankedBarOption(
+      this.topRiskRegions.map((r) => ({ label: r.countryOrRegion ?? r.regionId, value: this.avgRisk(r) })),
+      { highlightTop: true },
+    );
+  }
+
+  statusDonutOption() {
+    return donutOption(this.datasetStatusBreakdown.map((s) => ({ name: s.status, value: s.count })));
   }
 }

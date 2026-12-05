@@ -6,6 +6,8 @@ import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { SmeService } from '../../core/api/sme.service';
 import { DatasetVersionDto, InventorySummaryDto, MaterialSummaryRow, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Inventory & Product Intelligence" (was fake
@@ -25,7 +27,7 @@ import { DatasetVersionDto, InventorySummaryDto, MaterialSummaryRow, ProjectDto 
 @Component({
   selector: 'app-inventory-intelligence',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './inventory-intelligence.component.html',
 })
 export class InventoryIntelligenceComponent implements OnInit {
@@ -115,6 +117,10 @@ export class InventoryIntelligenceComponent implements OnInit {
     }
     const total = materials.length || 1;
     return [...counts.entries()].map(([category, count]) => ({ category, count, fraction: count / total }));
+  }
+
+  categoryDonutOption() {
+    return donutOption(this.categoryDistribution.map((c) => ({ name: c.category, value: c.count })));
   }
 
   get sortedMaterials(): MaterialSummaryRow[] {

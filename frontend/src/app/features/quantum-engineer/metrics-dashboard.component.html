@@ -40,22 +40,14 @@
         </table>
       </div>
     </div>
-    <div class="panel">
-      <div class="panel-header"><div class="section-title">Qubit-count distribution across all runs</div><span class="badge badge-success">Measured</span></div>
-      <div class="panel-body">
-        @if (qubitsDistribution.length) {
-          @for (q of qubitsDistribution; track q.qubits) {
-            <div class="reduced-state-row">
-              <span class="reduced-state-label" style="width:60px;">{{ q.qubits }} qubits</span>
-              <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="q.fraction * 100"></div></div>
-              <span class="reduced-state-val">{{ q.count }} ({{ (q.fraction * 100) | number:'1.0-0' }}%)</span>
-            </div>
-          }
-        } @else {
-          <p class="text-sm text-tertiary">No qubit-count data in these runs.</p>
-        }
-      </div>
-    </div>
+    <app-chart-card
+      title="Qubit-count distribution"
+      subtitle="Real count across all runs"
+      [options]="qubitsHistogramOption()"
+      [isEmpty]="!qubitsDistribution.length"
+      emptyMessage="No qubit-count data in these runs."
+      [height]="240"
+    ></app-chart-card>
   </div>
 
   <div class="callout" style="margin-bottom:var(--space-5);">

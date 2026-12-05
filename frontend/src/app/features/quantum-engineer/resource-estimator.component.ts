@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 import { QuantumService } from '../../core/api/quantum.service';
 import { CircuitMetricsDto, QuantumHistoricalRunDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { lineChartOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Resource Estimator" (the prototype's own
@@ -29,7 +31,7 @@ import { CircuitMetricsDto, QuantumHistoricalRunDto } from '../../core/models/mo
 @Component({
   selector: 'app-resource-estimator',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './resource-estimator.component.html',
 })
 export class ResourceEstimatorComponent implements OnInit {
@@ -93,4 +95,11 @@ export class ResourceEstimatorComponent implements OnInit {
     qubits: n,
     bytes: Math.pow(2, n) * 16,
   }));
+
+  memoryScalingOption() {
+    const option = lineChartOption([
+      { name: 'Memory', area: true, data: this.memoryScalingReference.map((r) => ({ x: `${r.qubits}q`, y: r.bytes })) },
+    ]);
+    return { ...option, yAxis: { ...(option.yAxis as object), type: 'log' as const, axisLabel: { formatter: (v: number) => this.formatBytes(v) } } };
+  }
 }

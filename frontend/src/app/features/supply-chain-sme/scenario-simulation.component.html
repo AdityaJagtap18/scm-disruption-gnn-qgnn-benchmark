@@ -52,17 +52,13 @@
 </div>
 
 @if (readyRuns.length > 1) {
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Node count by completed scenario run (real)</div></div>
-    <div class="panel-body">
-      @for (r of readyRuns; track r.id) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:140px;">{{ r.versionLabel }}</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="((r.nodeCount ?? 0) / maxReadyNodeCount) * 100"></div></div>
-          <span class="reduced-state-val">{{ r.nodeCount }}</span>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Node count by scenario run"
+      subtitle="Real node count, ranked across completed runs"
+      [options]="readyRunsBarOption()"
+      [height]="readyRunsHeight()"
+    ></app-chart-card>
   </div>
 }
 

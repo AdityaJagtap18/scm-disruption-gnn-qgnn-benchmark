@@ -72,16 +72,14 @@
 
 @if (scatterPoints.length) {
   <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Real hidden_dim vs. real test PR-AUC (every run submitted here)</div></div>
+    <div class="panel-header">
+      <div>
+        <div class="section-title">hidden_dim vs. test PR-AUC</div>
+        <div class="text-xs text-tertiary" style="margin-top:2px;">Every real run submitted here, this project</div>
+      </div>
+    </div>
     <div class="panel-body">
-      <svg width="280" height="280" style="background:var(--surface-sunken); border-radius:var(--radius-md);">
-        @for (pt of scatterPoints; track pt.label) {
-          <circle [attr.cx]="pt.cx" [attr.cy]="pt.cy" r="4" fill="var(--accent-primary, #3b82f6)" opacity="0.8">
-            <title>{{ pt.label }}</title>
-          </circle>
-        }
-      </svg>
-      <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">x: hidden_dim (real, scaled to range used) · y: real test PR-AUC (top = 1.0). Hover a point for its real values.</p>
+      <div echarts [options]="scatterChartOption()" style="height:300px;"></div>
     </div>
   </div>
 }

@@ -73,17 +73,11 @@
     </div>
   </div>
 
-  <div class="panel">
-    <div class="panel-header"><div class="section-title">Memory scaling (2<sup>n</sup> × 16 bytes, complex128) — pure math reference</div></div>
-    <div class="panel-body">
-      @for (r of memoryScalingReference; track r.qubits) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:70px;">{{ r.qubits }} qubits</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="(r.qubits / 32) * 100"></div></div>
-          <span class="reduced-state-val">{{ formatBytes(r.bytes) }}</span>
-        </div>
-      }
-      <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">This is the same 2<sup>n</sup> × 16-byte formula computed above for your chosen config, shown here across representative qubit counts — not tied to any specific machine's memory ceiling, since this app has no real figure for that to report.</p>
-    </div>
-  </div>
+  <app-chart-card
+    title="Memory scaling"
+    subtitle="2ⁿ × 16 bytes (complex128) — pure math reference, log scale"
+    [options]="memoryScalingOption()"
+    [height]="260"
+  ></app-chart-card>
+  <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">This is the same 2<sup>n</sup> × 16-byte formula computed above for your chosen config, shown here across representative qubit counts — not tied to any specific machine's memory ceiling, since this app has no real figure for that to report.</p>
 }

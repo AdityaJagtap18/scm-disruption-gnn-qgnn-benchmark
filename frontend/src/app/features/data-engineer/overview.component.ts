@@ -6,6 +6,8 @@ import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption, lineChartOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Data Engineering Overview" (was mock-only
@@ -28,7 +30,7 @@ import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
 @Component({
   selector: 'app-data-engineer-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ChartCardComponent],
   templateUrl: './overview.component.html',
 })
 export class DataEngineerOverviewComponent implements OnInit {
@@ -125,6 +127,20 @@ export class DataEngineerOverviewComponent implements OnInit {
 
   get maxChronologicalNodeCount(): number {
     return Math.max(...this.chronologicalDatasets.map((d) => d.nodeCount ?? 0), 1);
+  }
+
+  statusDonutOption() {
+    return donutOption(this.datasetStatusBreakdown.map((s) => ({ name: s.status, value: s.count })));
+  }
+
+  nodeCountLineOption() {
+    return lineChartOption([
+      {
+        name: 'Node count',
+        area: true,
+        data: this.chronologicalDatasets.map((d) => ({ x: new Date(d.createdAt).toLocaleDateString(), y: d.nodeCount ?? 0 })),
+      },
+    ]);
   }
 
   loadDatasets(): void {

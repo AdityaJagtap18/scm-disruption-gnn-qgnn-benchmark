@@ -7,6 +7,8 @@ import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DEV_PERSONAS } from '../../core/dev-personas';
 import { DatasetVersionDto, ProjectDto, ProjectMemberDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption, rankedBarOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of the "Synthetic Generator" page (was mock-only in
@@ -26,7 +28,7 @@ import { DatasetVersionDto, ProjectDto, ProjectMemberDto } from '../../core/mode
 @Component({
   selector: 'app-dataset-generator',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './dataset-generator.component.html',
 })
 export class DatasetGeneratorComponent implements OnInit {
@@ -197,6 +199,14 @@ export class DatasetGeneratorComponent implements OnInit {
 
   get maxNodeCount(): number {
     return Math.max(...this.datasetsByNodeCount.map((d) => d.nodeCount ?? 0), 1);
+  }
+
+  configDonutOption() {
+    return donutOption(this.configDistribution.map((c) => ({ name: c.configName, value: c.count })));
+  }
+
+  nodeCountBarOption() {
+    return rankedBarOption(this.datasetsByNodeCount.map((d) => ({ label: d.versionLabel, value: d.nodeCount ?? 0 })), { highlightTop: true });
   }
 
   generate(): void {

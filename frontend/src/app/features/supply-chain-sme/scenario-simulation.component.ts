@@ -5,6 +5,8 @@ import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { rankedBarOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Scenario Simulation" (was mock-only in
@@ -22,7 +24,7 @@ import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
 @Component({
   selector: 'app-scenario-simulation',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './scenario-simulation.component.html',
 })
 export class ScenarioSimulationComponent implements OnInit {
@@ -77,6 +79,17 @@ export class ScenarioSimulationComponent implements OnInit {
    * model exists). */
   get readyRuns(): DatasetVersionDto[] {
     return this.runs().filter((r) => r.status === 'ready' && r.nodeCount != null);
+  }
+
+  readyRunsHeight(): number {
+    return Math.max(160, this.readyRuns.length * 32);
+  }
+
+  readyRunsBarOption() {
+    return rankedBarOption(
+      this.readyRuns.map((r) => ({ label: r.versionLabel, value: r.nodeCount ?? 0 })),
+      { highlightTop: true },
+    );
   }
 
   get maxReadyNodeCount(): number {

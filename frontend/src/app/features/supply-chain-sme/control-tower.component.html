@@ -55,38 +55,22 @@
   }
 
   <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
-    <div class="panel">
-      <div class="panel-header"><div class="section-title">Top 10 highest real average risk — this dataset's own regions</div></div>
-      <div class="panel-body">
-        @if (topRiskRegions.length) {
-          @for (r of topRiskRegions; track r.regionId) {
-            <div class="reduced-state-row">
-              <span class="reduced-state-label" style="width:90px;" [title]="r.regionId">{{ r.countryOrRegion ?? r.regionId }}</span>
-              <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="(avgRisk(r) / maxTopRisk) * 100"></div></div>
-              <span class="reduced-state-val">{{ avgRisk(r) | number:'1.2-2' }}</span>
-            </div>
-          }
-        } @else {
-          <p class="text-sm text-tertiary">No region nodes found for this dataset.</p>
-        }
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-header"><div class="section-title">Dataset status breakdown (active project)</div></div>
-      <div class="panel-body">
-        @if (datasetStatusBreakdown.length) {
-          @for (s of datasetStatusBreakdown; track s.status) {
-            <div class="reduced-state-row">
-              <span class="reduced-state-label" style="width:90px;">{{ s.status }}</span>
-              <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="s.fraction * 100"></div></div>
-              <span class="reduced-state-val">{{ s.count }} ({{ (s.fraction * 100) | number:'1.0-0' }}%)</span>
-            </div>
-          }
-        } @else {
-          <p class="text-sm text-tertiary">No datasets in the active project yet.</p>
-        }
-      </div>
-    </div>
+    <app-chart-card
+      title="Top 10 highest average risk"
+      subtitle="Real average risk, this dataset's own regions"
+      [options]="topRiskOption()"
+      [isEmpty]="!topRiskRegions.length"
+      emptyMessage="No region nodes found for this dataset."
+      [height]="260"
+    ></app-chart-card>
+    <app-chart-card
+      title="Dataset status breakdown"
+      subtitle="Real dataset status share, active project"
+      [options]="statusDonutOption()"
+      [isEmpty]="!datasetStatusBreakdown.length"
+      emptyMessage="No datasets in the active project yet."
+      [height]="260"
+    ></app-chart-card>
   </div>
 
   <div class="panel">

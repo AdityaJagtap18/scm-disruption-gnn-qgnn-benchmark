@@ -6,6 +6,8 @@ import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { SmeService } from '../../core/api/sme.service';
 import { DatasetVersionDto, PlantsLogisticsSummaryDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption, rankedBarOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Plants & Logistics" (was an inline SVG
@@ -27,7 +29,7 @@ import { DatasetVersionDto, PlantsLogisticsSummaryDto, ProjectDto } from '../../
 @Component({
   selector: 'app-plants-logistics',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './plants-logistics.component.html',
 })
 export class PlantsLogisticsComponent implements OnInit {
@@ -119,5 +121,20 @@ export class PlantsLogisticsComponent implements OnInit {
     }
     const total = plants.length || 1;
     return [...counts.entries()].map(([regionId, count]) => ({ regionId, count, fraction: count / total }));
+  }
+
+  regionDonutOption() {
+    return donutOption(this.regionCounts.map((r) => ({ name: r.regionId, value: r.count })));
+  }
+
+  rankingHeight(): number {
+    return Math.max(160, this.sortedByProduction.length * 28);
+  }
+
+  productionBarOption() {
+    return rankedBarOption(
+      this.sortedByProduction.map((p) => ({ label: p.plantId, value: p.totalRealProduction ?? 0 })),
+      { highlightTop: true },
+    );
   }
 }

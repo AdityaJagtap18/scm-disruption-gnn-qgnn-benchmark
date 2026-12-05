@@ -6,6 +6,8 @@ import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Dataset Selection" (was mock-only, hardcoded
@@ -30,7 +32,7 @@ import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
 @Component({
   selector: 'app-dataset-selection',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './dataset-selection.component.html',
 })
 export class DatasetSelectionComponent implements OnInit {
@@ -91,6 +93,10 @@ export class DatasetSelectionComponent implements OnInit {
     for (const d of datasets) counts.set(d.status, (counts.get(d.status) ?? 0) + 1);
     const total = datasets.length || 1;
     return [...counts.entries()].map(([status, count]) => ({ status, count, fraction: count / total }));
+  }
+
+  statusDonutOption() {
+    return donutOption(this.statusBreakdown.map((s) => ({ name: s.status, value: s.count })));
   }
 
   get filteredDatasets(): DatasetVersionDto[] {

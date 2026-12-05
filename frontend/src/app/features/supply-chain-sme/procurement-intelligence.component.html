@@ -43,17 +43,13 @@
     <div class="stat-card"><div class="stat-label">Overall real fulfillment rate</div><div class="stat-value">{{ s.overallFulfillmentRate !== null ? (s.overallFulfillmentRate * 100 | number:'1.1-1') + '%' : '—' }}</div></div>
   </div>
 
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Lowest real fulfillment rate — top 15 suppliers</div></div>
-    <div class="panel-body">
-      @for (r of worstFulfillment; track r.supplierId) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:90px;">{{ r.supplierId }}</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="(r.fulfillmentRate ?? 0) * 100"></div></div>
-          <span class="reduced-state-val">{{ (r.fulfillmentRate ?? 0) * 100 | number:'1.1-1' }}%</span>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Lowest fulfillment rate"
+      subtitle="Real fulfillment rate, 15 worst suppliers"
+      [options]="worstFulfillmentOption()"
+      [height]="280"
+    ></app-chart-card>
   </div>
 
   <div class="panel">

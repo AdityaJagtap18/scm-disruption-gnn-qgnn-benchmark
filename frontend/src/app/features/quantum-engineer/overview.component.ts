@@ -10,6 +10,8 @@ import {
   QuantumHistoricalRunDto,
   QuantumResearchSummaryDto,
 } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption, rankedBarOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of the Quantum Engineer "Overview" (was mock-only
@@ -58,7 +60,7 @@ import {
 @Component({
   selector: 'app-quantum-overview',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ChartCardComponent],
   templateUrl: './overview.component.html',
 })
 export class QuantumOverviewComponent implements OnInit {
@@ -142,6 +144,14 @@ export class QuantumOverviewComponent implements OnInit {
 
   get maxPrAucByArm(): number {
     return Math.max(...this.prAucByQuantumArm.map((a) => a.mean), 0.001);
+  }
+
+  encodingDonutOption() {
+    return donutOption(this.encodingDistribution.map((e) => ({ name: e.encoding, value: e.count })));
+  }
+
+  prAucByArmOption() {
+    return rankedBarOption(this.prAucByQuantumArm.map((a) => ({ label: a.arm, value: a.mean })));
   }
 
   /** Real PennyLane `lightning.gpu` availability -- the quantum

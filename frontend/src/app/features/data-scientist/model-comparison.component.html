@@ -32,17 +32,13 @@
 </div>
 
 @if (allWithPrAuc.length) {
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Real test PR-AUC across all completed experiments</div></div>
-    <div class="panel-body">
-      @for (r of allWithPrAuc; track r.model.id) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:140px;" [title]="r.model.id">{{ r.model.architecture }} ({{ r.model.id.slice(0, 8) }})</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="(r.prAuc / maxPrAuc) * 100"></div></div>
-          <span class="reduced-state-val">{{ r.prAuc | number:'1.3-3' }}</span>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Model ranking by test PR-AUC"
+      subtitle="Real test PR-AUC across all completed experiments"
+      [options]="prAucRankingOption()"
+      [height]="rankingHeight()"
+    ></app-chart-card>
   </div>
 }
 

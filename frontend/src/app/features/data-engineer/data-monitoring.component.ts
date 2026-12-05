@@ -5,6 +5,9 @@ import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { stackedBarOption } from '../../shared/viz/chart-builders';
+import { getChartPalette } from '../../shared/viz/chart-theme';
 
 interface MonitoringRow {
   dataset: DatasetVersionDto;
@@ -30,7 +33,7 @@ interface MonitoringRow {
 @Component({
   selector: 'app-data-monitoring',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './data-monitoring.component.html',
 })
 export class DataMonitoringComponent implements OnInit {
@@ -78,6 +81,16 @@ export class DataMonitoringComponent implements OnInit {
       mk('Single-source concentration', singleSource, (r) => r.singleSourceViolations === 0),
     ].filter((c) => c.total > 0);
   });
+
+  checkPassRateOption() {
+    const rates = this.checkPassRates();
+    const categories = rates.map((c) => c.name);
+    const p = getChartPalette();
+    return stackedBarOption(categories, [
+      { name: 'Passed', data: rates.map((c) => c.passed), color: p.success },
+      { name: 'Failed', data: rates.map((c) => c.total - c.passed), color: p.danger },
+    ]);
+  }
 
   constructor(
     private projectService: ProjectService,

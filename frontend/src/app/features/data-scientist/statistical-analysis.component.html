@@ -32,21 +32,13 @@
 </div>
 
 @if (seedGroups().length) {
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Real PR-AUC range per group (min–mean–max, axis 0–1)</div></div>
-    <div class="panel-body">
-      @for (g of seedGroups(); track g.architecture + g.benchmarkDatasetId) {
-        <div style="margin-bottom:var(--space-3);">
-          <div class="text-xs text-tertiary font-mono" style="margin-bottom:2px;">{{ g.architecture }} · {{ g.benchmarkDatasetId }} (n={{ g.seeds.length }})</div>
-          <div style="position:relative; height:10px; background:var(--n-100, #f1f5f9); border-radius:var(--radius-full);">
-            <div style="position:absolute; top:0; bottom:0; background:var(--accent-200, #bfdbfe); border-radius:var(--radius-full);"
-                 [style.left.%]="g.min * 100" [style.width.%]="(g.max - g.min) * 100"></div>
-            <div style="position:absolute; top:-3px; width:2px; height:16px; background:var(--accent-600, #2563eb);" [style.left.%]="g.mean * 100"></div>
-          </div>
-          <div class="row" style="justify-content:space-between;"><span class="text-xs font-mono text-tertiary">{{ g.min | number:'1.3-3' }}</span><span class="text-xs font-mono">mean {{ g.mean | number:'1.3-3' }}</span><span class="text-xs font-mono text-tertiary">{{ g.max | number:'1.3-3' }}</span></div>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="PR-AUC distribution per group"
+      subtitle="Real min/quartiles/max across each group's own seeds (axis 0–1)"
+      [options]="prAucBoxplotOption()"
+      [height]="260"
+    ></app-chart-card>
   </div>
 }
 

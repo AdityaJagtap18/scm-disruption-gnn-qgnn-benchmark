@@ -7,6 +7,8 @@ import { BenchmarkService } from '../../core/api/benchmark.service';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { lollipopOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of the "Architecture Studio" page (mock-only in
@@ -34,7 +36,7 @@ import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/model
 @Component({
   selector: 'app-train-model',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './train-model.component.html',
 })
 export class TrainModelComponent implements OnInit {
@@ -181,6 +183,17 @@ export class TrainModelComponent implements OnInit {
 
   get maxPrAuc(): number {
     return Math.max(...this.modelsWithPrAuc.map((r) => r.prAuc), 0.001);
+  }
+
+  rankingHeight(): number {
+    return Math.max(160, this.modelsWithPrAuc.length * 32);
+  }
+
+  prAucRankingOption() {
+    return lollipopOption(
+      this.modelsWithPrAuc.map((r) => ({ label: `${r.model.architecture} · ${r.model.benchmarkDatasetId}`, value: r.prAuc })),
+      { valueFormatter: (v) => v.toFixed(3) },
+    );
   }
 
   get layerIndices(): number[] {

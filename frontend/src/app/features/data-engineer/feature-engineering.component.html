@@ -69,12 +69,10 @@
         </select>
       </div>
       <div class="panel-body">
-        @for (b of histogram; track b.range) {
-          <div class="reduced-state-row">
-            <span class="reduced-state-label" style="width:120px;">{{ b.range }}</span>
-            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="(b.fraction / maxHistogramFraction) * 100"></div></div>
-            <span class="reduced-state-val">{{ b.count }}</span>
-          </div>
+        @if (histogram.length) {
+          <div echarts [options]="histogramChartOption()" style="height:260px;"></div>
+        } @else {
+          <p class="text-sm text-tertiary">No numeric values to bucket for this column.</p>
         }
       </div>
     </div>

@@ -49,17 +49,13 @@
     <div class="stat-card"><div class="stat-label">Demand forecast</div><div class="stat-value text-tertiary" style="font-size:14px;">Not available (0)</div></div>
   </div>
 
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Material category distribution (real)</div></div>
-    <div class="panel-body">
-      @for (c of categoryDistribution; track c.category) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:110px;">{{ c.category }}</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="c.fraction * 100"></div></div>
-          <span class="reduced-state-val">{{ c.count }} ({{ (c.fraction * 100) | number:'1.0-0' }}%)</span>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Material category distribution"
+      subtitle="Real share of materials by category"
+      [options]="categoryDonutOption()"
+      [height]="240"
+    ></app-chart-card>
   </div>
 
   <div class="panel" style="margin-bottom:var(--space-5);">

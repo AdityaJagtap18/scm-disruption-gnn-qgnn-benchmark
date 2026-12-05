@@ -5,6 +5,8 @@ import { catchError, of } from 'rxjs';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ModelDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Model Registry" (was mock-only client-side
@@ -34,7 +36,7 @@ import { ModelDto, ProjectDto } from '../../core/models/models';
 @Component({
   selector: 'app-model-registry',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './model-registry.component.html',
 })
 export class ModelRegistryComponent implements OnInit {
@@ -99,6 +101,10 @@ export class ModelRegistryComponent implements OnInit {
     for (const m of models) counts.set(m.stage, (counts.get(m.stage) ?? 0) + 1);
     const total = models.length || 1;
     return [...counts.entries()].map(([stage, count]) => ({ stage, count, fraction: count / total }));
+  }
+
+  stageDonutOption() {
+    return donutOption(this.stageBreakdown.map((s) => ({ name: s.stage, value: s.count })));
   }
 
   get publishedCount(): number {

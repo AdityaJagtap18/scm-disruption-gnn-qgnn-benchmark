@@ -7,6 +7,8 @@ import { JobService } from '../../core/api/job.service';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { JobDto, ModelDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { lineChartOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Training Monitor" (was mock-only in
@@ -27,7 +29,7 @@ import { JobDto, ModelDto, ProjectDto } from '../../core/models/models';
 @Component({
   selector: 'app-training-monitor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './training-monitor.component.html',
 })
 export class TrainingMonitorComponent implements OnInit, OnDestroy {
@@ -40,6 +42,12 @@ export class TrainingMonitorComponent implements OnInit, OnDestroy {
   readonly selectedJob = signal<JobDto | null>(null);
   readonly connectionState = signal<'idle' | 'connecting' | 'open' | 'closed' | 'error'>('idle');
   readonly eventLog = signal<{ at: string; status: string; progressPct: number }[]>([]);
+
+  progressLineOption() {
+    return lineChartOption([
+      { name: 'Progress %', area: true, data: this.eventLog().map((e) => ({ x: e.at, y: e.progressPct })) },
+    ]);
+  }
 
   selectedProjectId = '';
   selectedModelId = '';

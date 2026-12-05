@@ -5,6 +5,9 @@ import { catchError, of } from 'rxjs';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ModelDto, ProjectDto } from '../../core/models/models';
+import { NgxEchartsDirective } from 'ngx-echarts';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { groupedBarOption, heatmapOption } from '../../shared/viz/chart-builders';
 
 interface SplitMetrics {
   pr_auc?: number | null;
@@ -39,7 +42,7 @@ interface SplitMetrics {
 @Component({
   selector: 'app-evaluation-studio',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NgxEchartsDirective, ChartCardComponent],
   templateUrl: './evaluation-studio.component.html',
 })
 export class EvaluationStudioComponent implements OnInit {
@@ -110,19 +113,6 @@ export class EvaluationStudioComponent implements OnInit {
     ];
   }
 
-  /** Real 2x2 grid cells (predicted x actual), each shaded by its real
-   * share of the real total -- a real confusion-matrix grid, not a
-   * fabricated heatmap. */
-  confusionGrid(cm: { tp: number; fp: number; fn: number; tn: number } | undefined): { label: string; value: number; intensity: number }[] {
-    if (!cm) return [];
-    const total = cm.tp + cm.fp + cm.fn + cm.tn || 1;
-    return [
-      { label: 'Predicted positive, actual positive (TP)', value: cm.tp, intensity: cm.tp / total },
-      { label: 'Predicted positive, actual negative (FP)', value: cm.fp, intensity: cm.fp / total },
-      { label: 'Predicted negative, actual positive (FN)', value: cm.fn, intensity: cm.fn / total },
-      { label: 'Predicted negative, actual negative (TN)', value: cm.tn, intensity: cm.tn / total },
-    ];
-  }
 
   /** Real test-vs-validation comparison for the 3 metrics both splits
    * always have -- PR-AUC/ROC-AUC can be undefined for a degenerate
@@ -136,6 +126,28 @@ export class EvaluationStudioComponent implements OnInit {
     if (test.roc_auc != null && val.roc_auc != null) rows.push({ metric: 'ROC-AUC', test: test.roc_auc, validation: val.roc_auc });
     if (test.f1 != null && val.f1 != null) rows.push({ metric: 'F1', test: test.f1, validation: val.f1 });
     return rows;
+  }
+
+  splitComparisonOption() {
+    const rows = this.splitComparison;
+    return groupedBarOption(
+      rows.map((r) => r.metric),
+      [
+        { name: 'test', data: rows.map((r) => r.test) },
+        { name: 'validation', data: rows.map((r) => r.validation) },
+      ],
+      { yMax: 1, valueFormatter: (v: number) => v.toFixed(3) },
+    );
+  }
+
+  confusionHeatmapOption(cm: { tp: number; fp: number; fn: number; tn: number } | undefined) {
+    if (!cm) return {};
+    return heatmapOption(['Predicted negative', 'Predicted positive'], ['Actual negative', 'Actual positive'], [
+      { x: 1, y: 1, value: cm.tp },
+      { x: 1, y: 0, value: cm.fp },
+      { x: 0, y: 1, value: cm.fn },
+      { x: 0, y: 0, value: cm.tn },
+    ]);
   }
 
   exportReport(): void {

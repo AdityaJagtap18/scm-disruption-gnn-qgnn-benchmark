@@ -5,6 +5,8 @@ import { catchError, of } from 'rxjs';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ModelDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { lollipopOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Model Comparison" (was mock-only in
@@ -22,7 +24,7 @@ import { ModelDto, ProjectDto } from '../../core/models/models';
 @Component({
   selector: 'app-model-comparison',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './model-comparison.component.html',
 })
 export class ModelComparisonComponent implements OnInit {
@@ -110,5 +112,16 @@ export class ModelComparisonComponent implements OnInit {
 
   get maxPrAuc(): number {
     return Math.max(...this.allWithPrAuc.map((r) => r.prAuc), 0.001);
+  }
+
+  rankingHeight(): number {
+    return Math.max(160, this.allWithPrAuc.length * 32);
+  }
+
+  prAucRankingOption() {
+    return lollipopOption(
+      this.allWithPrAuc.map((r) => ({ label: `${r.model.architecture} (${r.model.id.slice(0, 8)})`, value: r.prAuc })),
+      { valueFormatter: (v) => v.toFixed(3) },
+    );
   }
 }

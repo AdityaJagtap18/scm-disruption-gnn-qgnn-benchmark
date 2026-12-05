@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 import { QuantumService } from '../../core/api/quantum.service';
 import { ClassicalVsQuantumReportDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { groupedBarOption } from '../../shared/viz/chart-builders';
+import { getChartPalette } from '../../shared/viz/chart-theme';
 
 /**
  * Real implementation of "Experiment Comparison" (was a fixture-backed
@@ -31,7 +34,7 @@ import { ClassicalVsQuantumReportDto } from '../../core/models/models';
 @Component({
   selector: 'app-experiment-comparison',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './experiment-comparison.component.html',
 })
 export class ExperimentComparisonComponent implements OnInit {
@@ -84,5 +87,18 @@ export class ExperimentComparisonComponent implements OnInit {
         maxVal,
       }))
       .filter((r) => !Number.isNaN(r.classical) && !Number.isNaN(r.quantum));
+  }
+
+  prAucComparisonOption() {
+    const rows = this.prAucChartRows;
+    const p = getChartPalette();
+    return groupedBarOption(
+      rows.map((r) => r.label),
+      [
+        { name: 'Classical', data: rows.map((r) => r.classical), color: p.neutral },
+        { name: 'Quantum', data: rows.map((r) => r.quantum), color: p.primary },
+      ],
+      { valueFormatter: (v) => v.toFixed(3) },
+    );
   }
 }

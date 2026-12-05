@@ -7,6 +7,8 @@ import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { SmeService } from '../../core/api/sme.service';
 import { DatasetVersionDto, ModelDto, PredictSupplierRiskDto, ProjectDto, SupplierSummaryRow } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { rankedBarOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Supplier Intelligence" (was a fake Chart.js
@@ -35,7 +37,7 @@ import { DatasetVersionDto, ModelDto, PredictSupplierRiskDto, ProjectDto, Suppli
 @Component({
   selector: 'app-supplier-intelligence',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './supplier-intelligence.component.html',
 })
 export class SupplierIntelligenceComponent implements OnInit {
@@ -160,6 +162,13 @@ export class SupplierIntelligenceComponent implements OnInit {
       .filter((s) => s.capacity != null)
       .sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))
       .slice(0, 10);
+  }
+
+  topCapacityOption() {
+    return rankedBarOption(
+      this.topByCapacity.map((s) => ({ label: s.supplierId, value: s.capacity ?? 0 })),
+      { highlightTop: true },
+    );
   }
 
   get maxCapacity(): number {

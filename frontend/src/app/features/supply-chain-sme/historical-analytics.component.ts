@@ -5,6 +5,8 @@ import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { lineChartOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Historical Analytics" (was a fake Chart.js
@@ -25,7 +27,7 @@ import { DatasetVersionDto, ProjectDto } from '../../core/models/models';
 @Component({
   selector: 'app-historical-analytics',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './historical-analytics.component.html',
 })
 export class HistoricalAnalyticsComponent implements OnInit {
@@ -78,6 +80,12 @@ export class HistoricalAnalyticsComponent implements OnInit {
 
   get chronological(): DatasetVersionDto[] {
     return [...this.datasets()].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  }
+
+  nodeCountLineOption() {
+    return lineChartOption([
+      { name: 'Node count', area: true, data: this.chronological.map((d) => ({ x: new Date(d.createdAt).toLocaleDateString(), y: d.nodeCount ?? 0 })) },
+    ]);
   }
 
   get maxNodeCount(): number {

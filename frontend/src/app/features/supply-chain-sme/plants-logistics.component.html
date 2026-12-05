@@ -48,30 +48,22 @@
     <div class="stat-card"><div class="stat-label">Geographic map</div><div class="stat-value text-tertiary" style="font-size:14px;">Not available (0)</div></div>
   </div>
 
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Plants by region (real)</div></div>
-    <div class="panel-body">
-      @for (r of regionCounts; track r.regionId) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:90px;">{{ r.regionId }}</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="r.fraction * 100"></div></div>
-          <span class="reduced-state-val">{{ r.count }}</span>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Plants by region"
+      subtitle="Real plant count per region"
+      [options]="regionDonutOption()"
+      [height]="240"
+    ></app-chart-card>
   </div>
 
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Total real production by plant</div></div>
-    <div class="panel-body">
-      @for (p of sortedByProduction; track p.plantId) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:90px;">{{ p.plantId }}</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="((p.totalRealProduction ?? 0) / maxProduction) * 100"></div></div>
-          <span class="reduced-state-val">{{ p.totalRealProduction !== null ? (p.totalRealProduction | number:'1.0-0') : '—' }}</span>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Total production by plant"
+      subtitle="Real total production, ranked"
+      [options]="productionBarOption()"
+      [height]="rankingHeight()"
+    ></app-chart-card>
   </div>
 
   <div class="panel">

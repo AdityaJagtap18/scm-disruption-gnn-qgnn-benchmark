@@ -33,18 +33,13 @@
     <div class="stat-card"><div class="stat-label"><i data-lucide="atom"></i>Qubit range</div><div class="stat-value">{{ qubitRange }}</div></div>
   </div>
 
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Encoding distribution across these runs</div></div>
-    <div class="panel-body">
-      @for (e of encodingDistribution; track e.encoding) {
-        <div class="reduced-state-row" [title]="e.encoding">
-          <span class="reduced-state-label" style="width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ e.shortLabel }}</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="e.fraction * 100"></div></div>
-          <span class="reduced-state-val">{{ e.count }} ({{ (e.fraction * 100) | number:'1.0-0' }}%)</span>
-        </div>
-      }
-      <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">Hover a row for the full real encoding description (different wording is a genuinely different real config, not collapsed).</p>
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Encoding distribution"
+      subtitle="Real share across these runs — hover a slice for the exact count"
+      [options]="encodingDonutOption()"
+      [height]="240"
+    ></app-chart-card>
   </div>
 }
 

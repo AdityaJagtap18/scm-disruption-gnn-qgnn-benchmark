@@ -73,17 +73,13 @@
 </div>
 
 @if (eventLog().length > 1) {
-  <div class="panel" style="margin-bottom:var(--space-5);">
-    <div class="panel-header"><div class="section-title">Progress over time (real, this session's SSE events)</div></div>
-    <div class="panel-body">
-      @for (e of eventLog(); track $index) {
-        <div class="reduced-state-row">
-          <span class="reduced-state-label" style="width:90px;">{{ e.at }}</span>
-          <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="e.progressPct"></div></div>
-          <span class="reduced-state-val">{{ e.progressPct }}% ({{ e.status }})</span>
-        </div>
-      }
-    </div>
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Progress over time"
+      subtitle="Real SSE progress events received this session"
+      [options]="progressLineOption()"
+      [height]="220"
+    ></app-chart-card>
   </div>
 }
 

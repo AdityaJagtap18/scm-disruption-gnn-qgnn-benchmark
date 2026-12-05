@@ -3,6 +3,8 @@ import { Component, OnInit, signal } from '@angular/core';
 import { catchError, of } from 'rxjs';
 import { QuantumService } from '../../core/api/quantum.service';
 import { QuantumHistoricalRunDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Execution Manager" (was an in-memory fake job
@@ -28,7 +30,7 @@ import { QuantumHistoricalRunDto } from '../../core/models/models';
 @Component({
   selector: 'app-execution-manager',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ChartCardComponent],
   templateUrl: './execution-manager.component.html',
 })
 export class ExecutionManagerComponent implements OnInit {
@@ -88,5 +90,9 @@ export class ExecutionManagerComponent implements OnInit {
       count,
       fraction: count / total,
     }));
+  }
+
+  encodingDonutOption() {
+    return donutOption(this.encodingDistribution.map((e) => ({ name: e.shortLabel, value: e.count })));
   }
 }

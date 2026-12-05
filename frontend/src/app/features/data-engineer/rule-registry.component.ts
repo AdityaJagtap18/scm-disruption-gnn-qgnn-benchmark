@@ -7,6 +7,8 @@ import { ExplainabilityService } from '../../core/api/explainability.service';
 import { ProjectService } from '../../core/api/project.service';
 import { DatasetVersionDto, ProjectDto, RuleNodeDto } from '../../core/models/models';
 import { RULE_TABLES, TableSection } from './rule-tables.data';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { rankedBarOption } from '../../shared/viz/chart-builders';
 
 const SECTION_LABELS: Record<string, string> = {
   node_generation: 'A. Node Generation',
@@ -34,7 +36,7 @@ const SECTION_ORDER = Object.keys(SECTION_LABELS);
 @Component({
   selector: 'app-rule-registry',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './rule-registry.component.html',
 })
 export class RuleRegistryComponent implements OnInit {
@@ -86,6 +88,13 @@ export class RuleRegistryComponent implements OnInit {
       fraction: (counts.get(category) ?? 0) / total,
     }));
   });
+
+  categoryBarOption() {
+    return rankedBarOption(
+      this.categoryBreakdown().map((c) => ({ label: c.label, value: c.count })),
+      { highlightTop: true },
+    );
+  }
 
   readonly configurableCount = computed(() => this.nodes().filter((n) => n.configurable).length);
   readonly topLevelCount = computed(() => this.nodes().filter((n) => !n.parentId).length);

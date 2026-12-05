@@ -29,18 +29,12 @@
       <div class="stat-card"><div class="stat-label">Total models</div><div class="stat-value">{{ models().length }}</div></div>
       <div class="stat-card"><div class="stat-label">Embeddings published</div><div class="stat-value">{{ publishedCount }}</div></div>
     </div>
-    <div class="panel" style="margin:0;">
-      <div class="panel-header"><div class="section-title">Stage breakdown (real)</div></div>
-      <div class="panel-body">
-        @for (s of stageBreakdown; track s.stage) {
-          <div class="reduced-state-row">
-            <span class="reduced-state-label" style="width:90px;">{{ s.stage }}</span>
-            <div class="reduced-state-track"><div class="reduced-state-fill" [style.width.%]="s.fraction * 100"></div></div>
-            <span class="reduced-state-val">{{ s.count }}</span>
-          </div>
-        }
-      </div>
-    </div>
+    <app-chart-card
+      title="Stage breakdown"
+      subtitle="Real model lifecycle stage share, this project"
+      [options]="stageDonutOption()"
+      [height]="220"
+    ></app-chart-card>
   </div>
 }
 

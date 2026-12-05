@@ -6,6 +6,8 @@ import { BenchmarkService } from '../../core/api/benchmark.service';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/models';
+import { NgxEchartsDirective } from 'ngx-echarts';
+import { scatterOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Hyperparameter Optimization" (was mock-only in
@@ -32,7 +34,7 @@ import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/model
 @Component({
   selector: 'app-hyperparameter-optimization',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NgxEchartsDirective],
   templateUrl: './hyperparameter-optimization.component.html',
 })
 export class HyperparameterOptimizationComponent implements OnInit {
@@ -93,24 +95,21 @@ export class HyperparameterOptimizationComponent implements OnInit {
     return (m.metrics as any)?.test?.pr_auc ?? null;
   }
 
-  get scatterPoints(): { cx: number; cy: number; label: string }[] {
-    const points = this.models()
+  get scatterPoints(): { hiddenDim: number; prAuc: number; label: string }[] {
+    return this.models()
       .map((m) => {
         const hiddenDim = (m.hyperparameters as any)?.hidden_dim;
         const prAuc = this.prAuc(m);
         return typeof hiddenDim === 'number' && prAuc !== null ? { hiddenDim, prAuc, label: `${m.architecture} (h=${hiddenDim}): ${prAuc.toFixed(3)}` } : null;
       })
       .filter((p): p is { hiddenDim: number; prAuc: number; label: string } => p !== null);
-    if (!points.length) return [];
-    const dims = points.map((p) => p.hiddenDim);
-    const minDim = Math.min(...dims), maxDim = Math.max(...dims);
-    const rangeDim = maxDim - minDim || 1;
-    const pad = 24, size = 280;
-    return points.map((p) => ({
-      cx: pad + ((p.hiddenDim - minDim) / rangeDim) * (size - 2 * pad),
-      cy: pad + (1 - p.prAuc) * (size - 2 * pad),
-      label: p.label,
-    }));
+  }
+
+  scatterChartOption() {
+    return scatterOption(
+      this.scatterPoints.map((p) => ({ x: p.hiddenDim, y: p.prAuc, label: p.label })),
+      { xName: 'hidden_dim', yName: 'test PR-AUC', yMax: 1 },
+    );
   }
 
   submitConfiguration(): void {

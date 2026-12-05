@@ -6,6 +6,8 @@ import { BenchmarkService } from '../../core/api/benchmark.service';
 import { ModelService } from '../../core/api/model.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/models';
+import { ChartCardComponent } from '../../shared/viz/chart-card.component';
+import { donutOption } from '../../shared/viz/chart-builders';
 
 /**
  * Real implementation of "Experiment Manager" (was mock-only in
@@ -34,7 +36,7 @@ import { ModelArchitecture, ModelDto, ProjectDto } from '../../core/models/model
 @Component({
   selector: 'app-experiment-manager',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartCardComponent],
   templateUrl: './experiment-manager.component.html',
 })
 export class ExperimentManagerComponent implements OnInit {
@@ -144,6 +146,10 @@ export class ExperimentManagerComponent implements OnInit {
     for (const m of models) counts.set(m.status, (counts.get(m.status) ?? 0) + 1);
     const total = models.length || 1;
     return [...counts.entries()].map(([status, count]) => ({ status, count, fraction: count / total }));
+  }
+
+  statusDonutOption() {
+    return donutOption(this.statusBreakdown.map((s) => ({ name: s.status, value: s.count })));
   }
 
   get completedCount(): number {

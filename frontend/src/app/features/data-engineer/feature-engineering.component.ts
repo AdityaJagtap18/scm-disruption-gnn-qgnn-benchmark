@@ -5,6 +5,8 @@ import { catchError, of } from 'rxjs';
 import { DatasetService } from '../../core/api/dataset.service';
 import { ProjectService } from '../../core/api/project.service';
 import { ArtifactFileDto, CsvPreviewDto, DatasetVersionDto, ProjectDto } from '../../core/models/models';
+import { NgxEchartsDirective } from 'ngx-echarts';
+import { histogramOption } from '../../shared/viz/chart-builders';
 
 interface ColumnStats {
   name: string;
@@ -39,7 +41,7 @@ interface ColumnStats {
 @Component({
   selector: 'app-feature-engineering',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NgxEchartsDirective],
   templateUrl: './feature-engineering.component.html',
 })
 export class FeatureEngineeringComponent implements OnInit {
@@ -175,9 +177,14 @@ export class FeatureEngineeringComponent implements OnInit {
     }));
   }
 
-  get maxHistogramFraction(): number {
-    return Math.max(...this.histogram.map((b) => b.fraction), 0.001);
+  histogramChartOption() {
+    return histogramOption(
+      this.histogram.map((b) => b.range),
+      this.histogram.map((b) => b.count),
+      { xName: this.histogramColumn() },
+    );
   }
+
 
   toggleFeature(name: string): void {
     const set = new Set(this.selectedFeatures());
