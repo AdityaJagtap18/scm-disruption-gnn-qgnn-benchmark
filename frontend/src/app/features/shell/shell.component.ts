@@ -44,6 +44,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { label: 'Execution Manager', path: '/quantum-engineer/execution', icon: 'list-checks' },
     { label: 'Experiment Comparison', path: '/quantum-engineer/comparison', icon: 'git-compare' },
     { label: 'Seed Study', path: '/quantum-engineer/seed-study', icon: 'flask-conical' },
+    { label: 'Multi-Seed Comparison', path: '/quantum-engineer/multi-seed-comparison', icon: 'git-compare' },
     { label: 'Frameworks & Backends', path: '/quantum-engineer/frameworks', icon: 'plug' },
     { label: 'Metrics Dashboard', path: '/quantum-engineer/metrics', icon: 'bar-chart-3' },
     { label: 'Noise Analysis', path: '/quantum-engineer/noise', icon: 'alert-circle' },

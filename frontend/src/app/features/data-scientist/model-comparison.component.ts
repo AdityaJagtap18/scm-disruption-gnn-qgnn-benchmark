@@ -7,6 +7,7 @@ import { ProjectService } from '../../core/api/project.service';
 import { ModelDto, ProjectDto } from '../../core/models/models';
 import { ChartCardComponent } from '../../shared/viz/chart-card.component';
 import { lollipopOption } from '../../shared/viz/chart-builders';
+import { MultiSeedExperimentAnalysisComponent } from '../../shared/research/multi-seed-experiment-analysis.component';
 
 /**
  * Real implementation of "Model Comparison" (was mock-only in
@@ -24,7 +25,7 @@ import { lollipopOption } from '../../shared/viz/chart-builders';
 @Component({
   selector: 'app-model-comparison',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChartCardComponent],
+  imports: [CommonModule, FormsModule, ChartCardComponent, MultiSeedExperimentAnalysisComponent],
   templateUrl: './model-comparison.component.html',
 })
 export class ModelComparisonComponent implements OnInit {

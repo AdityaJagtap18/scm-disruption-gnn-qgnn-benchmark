@@ -201,6 +201,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/quantum-engineer/seed-study.component').then((m) => m.SeedStudyComponent),
       },
+      {
+        path: 'multi-seed-comparison',
+        loadComponent: () =>
+          import('./features/quantum-engineer/multi-seed-comparison.component').then((m) => m.MultiSeedComparisonComponent),
+      },
     ],
   },
   {

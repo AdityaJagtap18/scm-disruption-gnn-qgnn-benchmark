@@ -317,6 +317,85 @@ export interface SeedComparisonReportDto {
   note?: string;
 }
 
+export interface ResearchCoverageRowDto {
+  architecture: string;
+  configuration: string;
+  seeds_found: number[];
+  seed_count: number;
+  missing_seeds: number[];
+  status: 'missing' | 'partial' | 'complete_30_seed';
+}
+
+export interface ResearchCoverageMatrixDto {
+  target_seed_range: [number, number];
+  rows: ResearchCoverageRowDto[];
+}
+
+export interface ResearchMultiSeedSummaryDto {
+  architecture: string;
+  configuration: string;
+  metric: string;
+  n: number;
+  mean: number | null;
+  std: number | null;
+  min: number | null;
+  max: number | null;
+  median: number | null;
+  ci95_low: number | null;
+  ci95_high: number | null;
+  missing_seeds: number[];
+  completeness: 'missing' | 'partial' | 'complete_30_seed';
+}
+
+export interface ResearchPerSeedValuesDto {
+  architecture: string;
+  configuration: string;
+  metric: string;
+  values: { seed: number; value: number }[];
+}
+
+export interface ResearchExperimentMetadataDto {
+  architecture: string;
+  configuration: string;
+  seed: number;
+  experiment_id: string;
+  run_directory: string;
+  execution_status: string;
+  evaluation_metrics?: Record<string, number>;
+  quantum_encoding_method?: string;
+  qubit_count?: number;
+  circuit_depth?: number;
+  entanglement_strategy?: string;
+}
+
+export interface ResearchSignificanceRowDto {
+  comparison: string;
+  metric: string;
+  n: string;
+  pairing: string;
+  kind: string;
+  mean_arm_a: string;
+  mean_arm_b: string;
+  mean_diff_b_minus_a: string;
+  ttest_statistic: string;
+  raw_p_ttest: string;
+  wilcoxon_statistic: string;
+  raw_p_wilcoxon: string;
+  family: string;
+  family_size: string;
+  holm_adjusted_p_ttest: string;
+  holm_adjusted_p_wilcoxon: string;
+  bonferroni_adjusted_p_ttest: string;
+  bonferroni_adjusted_p_wilcoxon: string;
+  [key: string]: string | undefined;
+}
+
+export interface ResearchSignificanceTableDto {
+  rows: ResearchSignificanceRowDto[];
+  source?: string;
+  note?: string;
+}
+
 export interface PublishedEmbeddingDto {
   modelId: string;
   projectId: string;

@@ -194,6 +194,44 @@ public class PythonRuntimeClient {
                 .body(new ParameterizedTypeReference<Map<String, Object>>() {});
     }
 
+    public Map<String, Object> getResearchCoverage() {
+        return restClient.get()
+                .uri("/api/internal/v1/research/coverage")
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    public Map<String, Object> getResearchMultiSeedSummary(String architecture, String configuration, String metric) {
+        return restClient.get()
+                .uri("/api/internal/v1/research/summary?architecture={architecture}&configuration={configuration}&metric={metric}",
+                        architecture, configuration, metric)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    public Map<String, Object> getResearchPerSeedValues(String architecture, String configuration, String metric) {
+        return restClient.get()
+                .uri("/api/internal/v1/research/seeds?architecture={architecture}&configuration={configuration}&metric={metric}",
+                        architecture, configuration, metric)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    public Map<String, Object> getResearchExperimentMetadata(String architecture, String configuration, int seed) {
+        return restClient.get()
+                .uri("/api/internal/v1/research/metadata?architecture={architecture}&configuration={configuration}&seed={seed}",
+                        architecture, configuration, seed)
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
+    public Map<String, Object> getResearchSignificanceTable() {
+        return restClient.get()
+                .uri("/api/internal/v1/research/significance")
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+    }
+
     public Map<String, Object> projectEmbeddingsTo2d(String embeddingsPath) {
         Map<String, Object> body = Map.of("embeddings_path", embeddingsPath);
         return restClient.post()

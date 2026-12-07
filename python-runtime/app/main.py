@@ -25,6 +25,13 @@ from app.adapters.quantum_research_adapter import (
     get_seed_level_comparison,
     list_historical_runs,
 )
+from app.adapters.research_experiments_adapter import (
+    get_coverage_matrix,
+    get_experiment_metadata,
+    get_multi_seed_summary,
+    get_per_seed_values,
+    get_significance_table,
+)
 from app.adapters.sme_adapter import SmeAdapterError, get_regional_risk_table
 from app.workers.celery_app import celery_app
 from app.workers.tasks import generate_dataset_task, train_gnn_task
@@ -181,6 +188,34 @@ def transpile_gates_endpoint(request: TranspileRequest):
 @app.get("/api/internal/v1/quantum/research-summary", dependencies=[Depends(require_internal_api_key)])
 def research_summary_endpoint():
     return get_research_summary()
+
+
+@app.get("/api/internal/v1/research/coverage", dependencies=[Depends(require_internal_api_key)])
+def research_coverage_endpoint():
+    return get_coverage_matrix()
+
+
+@app.get("/api/internal/v1/research/summary", dependencies=[Depends(require_internal_api_key)])
+def research_summary_multi_seed_endpoint(architecture: str, configuration: str, metric: str = "pr_auc"):
+    return get_multi_seed_summary(architecture, configuration, metric)
+
+
+@app.get("/api/internal/v1/research/seeds", dependencies=[Depends(require_internal_api_key)])
+def research_per_seed_endpoint(architecture: str, configuration: str, metric: str = "pr_auc"):
+    return get_per_seed_values(architecture, configuration, metric)
+
+
+@app.get("/api/internal/v1/research/metadata", dependencies=[Depends(require_internal_api_key)])
+def research_metadata_endpoint(architecture: str, configuration: str, seed: int):
+    metadata = get_experiment_metadata(architecture, configuration, seed)
+    if metadata is None:
+        raise HTTPException(status_code=404, detail="no experiment artifact found for this architecture/configuration/seed")
+    return metadata
+
+
+@app.get("/api/internal/v1/research/significance", dependencies=[Depends(require_internal_api_key)])
+def research_significance_endpoint():
+    return get_significance_table()
 
 
 @app.get("/api/internal/v1/quantum/historical-runs", dependencies=[Depends(require_internal_api_key)])

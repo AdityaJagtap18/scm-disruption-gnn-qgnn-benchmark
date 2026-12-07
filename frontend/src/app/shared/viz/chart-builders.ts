@@ -179,6 +179,87 @@ export function groupedBarOption(categories: string[], series: { name: string; d
   };
 }
 
+export interface ErrorBarGroupDatum {
+  mean: number;
+  std: number;
+  n: number;
+  min: number;
+  max: number;
+  ci95Low: number | null;
+  ci95High: number | null;
+}
+
+/**
+ * Grouped bar chart with std-dev error whiskers — the primary multi-seed
+ * comparison view. Deliberately shows the spread (never just the mean):
+ * each bar's tooltip carries mean/std/n/min/max/CI from the real per-seed
+ * sample passed in, and a custom 'errorbar' series draws the
+ * mean±std whisker on top of every bar.
+ */
+export function groupedBarWithErrorBarsOption(
+  categories: string[],
+  series: { name: string; data: (ErrorBarGroupDatum | null)[]; color?: string }[],
+): EChartsOption {
+  const p = getChartPalette();
+  const colorFor = (i: number) => series[i].color ?? p.categorical[i % p.categorical.length];
+  const groupCount = series.length;
+  const barSeries = series.map((s, i) => ({
+    name: s.name,
+    type: 'bar' as const,
+    data: s.data.map((d) => (d ? d.mean : null)),
+    itemStyle: { color: colorFor(i), borderRadius: [3, 3, 0, 0] as [number, number, number, number] },
+    barMaxWidth: 28,
+  }));
+  const errorSeries = series.map((s, i) => ({
+    name: `${s.name} (std dev)`,
+    type: 'custom' as const,
+    renderItem: (params: any, api: any) => {
+      const idx = params.dataIndex;
+      const d = s.data[idx];
+      if (!d || d.std === 0) return undefined as any;
+      const categoryCenter = api.coord([idx, d.mean]);
+      const barWidth = Math.max(6, api.size([1, 0])[0] / (groupCount + 1) - 4);
+      const groupOffset = (i - (groupCount - 1) / 2) * (barWidth + 4);
+      const x = categoryCenter[0] + groupOffset;
+      const yTop = api.coord([idx, d.mean + d.std])[1];
+      const yBottom = api.coord([idx, Math.max(0, d.mean - d.std)])[1];
+      const whisker = barWidth * 0.5;
+      return {
+        type: 'group',
+        children: [
+          { type: 'line', shape: { x1: x, y1: yTop, x2: x, y2: yBottom }, style: { stroke: p.textPrimary, lineWidth: 1.5 } },
+          { type: 'line', shape: { x1: x - whisker / 2, y1: yTop, x2: x + whisker / 2, y2: yTop }, style: { stroke: p.textPrimary, lineWidth: 1.5 } },
+          { type: 'line', shape: { x1: x - whisker / 2, y1: yBottom, x2: x + whisker / 2, y2: yBottom }, style: { stroke: p.textPrimary, lineWidth: 1.5 } },
+        ],
+      };
+    },
+    data: s.data.map((d) => (d ? d.mean : null)),
+    z: 10,
+    silent: true,
+  }));
+  return {
+    ...baseChartOption(),
+    grid: { left: 10, right: 16, top: 28, bottom: 10, containLabel: true },
+    legend: { top: 0, data: series.map((s) => s.name), textStyle: { color: p.textSecondary, fontSize: 11 } },
+    xAxis: { type: 'category', data: categories, axisLabel: { color: p.textPrimary, fontSize: 12 }, axisLine: { lineStyle: { color: p.gridLine } } },
+    yAxis: { type: 'value', min: 0, max: 1, splitLine: { lineStyle: { color: p.gridLine } }, axisLabel: { color: p.textTertiary } },
+    tooltip: {
+      ...baseChartOption().tooltip,
+      trigger: 'item',
+      formatter: (params: any) => {
+        const d = series[params.seriesIndex]?.data[params.dataIndex];
+        if (!d) return `${params.seriesName}<br/>no data`;
+        const ci = d.ci95Low !== null && d.ci95High !== null ? `${d.ci95Low.toFixed(3)} – ${d.ci95High.toFixed(3)}` : 'n/a';
+        return `${series[params.seriesIndex].name} · ${categories[params.dataIndex]}<br/>` +
+          `mean ${d.mean.toFixed(3)} ± ${d.std.toFixed(3)} (n=${d.n})<br/>` +
+          `min ${d.min.toFixed(3)} · max ${d.max.toFixed(3)}<br/>` +
+          `95% CI: ${ci}`;
+      },
+    },
+    series: [...barSeries, ...errorSeries],
+  };
+}
+
 /** Heatmap for a confusion matrix or a correlation matrix — real, proportional cell intensity. */
 export function heatmapOption(xLabels: string[], yLabels: string[], cells: { x: number; y: number; value: number }[], opts: { valueFormatter?: (v: number) => string; min?: number; max?: number } = {}): EChartsOption {
   const p = getChartPalette();
