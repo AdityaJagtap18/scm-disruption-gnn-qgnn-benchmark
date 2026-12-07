@@ -75,6 +75,15 @@ def test_get_capabilities_returns_real_schema():
     assert caps["live_hardware_execution_exists"] is False
 
 
+def test_get_capabilities_includes_execution_backend_targets():
+    caps = get_capabilities()
+    keys = {t["key"] for t in caps["execution_backend_targets"]}
+    assert keys == {"pennylane_default", "qiskit_aer", "cudaq", "qbraid"}
+    assert isinstance(caps["qbraid_installed"], bool)
+    pennylane_target = next(t for t in caps["execution_backend_targets"] if t["key"] == "pennylane_default")
+    assert pennylane_target["installed"] is True
+
+
 def test_get_circuit_gates_returns_real_decomposed_gate_list():
     gates = get_circuit_gates("angle", n_layers=1, ansatz="strongly_entangling")
     assert len(gates) > 0

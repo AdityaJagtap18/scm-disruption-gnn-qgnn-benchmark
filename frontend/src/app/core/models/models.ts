@@ -237,6 +237,8 @@ export interface QuantumCapabilitiesDto {
     };
   };
   cudaq_installed: boolean;
+  qbraid_installed: boolean;
+  execution_backend_targets: { key: string; label: string; package: string; installed: boolean; note: string }[];
   live_hardware_execution_exists: boolean;
   live_execution_note: string;
 }

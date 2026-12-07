@@ -35,6 +35,62 @@ def _cudaq_available() -> bool:
     return importlib.util.find_spec("cudaq") is not None
 
 
+def _qbraid_available() -> bool:
+    return importlib.util.find_spec("qbraid") is not None
+
+
+def _qiskit_available() -> bool:
+    return importlib.util.find_spec("qiskit") is not None
+
+
+def execution_backend_targets() -> list[dict]:
+    """Selector scaffold only -- lists every execution backend this
+    project has evaluated or uses, each with a real `importlib`-checked
+    `installed` flag (never a name-matched guess) so a client can build
+    a real "target backend" picker. Picking a target here does not run
+    anything: `run_quantum_experiment_task` (see `app/workers/tasks.py`)
+    accepts the same `backend` key and raises `NotImplementedError`
+    naming it, since no live circuit-execution engine exists yet
+    (tracked in docs/implementation/IMPLEMENTATION_STATUS.md). CUDA-Q
+    and qBraid were evaluated and are not recommended for adoption at
+    this project's circuit scale (see docs/results/
+    PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md and docs/qbraid/
+    FINAL_QBRAID_EVALUATION.md); they are listed for completeness, not
+    as a reversal of that finding."""
+    qiskit_installed = _qiskit_available()
+    sim_caps = quantum_simulator_device_capabilities()
+    return [
+        {
+            "key": "pennylane_default",
+            "label": "PennyLane default.qubit",
+            "package": "pennylane",
+            "installed": True,
+            "note": "This workspace's real training/circuit-metrics backend.",
+        },
+        {
+            "key": "qiskit_aer",
+            "label": "Qiskit + Qiskit-Aer",
+            "package": "qiskit, qiskit-aer",
+            "installed": qiskit_installed and sim_caps["qiskit_aer_cpu_available"],
+            "note": "Real transpilation/costing only (Circuit Optimization) -- never used for training.",
+        },
+        {
+            "key": "cudaq",
+            "label": "CUDA-Q",
+            "package": "cudaq",
+            "installed": _cudaq_available(),
+            "note": "Evaluated -- not adopted (no GPU advantage found at this project's circuit scale).",
+        },
+        {
+            "key": "qbraid",
+            "label": "qBraid",
+            "package": "qbraid",
+            "installed": _qbraid_available(),
+            "note": "Evaluated -- not adopted (cloud queueing overhead too high for this workload).",
+        },
+    ]
+
+
 def get_capabilities() -> dict:
     """Everything the Quantum Engineer workspace's configuration forms
     need, in one call. `reachable_via` on each ansatz says which real
@@ -81,6 +137,8 @@ def get_capabilities() -> dict:
             "quantum_simulator": quantum_simulator_device_capabilities(),
         },
         "cudaq_installed": _cudaq_available(),
+        "qbraid_installed": _qbraid_available(),
+        "execution_backend_targets": execution_backend_targets(),
         "live_hardware_execution_exists": False,
         "live_execution_note": (
             "No live circuit-execution engine exists anywhere in this platform -- "

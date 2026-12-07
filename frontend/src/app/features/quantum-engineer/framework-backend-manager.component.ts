@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 import { QuantumService } from '../../core/api/quantum.service';
 import { QuantumCapabilitiesDto } from '../../core/models/models';
@@ -22,13 +23,17 @@ interface FrameworkStatus {
  * statuses explicitly labeled "mock values" in the prototype's own
  * HTML comments).
  *
- * HONEST SCOPE: there is nothing to "connect" to or "select" as an
- * active backend -- no live backend selection exists because no live
- * execution exists anywhere in this platform (see Execution Manager).
- * The mockup's "Execution Settings" tab (default-target radio buttons,
- * fake per-framework "Online"/"Degraded" connection badges) is dropped
- * entirely, not kept as decoration -- there is no real default-target
- * setting and no real live connection check behind it. Frameworks are
+ * HONEST SCOPE: there is nothing to "connect" to as an active backend
+ * -- no live execution exists anywhere in this platform (see Execution
+ * Manager). The mockup's "Execution Settings" tab (fake per-framework
+ * "Online"/"Degraded" connection badges) is dropped entirely, not kept
+ * as decoration -- there is no real live connection check behind it.
+ * The "Target backend" picker below IS real but is explicitly labeled
+ * a selector scaffold: its options come from a real importlib-checked
+ * registry (execution_backend_targets, shared with
+ * run_quantum_experiment_task's `backend` kwarg), but picking one does
+ * not run anything, since no live execution engine exists yet.
+ * Frameworks are
  * real status sourced from real evaluation documents already on disk
  * (unchanged from before, now shown as a feature-checklist card
  * matching the mockup's visual style). Backends is NEW: a real,
@@ -40,12 +45,17 @@ interface FrameworkStatus {
 @Component({
   selector: 'app-framework-backend-manager',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './framework-backend-manager.component.html',
 })
 export class FrameworkBackendManagerComponent implements OnInit {
   readonly activeTab = signal<'frameworks' | 'backends'>('frameworks');
   readonly capabilities = signal<QuantumCapabilitiesDto | null>(null);
+  /** Selector scaffold only — see execution_backend_targets' own note and
+   * run_quantum_experiment_task's `backend` kwarg. Picking a value here
+   * does not execute anything; it only demonstrates which backend key
+   * a caller would pass once a live execution engine exists. */
+  readonly selectedBackendKey = signal<string>('pennylane_default');
 
   readonly frameworks: FrameworkStatus[] = [
     {
@@ -105,5 +115,9 @@ export class FrameworkBackendManagerComponent implements OnInit {
     const counts = encodings.map((e) => e.n_qubits);
     const min = Math.min(...counts), max = Math.max(...counts);
     return min === max ? `${min}` : `${min}–${max}`;
+  }
+
+  get selectedBackendTarget() {
+    return this.capabilities()?.execution_backend_targets?.find((t) => t.key === this.selectedBackendKey()) ?? null;
   }
 }

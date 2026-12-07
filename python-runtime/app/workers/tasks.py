@@ -44,9 +44,30 @@ def train_gnn_task(self, dataset_id: str, architecture: str, seed: int, model_la
 
 
 @celery_app.task(name="app.workers.tasks.run_quantum_experiment_task")
-def run_quantum_experiment_task(*args, **kwargs):
+def run_quantum_experiment_task(*args, backend: str = "pennylane_default", **kwargs):
     """NOT YET IMPLEMENTED in this increment. See
     docs/implementation/IMPLEMENTATION_STATUS.md (P0-5/P1 quantum execution
     adapter) — needs the embedding-artifact contract (P0-6) in place first.
+
+    `backend` is selector scaffolding only: it is validated against the
+    same real, importlib-checked registry the capabilities endpoint
+    exposes (GET .../quantum/capabilities -> execution_backend_targets),
+    so a caller can already name "qiskit_aer", "cudaq" or "qbraid" and
+    get a specific, honest error instead of a generic one -- it does
+    not make any of them actually execute anything.
     """
-    raise NotImplementedError("Quantum execution adapter not yet implemented — see IMPLEMENTATION_STATUS.md")
+    from scm_dataset.modeling.quantum_encoding.capabilities import execution_backend_targets
+
+    targets = {t["key"]: t for t in execution_backend_targets()}
+    if backend not in targets:
+        raise ValueError(f"Unknown backend '{backend}'. Allowed: {sorted(targets)}")
+    target = targets[backend]
+    if not target["installed"]:
+        raise NotImplementedError(
+            f"Backend '{backend}' ({target['label']}) is not installed in this environment "
+            f"(package: {target['package']}) — {target['note']}"
+        )
+    raise NotImplementedError(
+        f"Quantum execution adapter not yet implemented for backend '{backend}' ({target['label']}) "
+        "— see IMPLEMENTATION_STATUS.md"
+    )

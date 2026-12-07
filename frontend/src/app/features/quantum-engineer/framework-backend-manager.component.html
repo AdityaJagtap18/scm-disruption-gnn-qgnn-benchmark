@@ -5,7 +5,7 @@
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>Nothing here is "connected" or "selected" live — there is no live execution backend anywhere in this platform, so there is no default-target setting and no live connection check to show. These statuses are sourced from real evaluation documents already on disk, and the backend table below is a real, directly-checked device capability report.</div>
+  <div>Nothing here is "connected" live — there is no live execution backend anywhere in this platform, so there is no live connection check to show. These statuses are sourced from real evaluation documents already on disk, and the backend table below is a real, directly-checked device capability report. The "Target backend" picker on the Backends tab is a real selector scaffold (its options are importlib-checked), not a live connection — picking a value does not execute anything.</div>
 </div>
 
 <div class="tabs" style="margin-bottom:var(--space-5);">
@@ -102,6 +102,13 @@
               <td><span class="badge" [class.badge-success]="caps.cudaq_installed" [class.badge-neutral]="!caps.cudaq_installed">{{ caps.cudaq_installed ? 'available' : 'not installed' }}</span></td>
               <td class="text-xs text-tertiary">Evaluated — not adopted (see Frameworks tab)</td>
             </tr>
+            <tr>
+              <td class="font-medium"><i data-lucide="cloud" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>qBraid</td>
+              <td><span class="badge badge-warning">cloud SDK</span></td>
+              <td class="font-mono">—</td>
+              <td><span class="badge" [class.badge-success]="caps.qbraid_installed" [class.badge-neutral]="!caps.qbraid_installed">{{ caps.qbraid_installed ? 'available' : 'not installed' }}</span></td>
+              <td class="text-xs text-tertiary">Evaluated — not adopted (see Frameworks tab)</td>
+            </tr>
           </tbody>
         </table>
       } @else {
@@ -110,4 +117,27 @@
     </div>
   </div>
   <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Simulators only</div>Every backend above is a local classical simulator — there is no real quantum hardware connection anywhere in this platform, so no queue depth or per-run cost column is shown (nothing here is ever queued or billed).</div></div>
+
+  @if (capabilities()?.execution_backend_targets; as backendTargets) {
+    <div class="panel" style="margin-top:var(--space-5);">
+      <div class="panel-header"><div class="section-title">Target backend (selector scaffold)</div></div>
+      <div class="panel-body">
+        <div class="field" style="max-width:360px; margin-bottom:var(--space-3);">
+          <label class="field-label">Backend</label>
+          <select class="select" [ngModel]="selectedBackendKey()" (ngModelChange)="selectedBackendKey.set($event)">
+            @for (t of backendTargets; track t.key) {
+              <option [value]="t.key">{{ t.label }} — {{ t.installed ? 'installed' : 'not installed' }}</option>
+            }
+          </select>
+        </div>
+        @if (selectedBackendTarget; as target) {
+          <p class="text-sm" style="margin:0;">{{ target.note }}</p>
+          <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">
+            Package: <span class="font-mono">{{ target.package }}</span> ·
+            Picking a backend here does not run anything — no live execution engine exists yet. The key above is exactly what <span class="font-mono">run_quantum_experiment_task(backend=…)</span> accepts once one does.
+          </p>
+        }
+      </div>
+    </div>
+  }
 }
