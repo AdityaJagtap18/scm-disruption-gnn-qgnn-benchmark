@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Model Registry</h1>
-    <p class="page-subtitle">Registered classical GNN models — the production model's embeddings are what the Quantum Engineer's QGNN consumes.</p></div>
+    <p class="page-subtitle">Registered classical GNN models. The production model's embeddings feed the Quantum Engineer's QGNN.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -31,7 +31,7 @@
     </div>
     <app-chart-card
       title="Stage breakdown"
-      subtitle="Real model lifecycle stage share, this project"
+      subtitle="Model lifecycle stage share, this project"
       [options]="stageDonutOption()"
       [height]="220"
     ></app-chart-card>
@@ -100,12 +100,11 @@
 <div class="callout" style="margin-top:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">Embedding publishing: real extraction, real discovery</div>
-    "Publish embeddings" runs a real frozen-encoder inference pass
-    (<code>embedding_adapter.py</code>) and writes a real per-supplier,
+    <div class="callout-title">Embedding publishing</div>
+    "Publish embeddings" runs a frozen-encoder inference pass
+    (<code>embedding_adapter.py</code>) and writes a per-supplier,
     per-timestep embeddings CSV next to the model's checkpoint. The
-    Quantum Engineer workspace's Embedding Studio page genuinely
-    discovers and projects embeddings published from here — not
-    simulated, end-to-end.
+    Quantum Engineer workspace's Embedding Studio page discovers and
+    projects embeddings published from here.
   </div>
 </div>

@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Evaluation Studio</h1>
-    <p class="page-subtitle">Real evaluation metrics and confusion matrix from a completed training run.</p></div>
+    <p class="page-subtitle">Evaluation metrics and confusion matrix from a completed training run.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -92,7 +92,7 @@
     <div style="margin-bottom:var(--space-5);">
       <app-chart-card
         title="Test vs. validation"
-        subtitle="Real per-metric comparison across both splits"
+        subtitle="Per-metric comparison across both splits"
         [options]="splitComparisonOption()"
         [height]="220"
       ></app-chart-card>

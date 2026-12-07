@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Experiment Manager</h1>
-    <p class="page-subtitle">Create and track real training experiments across every status, not just completed ones.</p></div>
+    <p class="page-subtitle">Create and track training experiments across every status, not just completed ones.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -69,7 +69,7 @@
     </div>
     <app-chart-card
       title="Status breakdown"
-      subtitle="Real experiment run status share"
+      subtitle="Experiment run status share"
       [options]="statusDonutOption()"
       [isEmpty]="!statusBreakdown.length"
       [height]="220"
@@ -128,10 +128,9 @@
   <i data-lucide="info"></i>
   <div>
     <div class="callout-title">Not implemented: cancel execution</div>
-    No real job-cancellation mechanism exists anywhere in this platform
-    (no Celery revoke call, no cancel endpoint) — a Cancel button here
-    would be decorative, so it is intentionally omitted rather than
-    faked. Use the Training Monitor page to watch a running job to its
-    real terminal state.
+    There is no job-cancellation mechanism yet (no Celery revoke call, no
+    cancel endpoint), so a Cancel button here would be decorative and is
+    omitted. Use the Training Monitor page to watch a running job to its
+    terminal state.
   </div>
 </div>

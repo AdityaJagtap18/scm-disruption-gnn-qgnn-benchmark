@@ -1,5 +1,10 @@
 <div class="app-shell">
   <header class="shell-header">
+    @if (navItems().length) {
+      <button class="icon-button sidebar-toggle" (click)="toggleSidebar()" aria-label="Toggle navigation menu">
+        <i data-lucide="menu"></i>
+      </button>
+    }
     <div class="shell-brand">
       <div class="brand-mark"><i data-lucide="atom"></i></div>
       <div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div>
@@ -13,7 +18,10 @@
   </header>
   <div class="shell-body">
     @if (navItems().length) {
-      <aside class="shell-sidebar">
+      @if (sidebarOpen()) {
+        <div class="sidebar-backdrop" (click)="toggleSidebar()"></div>
+      }
+      <aside class="shell-sidebar" [class.open]="sidebarOpen()">
         <div class="sidebar-section">
           @for (item of navItems(); track item.path) {
             <a class="sidebar-item" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">

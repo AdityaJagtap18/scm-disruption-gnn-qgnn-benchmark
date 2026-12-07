@@ -1,19 +1,17 @@
 <div class="page-header">
   <div><h1 class="page-title">Data Sources</h1>
-    <p class="page-subtitle">The actual data sources available to this platform.</p></div>
+    <p class="page-subtitle">The data sources available to this platform.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">No external connectors exist</div>
+    <div class="callout-title">No external connectors</div>
     This platform has no integration with any external database,
-    warehouse, ERP system or third-party API. The only real data source
-    is the synthetic generator's own config templates, validated
+    warehouse, ERP system or third-party API. The only data source is
+    the synthetic generator's own config templates, validated
     server-side against
-    <code>DatasetGenerationService.ALLOWED_CONFIG_NAMES</code>. Nothing
-    below is a placeholder for a future integration shown as if it were
-    live.
+    <code>DatasetGenerationService.ALLOWED_CONFIG_NAMES</code>.
   </div>
 </div>
 
@@ -28,7 +26,7 @@
         <p class="text-sm" style="margin-bottom:var(--space-3);">{{ s.description }}</p>
         <div class="metric-row"><span class="metric-label">Config file</span><span class="metric-value font-mono">{{ s.configFile }}</span></div>
         <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">Synthetic generator</span></div>
-        <div class="metric-row"><span class="metric-label">Real datasets generated (all your projects)</span><span class="metric-value font-mono">{{ loadingUsage() ? '…' : usageCount(s.configFile) }}</span></div>
+        <div class="metric-row"><span class="metric-label">Datasets generated (all your projects)</span><span class="metric-value font-mono">{{ loadingUsage() ? '…' : usageCount(s.configFile) }}</span></div>
       </div>
     </div>
   }

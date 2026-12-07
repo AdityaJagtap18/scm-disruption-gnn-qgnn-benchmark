@@ -19,6 +19,8 @@
   border-bottom: 1px solid var(--border-subtle);
   z-index: var(--z-shell);
 }
+button.sidebar-toggle { display: none; }
+
 .shell-brand { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
 .shell-brand .brand-mark {
   width: 30px; height: 30px; border-radius: var(--radius-sm);
@@ -183,15 +185,24 @@
   .panel-w-collapse { display: none; }
 }
 @media (max-width: 900px) {
-  .shell-sidebar { position: absolute; left: 0; top: var(--shell-header-h); bottom: 0; transform: translateX(-100%); transition: transform var(--duration-slow) var(--ease-standard); box-shadow: var(--shadow-lg); z-index: var(--z-shell); }
+  button.sidebar-toggle { display: flex; }
+  .shell-sidebar { position: fixed; left: 0; top: var(--shell-header-h); bottom: 0; transform: translateX(-100%); transition: transform var(--duration-slow) var(--ease-standard); box-shadow: var(--shadow-lg); z-index: var(--z-drawer); }
   .shell-sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop { position: fixed; inset: var(--shell-header-h) 0 0 0; background: var(--surface-overlay); z-index: var(--z-shell); }
   .shell-nav-primary, .shell-search { display: none; }
+  .ws-label { display: none; }
   .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-6 { grid-template-columns: 1fr 1fr; }
   .side-panel { position: fixed; right: 0; top: 0; bottom: 0; z-index: var(--z-drawer); box-shadow: var(--shadow-lg); }
+  .page-header { flex-direction: column; align-items: stretch; }
+  .page-header-actions { flex-wrap: wrap; }
 }
 @media (max-width: 640px) {
   .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-6 { grid-template-columns: 1fr; }
   .content-inner { padding: var(--space-4); }
-  .shell-header { padding: 0 var(--space-3); gap: var(--space-3); }
+  .shell-header { padding: 0 var(--space-3); gap: var(--space-2); }
+  .shell-brand .brand-name { font-size: 12px; }
+  .shell-divider-v { display: none; }
   .workspace-switcher .ws-label { display: none; }
+  .table { font-size: var(--text-xs); }
+  .panel-body { overflow-x: auto; }
 }

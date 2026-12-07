@@ -1,18 +1,16 @@
 <div class="page-header">
   <div><h1 class="page-title">Hyperparameter Configuration</h1>
-    <p class="page-subtitle">Configure and submit a real training run with a chosen hyperparameter set.</p></div>
+    <p class="page-subtitle">Configure and submit a training run with a chosen hyperparameter set.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">No optimization engine exists — this is configuration, not optimization</div>
+    <div class="callout-title">Configuration, not optimization</div>
     There is no search/sweep engine (no Optuna, no Hyperopt, no grid
-    search) anywhere in this platform. This page submits exactly one real
-    training run per click with the hyperparameters you choose — it does
-    not search a space or claim to find a better configuration. Renamed
-    from the prototype's "Hyperparameter Optimization" to be accurate
-    about what actually happens.
+    search) yet. This page submits one training run per click with the
+    hyperparameters you choose — it doesn't search a space or claim to
+    find a better configuration.
   </div>
 </div>
 
@@ -75,7 +73,7 @@
     <div class="panel-header">
       <div>
         <div class="section-title">hidden_dim vs. test PR-AUC</div>
-        <div class="text-xs text-tertiary" style="margin-top:2px;">Every real run submitted here, this project</div>
+        <div class="text-xs text-tertiary" style="margin-top:2px;">Every run submitted here, this project</div>
       </div>
     </div>
     <div class="panel-body">
@@ -85,7 +83,7 @@
 }
 
 <div class="panel">
-  <div class="panel-header"><div class="section-title">Execution history (real individual runs)</div></div>
+  <div class="panel-header"><div class="section-title">Execution history</div></div>
   <div class="panel-body-flush">
     @if (loadingModels()) {
       <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>

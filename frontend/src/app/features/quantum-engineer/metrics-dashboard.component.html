@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Metrics Dashboard</h1>
-    <p class="page-subtitle">Real circuit metrics aggregated across every historical run found on disk.</p></div>
+    <p class="page-subtitle">Circuit metrics aggregated across every historical run on disk.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -14,7 +14,7 @@
   <p class="text-sm text-tertiary">Loading…</p>
 } @else if (summary()) {
   <div class="grid grid-cols-4" style="margin-bottom:var(--space-6); gap:var(--space-4);">
-    <div class="stat-card"><div class="stat-label">Total real runs</div><div class="stat-value">{{ summary()!.total_runs_found }}</div></div>
+    <div class="stat-card"><div class="stat-label">Total runs</div><div class="stat-value">{{ summary()!.total_runs_found }}</div></div>
     <div class="stat-card"><div class="stat-label">Encodings</div><div class="stat-value">{{ summary()!.groups.length }}</div></div>
     <div class="stat-card"><div class="stat-label">Max qubits seen</div><div class="stat-value">{{ maxQubitsSeen }}</div></div>
     <div class="stat-card"><div class="stat-label">Max trainable params seen</div><div class="stat-value">{{ maxParamsSeen }}</div></div>
@@ -42,7 +42,7 @@
     </div>
     <app-chart-card
       title="Qubit-count distribution"
-      subtitle="Real count across all runs"
+      subtitle="Count across all runs"
       [options]="qubitsHistogramOption()"
       [isEmpty]="!qubitsDistribution.length"
       emptyMessage="No qubit-count data in these runs."

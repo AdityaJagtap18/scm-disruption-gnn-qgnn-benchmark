@@ -1,11 +1,11 @@
 <div class="page-header">
   <div><h1 class="page-title">Risk Propagation</h1>
-    <p class="page-subtitle">Real injected disruption events and their real, already-computed cascade impact.</p></div>
+    <p class="page-subtitle">Injected disruption events and their computed cascade impact.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>No live, node-by-node propagation simulation exists anywhere in this platform — there is no real per-timestep cascade trace to animate. Below is this dataset's real injected events (<code>events/events.csv</code>) joined to their real, already-computed cascade impact (<code>events/event_impact.csv</code>) — a real snapshot, not an animation.</div>
+  <div>There is no live, node-by-node propagation simulation — no per-timestep cascade trace to animate. Below is this dataset's injected events (<code>events/events.csv</code>) joined to their already-computed cascade impact (<code>events/event_impact.csv</code>) — a snapshot, not an animation.</div>
 </div>
 
 @if (errorMessage()) {
@@ -39,17 +39,17 @@
 </div>
 
 @if (loadingEvents()) {
-  <p class="text-sm text-tertiary">Loading real event data…</p>
+  <p class="text-sm text-tertiary">Loading event data…</p>
 } @else if (events().length) {
   <div class="grid grid-cols-3" style="margin-bottom:var(--space-5); gap:var(--space-4);">
-    <div class="stat-card"><div class="stat-label">Real injected events</div><div class="stat-value">{{ events().length }}</div></div>
-    <div class="stat-card"><div class="stat-label">Mean real cascade severity</div><div class="stat-value">{{ meanCascadeSeverity !== null ? (meanCascadeSeverity | number:'1.3-3') : '—' }}</div></div>
-    <div class="stat-card"><div class="stat-label">Mean real affected nodes</div><div class="stat-value">{{ meanAffectedNodes !== null ? (meanAffectedNodes | number:'1.0-0') : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label">Injected events</div><div class="stat-value">{{ events().length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Mean cascade severity</div><div class="stat-value">{{ meanCascadeSeverity !== null ? (meanCascadeSeverity | number:'1.3-3') : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label">Mean affected nodes</div><div class="stat-value">{{ meanAffectedNodes !== null ? (meanAffectedNodes | number:'1.0-0') : '—' }}</div></div>
   </div>
 
   <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-5);">
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Events, sorted by real cascade severity</div></div>
+      <div class="panel-header"><div class="section-title">Events, sorted by cascade severity</div></div>
       <div class="panel-body-flush" style="overflow-x:auto;">
         <table class="table">
           <thead><tr><th>Event</th><th>Type</th><th>Start</th><th>Duration</th><th>Severity</th><th>Cascade severity</th><th>Affected nodes</th><th>Recovery time</th></tr></thead>
@@ -79,10 +79,10 @@
           <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">{{ e.eventType }}</span></div>
           <div class="metric-row"><span class="metric-label">Start / duration</span><span class="metric-value font-mono">{{ e.startTime }} / {{ e.duration }}</span></div>
           <div class="metric-row"><span class="metric-label">Severity</span><span class="metric-value font-mono">{{ e.severity }}</span></div>
-          <div class="metric-row"><span class="metric-label">Cascade severity (real)</span><span class="metric-value font-mono">{{ e.cascadeSeverity !== null ? (e.cascadeSeverity | number:'1.3-3') : '—' }}</span></div>
-          <div class="metric-row"><span class="metric-label">Total affected nodes (real)</span><span class="metric-value font-mono">{{ e.totalAffectedNodes ?? '—' }}</span></div>
-          <div class="metric-row"><span class="metric-label">Time to impact (real)</span><span class="metric-value font-mono">{{ e.timeToImpact ?? '—' }}</span></div>
-          <div class="metric-row"><span class="metric-label">Recovery time (real)</span><span class="metric-value font-mono">{{ e.recoveryTime ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Cascade severity</span><span class="metric-value font-mono">{{ e.cascadeSeverity !== null ? (e.cascadeSeverity | number:'1.3-3') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Total affected nodes</span><span class="metric-value font-mono">{{ e.totalAffectedNodes ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Time to impact</span><span class="metric-value font-mono">{{ e.timeToImpact ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Recovery time</span><span class="metric-value font-mono">{{ e.recoveryTime ?? '—' }}</span></div>
           <p class="text-xs text-tertiary" style="margin:var(--space-3) 0 4px;">Affected regions</p>
           <div class="row gap-1" style="flex-wrap:wrap;">
             @for (r of e.affectedRegions; track r) { <span class="badge badge-neutral" style="font-size:10px;">{{ r }}</span> } @empty { <span class="text-xs text-tertiary">None</span> }
@@ -102,5 +102,5 @@
     </div>
   </div>
 } @else if (!loadingDatasets() && datasets().length) {
-  <p class="text-sm text-tertiary">No real disruption events were injected into this dataset (e.g. a "normal"/"base" config run).</p>
+  <p class="text-sm text-tertiary">No disruption events were injected into this dataset (e.g. a "normal"/"base" config run).</p>
 }

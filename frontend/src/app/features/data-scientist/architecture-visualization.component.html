@@ -1,16 +1,16 @@
 <div class="page-header">
   <div><h1 class="page-title">Architecture Visualization</h1>
-    <p class="page-subtitle">Read-only reference for the architectures this platform can actually train.</p></div>
+    <p class="page-subtitle">Reference for the architectures this platform can train.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
     <div class="callout-title">Scope</div>
-    These are the real, supported architectures and their real constructor
+    These are the supported architectures and their constructor
     hyperparameters from <code>src/scm_dataset/modeling/</code> — not
-    editable here, and no per-layer shape/parameter-count introspection is
-    shown (no such function exists in the research code).
+    editable here. No per-layer shape/parameter-count introspection is
+    shown, since no such function exists in the research code.
   </div>
 </div>
 
@@ -22,7 +22,7 @@
         <span class="badge badge-neutral font-mono">{{ arch.pythonName }}</span>
       </div>
       <div class="panel-body" style="padding-bottom:0;">
-        <div class="text-xs text-tertiary" style="margin-bottom:6px;">Real default shape ({{ defaultNumLayers(arch) }} layers)</div>
+        <div class="text-xs text-tertiary" style="margin-bottom:6px;">Default shape ({{ defaultNumLayers(arch) }} layers)</div>
         <div class="row items-center gap-1" style="overflow-x:auto; padding-bottom:var(--space-2);">
           <div class="panel" style="margin:0; padding:6px 8px; flex-shrink:0;"><div class="text-xs">In</div></div>
           <i data-lucide="arrow-right" style="color:var(--text-tertiary); flex-shrink:0; width:12px;"></i>

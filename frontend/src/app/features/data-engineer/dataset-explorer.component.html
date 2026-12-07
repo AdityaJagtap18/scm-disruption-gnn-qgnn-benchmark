@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Dataset Explorer</h1>
-    <p class="page-subtitle">Browse the real files a dataset version wrote to disk and preview their actual contents.</p></div>
+    <p class="page-subtitle">Browse the files a dataset version wrote to disk and preview their contents.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -67,7 +67,7 @@
       @if (loadingPreview()) {
         <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading preview…</p>
       } @else if (!preview()) {
-        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Select a file on the left to preview its real contents.</p>
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Select a file on the left to preview its contents.</p>
       } @else {
         <div class="row gap-2" style="flex-wrap:wrap; padding:var(--space-3) var(--space-4) 0;">
           @for (c of columnSummaries; track c.name) {

@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Embedding Studio</h1>
-    <p class="page-subtitle">Real PCA projection of real published GraphSAGE embeddings — no fake projection methods, encodings or per-node feature values shown.</p></div>
+    <p class="page-subtitle">PCA projection of published GraphSAGE embeddings.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -70,7 +70,7 @@
         </div>
       </div>
       <div class="panel" style="flex:1; min-width:260px;">
-        <div class="panel-header"><div class="section-title">Real PCA statistics</div></div>
+        <div class="panel-header"><div class="section-title">PCA statistics</div></div>
         <div class="panel-body">
           <div class="metric-row"><span class="metric-label">Embedding dimension</span><span class="metric-value font-mono">{{ projection()!.embedding_dim }}</span></div>
           <div class="metric-row"><span class="metric-label">Rows in file</span><span class="metric-value font-mono">{{ projection()!.total_rows_in_file }}</span></div>
@@ -99,7 +99,7 @@
       </div>
       <div class="stack" style="gap:var(--space-4);">
         <div class="panel">
-          <div class="panel-header"><div class="section-title">Selected point — real PCA coordinates</div></div>
+          <div class="panel-header"><div class="section-title">Selected point — PCA coordinates</div></div>
           <div class="panel-body">
             @if (selectedPointIndex() !== null) {
               <div class="metric-row"><span class="metric-label">Supplier</span><span class="metric-value font-mono">{{ projection()!.points[selectedPointIndex()!].supplier_id }}</span></div>
@@ -107,7 +107,7 @@
               <div class="metric-row"><span class="metric-label">PC1 (x)</span><span class="metric-value font-mono">{{ projection()!.points[selectedPointIndex()!].x | number:'1.4-4' }}</span></div>
               <div class="metric-row"><span class="metric-label">PC2 (y)</span><span class="metric-value font-mono">{{ projection()!.points[selectedPointIndex()!].y | number:'1.4-4' }}</span></div>
             } @else {
-              <p class="text-sm text-tertiary">Select a point from the list to inspect its real projected coordinates. No per-dimension raw embedding values or quantum encoding angles are shown here — this page never runs the circuit pipeline, only PCA.</p>
+              <p class="text-sm text-tertiary">Select a point from the list to inspect its projected coordinates. No per-dimension raw embedding values or quantum encoding angles are shown here — this page never runs the circuit pipeline, only PCA.</p>
             }
           </div>
         </div>

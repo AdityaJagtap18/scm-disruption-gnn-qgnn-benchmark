@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Statistical Analysis</h1>
-    <p class="page-subtitle">Real descriptive statistics across multi-seed experiment groups.</p></div>
+    <p class="page-subtitle">Descriptive statistics across multi-seed experiment groups.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -13,14 +13,12 @@
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">Scope boundary: no significance testing yet</div>
-    <code>significance.py</code>/<code>effect_size.py</code> have real
+    <div class="callout-title">No significance testing yet</div>
+    <code>significance.py</code>/<code>effect_size.py</code> have
     paired-test and bootstrap-CI implementations, but no backend endpoint
-    exposes them to this platform yet — that's a separate integration
-    task, not done this phase. This page shows only real, already-
-    computed descriptive statistics (mean/std/min/max of real PR-AUC
-    values across seeds). No p-value, confidence interval or
-    significance claim is shown anywhere here.
+    exposes them to this platform yet. This page shows only descriptive
+    statistics (mean/std/min/max of PR-AUC across seeds) — no p-value,
+    confidence interval or significance claim.
   </div>
 </div>
 
@@ -35,7 +33,7 @@
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="PR-AUC distribution per group"
-      subtitle="Real min/quartiles/max across each group's own seeds (axis 0–1)"
+      subtitle="Min/quartiles/max across each group's own seeds (axis 0–1)"
       [options]="prAucBoxplotOption()"
       [height]="260"
     ></app-chart-card>
@@ -48,7 +46,7 @@
     @if (loadingModels()) {
       <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
     } @else if (!seedGroups().length) {
-      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No completed experiments with real PR-AUC values yet.</p>
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No completed experiments with PR-AUC values yet.</p>
     } @else {
       <table class="table">
         <thead><tr><th>Architecture</th><th>Benchmark</th><th>Seeds (n)</th><th>Mean PR-AUC</th><th>Std dev</th><th>Min</th><th>Max</th></tr></thead>

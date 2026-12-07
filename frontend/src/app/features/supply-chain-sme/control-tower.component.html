@@ -1,11 +1,11 @@
 <div class="page-header">
   <div><h1 class="page-title">Control Tower</h1>
-    <p class="page-subtitle">Real per-dataset region risk and real dataset activity — no supplier-level prediction exists in this platform.</p></div>
+    <p class="page-subtitle">Per-dataset region risk and dataset activity.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>No real-time supplier/shipment risk prediction exists anywhere in this platform (no inference service). Region risk below is read directly from the SELECTED dataset's own real graph — not an external table. Most datasets here use synthetic region labels (e.g. "stable_0") with their own real, independently-generated risk scores, since real-world calibration defaults to off and no dataset in this project has enabled it.</div>
+  <div>There is no real-time supplier/shipment risk prediction service. Region risk below is read directly from the selected dataset's own graph — not an external table. Most datasets here use synthetic region labels (e.g. "stable_0") with their own independently-generated risk scores, since real-world calibration defaults to off.</div>
 </div>
 
 @if (errorMessage()) {
@@ -39,7 +39,7 @@
 </div>
 
 @if (loadingRegions()) {
-  <p class="text-sm text-tertiary">Loading real region summary…</p>
+  <p class="text-sm text-tertiary">Loading region summary…</p>
 } @else {
   <div class="grid grid-cols-3" style="margin-bottom:var(--space-6); gap:var(--space-4);">
     <div class="stat-card"><div class="stat-label">Regions in this dataset</div><div class="stat-value">{{ regions().length }}</div></div>
@@ -50,14 +50,14 @@
   @if (regions().length && !usesRealWorldCalibration()) {
     <div class="callout" style="margin-bottom:var(--space-5);">
       <i data-lucide="info"></i>
-      <div>This dataset uses synthetic region labels (not real country names) — <code>use_real_region_calibration</code> was off when it was generated. The risk SCORES below are still real, measured values from this dataset's own graph, just not tied to a real-world country identity.</div>
+      <div>This dataset uses synthetic region labels (not real country names) — <code>use_real_region_calibration</code> was off when it was generated. The risk scores below are still measured values from this dataset's own graph, just not tied to a real-world country identity.</div>
     </div>
   }
 
   <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
     <app-chart-card
       title="Top 10 highest average risk"
-      subtitle="Real average risk, this dataset's own regions"
+      subtitle="Average risk, this dataset's own regions"
       [options]="topRiskOption()"
       [isEmpty]="!topRiskRegions.length"
       emptyMessage="No region nodes found for this dataset."
@@ -65,7 +65,7 @@
     ></app-chart-card>
     <app-chart-card
       title="Dataset status breakdown"
-      subtitle="Real dataset status share, active project"
+      subtitle="Dataset status share, active project"
       [options]="statusDonutOption()"
       [isEmpty]="!datasetStatusBreakdown.length"
       emptyMessage="No datasets in the active project yet."
@@ -74,7 +74,7 @@
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div class="section-title">Top 10 highest real average risk (this dataset's own region nodes)</div></div>
+    <div class="panel-header"><div class="section-title">Top 10 highest average risk (this dataset's own region nodes)</div></div>
     <div class="panel-body-flush">
       <table class="table">
         <thead><tr><th>Region</th><th>Geopolitical</th><th>Trade</th><th>Natural disaster</th><th>Infrastructure</th><th>Average</th></tr></thead>

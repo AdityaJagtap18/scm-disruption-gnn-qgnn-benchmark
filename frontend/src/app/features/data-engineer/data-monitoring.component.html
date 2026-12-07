@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Data Monitoring</h1>
-    <p class="page-subtitle">Real validation history across every dataset version generated in this project.</p></div>
+    <p class="page-subtitle">Validation history across every dataset version generated in this project.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -30,7 +30,7 @@
     <div style="margin-bottom:var(--space-5);">
       <app-chart-card
         title="Pass rate per check"
-        subtitle="Real pass/fail counts, across this project's whole history"
+        subtitle="Pass/fail counts, across this project's whole history"
         [options]="checkPassRateOption()"
         [height]="180"
       ></app-chart-card>
@@ -83,12 +83,10 @@
   <div class="callout" style="margin-top:var(--space-5);">
     <i data-lucide="info"></i>
     <div>
-      <div class="callout-title">What's real here</div>
-      Every row is a real, already-generated dataset version and its real
-      validation checks. There is no separate historical-metrics database
-      or drift-detection job in this platform, so this table — the full
-      real generation history — is the monitoring surface, not a
-      fabricated trend chart.
+      <div class="callout-title">What this shows</div>
+      Every row is a generated dataset version and its validation checks.
+      There is no separate historical-metrics database or drift-detection
+      job — this generation history table is the monitoring surface.
     </div>
   </div>
 }

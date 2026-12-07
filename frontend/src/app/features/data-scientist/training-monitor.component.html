@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Training Monitor</h1>
-    <p class="page-subtitle">Live job progress via the backend's real SSE endpoint — not polling.</p></div>
+    <p class="page-subtitle">Live job progress, streamed from the backend over SSE.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -76,7 +76,7 @@
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Progress over time"
-      subtitle="Real SSE progress events received this session"
+      subtitle="SSE progress events received this session"
       [options]="progressLineOption()"
       [height]="220"
     ></app-chart-card>
@@ -84,7 +84,7 @@
 }
 
 <div class="panel">
-  <div class="panel-header"><div class="section-title">Live event log (real SSE messages received)</div></div>
+  <div class="panel-header"><div class="section-title">Live event log (SSE messages received)</div></div>
   <div class="panel-body-flush">
     @if (!eventLog().length) {
       <p class="text-sm text-tertiary" style="padding:var(--space-4);">No events received yet.</p>

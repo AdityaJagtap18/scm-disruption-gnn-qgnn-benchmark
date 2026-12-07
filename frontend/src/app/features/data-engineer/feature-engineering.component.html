@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Feature Engineering</h1>
-    <p class="page-subtitle">Inspect real feature columns from a dataset version's actual operations/labels artifacts.</p></div>
+    <p class="page-subtitle">Inspect feature columns from a dataset version's operations/labels artifacts.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -63,7 +63,7 @@
   @if (numericColumns.length) {
     <div class="panel" style="margin-top:var(--space-4);">
       <div class="panel-header">
-        <div class="section-title">Real distribution</div>
+        <div class="section-title">Distribution</div>
         <select class="select" style="max-width:260px;" [ngModel]="histogramColumn()" (ngModelChange)="histogramColumn.set($event)">
           @for (c of numericColumns; track c) { <option [value]="c">{{ c }}</option> }
         </select>
@@ -94,15 +94,14 @@
   <div class="callout" style="margin-top:var(--space-5);">
     <i data-lucide="info"></i>
     <div>
-      <div class="callout-title">Scope limit, not hidden</div>
-      No feature-store or transformation-execution backend exists in this
-      platform. Your selected feature set above persists only in this
-      browser tab for the current session — it is not saved server-side,
-      shared, or consumed by training yet. Transformation configuration
-      (binning, scaling, encoding) is intentionally NOT implemented since
-      there is nothing to execute it.
+      <div class="callout-title">Scope limit</div>
+      There is no feature-store or transformation-execution backend yet.
+      Your selected feature set above persists only in this browser tab
+      — it isn't saved server-side, shared, or consumed by training yet.
+      Transformation configuration (binning, scaling, encoding) isn't
+      implemented, since there is nothing to execute it against.
     </div>
   </div>
 } @else {
-  <p class="text-sm text-tertiary">Select a project, dataset and file to inspect its real features.</p>
+  <p class="text-sm text-tertiary">Select a project, dataset and file to inspect its features.</p>
 }

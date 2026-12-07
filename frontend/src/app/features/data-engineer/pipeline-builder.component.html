@@ -1,18 +1,17 @@
 <div class="page-header">
   <div><h1 class="page-title">Pipeline Builder</h1>
-    <p class="page-subtitle">Chain the platform's two real executable operations into a two-step pipeline.</p></div>
+    <p class="page-subtitle">Chain the platform's two executable operations into a two-step pipeline.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
     <div class="callout-title">Scoped to what can actually execute</div>
-    No generic pipeline-execution engine exists. This builder runs the
-    real "Generate dataset" and "Train model" operations in sequence.
-    Step 2 trains on an existing benchmark — it does NOT consume the
-    dataset step 1 just generated (that bridge doesn't exist yet; see
-    <code>BLOCKERS_AND_DEPENDENCIES.md</code>). Pipeline history below only
-    lasts this browser session; there is no backend job-listing endpoint yet.
+    There is no generic pipeline-execution engine. This builder runs the
+    "Generate dataset" and "Train model" operations in sequence. Step 2
+    trains on an existing benchmark — it does not consume the dataset
+    step 1 just generated (see <code>BLOCKERS_AND_DEPENDENCIES.md</code>).
+    Pipeline history below only lasts this browser session.
   </div>
 </div>
 

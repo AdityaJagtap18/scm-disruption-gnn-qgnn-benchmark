@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, computed, signal } from '@angular/core';
+import { NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 interface NavItem {
@@ -72,8 +72,19 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
 })
 export class ShellComponent {
   readonly navItems = computed(() => NAV_BY_ROLE[this.auth.currentUser()?.role ?? ''] ?? []);
+  /** Mobile-only: the sidebar is off-canvas below 900px (see layouts.css
+   * .shell-sidebar media query) and needs this toggle to ever be reachable. */
+  readonly sidebarOpen = signal(false);
 
-  constructor(public auth: AuthService, private router: Router) {}
+  constructor(public auth: AuthService, private router: Router) {
+    this.router.events.subscribe((e) => {
+      if (e instanceof NavigationStart) this.sidebarOpen.set(false);
+    });
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen.update((v) => !v);
+  }
 
   logout(): void {
     this.auth.logout();

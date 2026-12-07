@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Procurement &amp; Orders</h1>
-    <p class="page-subtitle">Real ordered vs. fulfilled quantities, aggregated per supplier.</p></div>
+    <p class="page-subtitle">Ordered vs. fulfilled quantities, aggregated per supplier.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -34,26 +34,26 @@
 </div>
 
 @if (loadingSummary()) {
-  <p class="text-sm text-tertiary">Loading real procurement summary…</p>
+  <p class="text-sm text-tertiary">Loading procurement summary…</p>
 } @else if (summary()) {
   @let s = summary()!;
   <div class="grid grid-cols-3" style="margin-bottom:var(--space-5); gap:var(--space-4);">
-    <div class="stat-card"><div class="stat-label">Real orders</div><div class="stat-value">{{ s.totalOrders }}</div></div>
+    <div class="stat-card"><div class="stat-label">Orders</div><div class="stat-value">{{ s.totalOrders }}</div></div>
     <div class="stat-card"><div class="stat-label">Suppliers with orders</div><div class="stat-value">{{ s.bySupplier.length }}</div></div>
-    <div class="stat-card"><div class="stat-label">Overall real fulfillment rate</div><div class="stat-value">{{ s.overallFulfillmentRate !== null ? (s.overallFulfillmentRate * 100 | number:'1.1-1') + '%' : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label">Overall fulfillment rate</div><div class="stat-value">{{ s.overallFulfillmentRate !== null ? (s.overallFulfillmentRate * 100 | number:'1.1-1') + '%' : '—' }}</div></div>
   </div>
 
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Lowest fulfillment rate"
-      subtitle="Real fulfillment rate, 15 worst suppliers"
+      subtitle="Fulfillment rate, 15 worst suppliers"
       [options]="worstFulfillmentOption()"
       [height]="280"
     ></app-chart-card>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div class="section-title">Procurement by supplier — real totals</div></div>
+    <div class="panel-header"><div class="section-title">Procurement by supplier — totals</div></div>
     <div class="panel-body-flush" style="overflow-x:auto;">
       <table class="table">
         <thead><tr><th>Supplier</th><th>Orders</th><th>Total ordered</th><th>Total fulfilled</th><th>Fulfillment rate</th><th>Mean expected delivery time</th></tr></thead>

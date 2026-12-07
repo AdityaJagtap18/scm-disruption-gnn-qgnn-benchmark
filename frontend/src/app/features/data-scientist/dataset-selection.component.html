@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Dataset Selection</h1>
-    <p class="page-subtitle">Browse real datasets generated through the Data Engineer workspace and promote one into a real, trainable benchmark.</p></div>
+    <p class="page-subtitle">Browse datasets generated through the Data Engineer workspace and promote one into a trainable benchmark.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -35,7 +35,7 @@
     </div>
     <app-chart-card
       title="Status breakdown"
-      subtitle="Real dataset status share, this project"
+      subtitle="Dataset status share, this project"
       [options]="statusDonutOption()"
       [isEmpty]="!statusBreakdown.length"
       [height]="220"
@@ -101,13 +101,12 @@
 <div class="callout" style="margin-top:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">What "promote" really does</div>
-    Copies the dataset's real on-disk files into a real
-    <code>data/benchmark/&lt;id&gt;/</code> directory and computes real
-    train/validation/test splits (via the existing, unmodified
-    <code>scm_dataset.benchmark.splits</code> functions) — the same
-    structure <code>scripts/build_benchmark.py</code> produces. This makes
-    it immediately usable as a real training input in Architecture
-    Studio, not a simulated selection.
+    <div class="callout-title">What "promote" does</div>
+    Copies the dataset's on-disk files into a
+    <code>data/benchmark/&lt;id&gt;/</code> directory and computes
+    train/validation/test splits (via <code>scm_dataset.benchmark.splits</code>)
+    — the same structure <code>scripts/build_benchmark.py</code> produces.
+    This makes it immediately usable as a training input in Architecture
+    Studio.
   </div>
 </div>

@@ -1,11 +1,11 @@
 <div class="page-header">
   <div><h1 class="page-title">Action Center</h1>
-    <p class="page-subtitle">Real alerts derived from actual dataset validation-check failures.</p></div>
+    <p class="page-subtitle">Alerts derived from dataset validation-check failures.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>Acknowledge/resolve actions are not implemented — no backend field exists to persist alert status yet. This is a real, read-only alert feed, not a stateful workflow.</div>
+  <div>Acknowledge/resolve actions aren't implemented yet — there's no backend field to persist alert status. This is a read-only alert feed, not a stateful workflow.</div>
 </div>
 
 @if (errorMessage()) {
@@ -28,7 +28,7 @@
     @if (loading()) {
       <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
     } @else if (!alerts().length) {
-      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No real alerts — every dataset's validation checks passed.</p>
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No alerts — every dataset's validation checks passed.</p>
     } @else {
       <table class="table">
         <thead><tr><th>Severity</th><th>Dataset</th><th>Message</th><th>Created</th></tr></thead>

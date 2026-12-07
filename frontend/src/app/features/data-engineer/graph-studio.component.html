@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Graph Studio</h1>
-    <p class="page-subtitle">Real-time inspector over a dataset version's actual graph artifact files.</p></div>
+    <p class="page-subtitle">Live inspector over a dataset version's graph artifact files.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
@@ -9,9 +9,8 @@
     <div class="callout-title">Not a graph-database-backed tool</div>
     Neo4j is not integrated anywhere in this platform (see
     <code>docs/platform-audit/DATABASE_INFRASTRUCTURE_AUDIT.md</code>). This page
-    reads the real <code>graph/nodes.csv</code> and <code>graph/edges.csv</code> files a
-    dataset version actually wrote to disk — real counts, real node types,
-    real edges — but has no graph-query engine behind it.
+    reads the <code>graph/nodes.csv</code> and <code>graph/edges.csv</code> files a
+    dataset version wrote to disk, but has no graph-query engine behind it.
   </div>
 </div>
 
@@ -59,7 +58,7 @@
 
   <div class="panel" style="margin-bottom:var(--space-5); min-width:0; overflow:hidden;">
     <div class="panel-header">
-      <div class="section-title">Graph diagram (circular layout, real edges)</div>
+      <div class="section-title">Graph diagram (circular layout)</div>
       <div class="row gap-3">
         @for (t of nodeTypeBreakdown(); track t.type) {
           <span class="row items-center gap-1 text-xs text-tertiary"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;" [style.background]="'var(--n-400,#9a9388)'"></span>{{ t.type }}</span>
@@ -67,7 +66,7 @@
       </div>
     </div>
     @if (graphNodesTruncated) {
-      <div class="callout" style="margin:var(--space-3) var(--space-4) 0;"><i data-lucide="info"></i><div>Showing the top {{ graphNodesTruncated ? 150 : nodeSummaryRows.length }} real nodes by real degree (out of {{ nodesPreview()!.totalDataRows }}) — rendering every node would make the diagram illegible, not because any data is hidden.</div></div>
+      <div class="callout" style="margin:var(--space-3) var(--space-4) 0;"><i data-lucide="info"></i><div>Showing the top {{ graphNodesTruncated ? 150 : nodeSummaryRows.length }} nodes by degree (out of {{ nodesPreview()!.totalDataRows }}) — rendering every node would make the diagram illegible.</div></div>
     }
     <div class="circuit-canvas-wrap" (click)="onGraphClick($event)"><div [innerHTML]="graphSvg"></div></div>
   </div>
@@ -109,7 +108,7 @@
       <div class="panel-header"><div class="section-title">{{ selectedNodeId || 'Select a node' }}</div></div>
       <div class="panel-body-flush">
         @if (!selectedNodeId) {
-          <p class="text-sm text-tertiary" style="padding:var(--space-4);">Click "Inspect" on a node to see its real edges.</p>
+          <p class="text-sm text-tertiary" style="padding:var(--space-4);">Click "Inspect" on a node to see its edges.</p>
         } @else if (!edgesForSelectedNodeList.length) {
           <p class="text-sm text-tertiary" style="padding:var(--space-4);">No edges found for this node in the previewed sample.</p>
         } @else {

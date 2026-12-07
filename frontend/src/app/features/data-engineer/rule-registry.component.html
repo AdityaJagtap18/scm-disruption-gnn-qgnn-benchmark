@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Rule Explorer</h1>
-    <p class="page-subtitle">Every dataset-generation, relationship, event, simulation, label and validation rule — grounded in the real `src/scm_dataset` source and the seed-traced `SCM_GENERATOR_WALKTHROUGH.md`.</p></div>
+    <p class="page-subtitle">Every dataset-generation, relationship, event, simulation, label and validation rule, sourced from `src/scm_dataset` and `SCM_GENERATOR_WALKTHROUGH.md`.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
@@ -71,7 +71,7 @@
     </div>
     <app-chart-card
       title="Rules by category"
-      subtitle="Real top-level rule count per catalog category, ranked"
+      subtitle="Top-level rule count per catalog category, ranked"
       [options]="categoryBarOption()"
       [isEmpty]="!categoryBreakdown().length"
       [height]="240"

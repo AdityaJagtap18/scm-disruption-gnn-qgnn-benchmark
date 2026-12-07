@@ -1,18 +1,17 @@
 <div class="page-header">
   <div><h1 class="page-title">Seed Study</h1>
-    <p class="page-subtitle">Real n=30-seed classical-vs-quantum-hybrid comparison — the same research methodology used for this project's own results.</p></div>
+    <p class="page-subtitle">30-seed classical vs. quantum-hybrid comparison, using this project's own research methodology.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">Read-only: no live circuit-training engine exists</div>
-    There is no job queue for submitting new quantum-circuit training runs anywhere in this
-    platform (see Execution Manager). "Running the test" here means inspecting the real,
-    already-completed 30-seed study (seeds 42–71) — per-seed test PR-AUC for every
-    (encoder, arm) pairing, read directly from
+    <div class="callout-title">Read-only: no live circuit-training engine</div>
+    There is no job queue for submitting new quantum-circuit training runs (see Execution
+    Manager). "Running the test" here means inspecting the already-completed 30-seed study
+    (seeds 42–71) — per-seed test PR-AUC for every (encoder, arm) pairing, read directly from
     <code>per_seed_metrics.csv</code>. Box-plot quartiles and mean/std values are computed
-    from those real per-seed numbers; nothing is simulated or recomputed by a new statistical
+    from those per-seed numbers; nothing is simulated or recomputed by a new statistical
     method.
   </div>
 </div>
@@ -36,13 +35,13 @@
         <div class="grid grid-cols-2" style="gap:var(--space-4);">
           <app-chart-card
             title="Distribution across seeds"
-            subtitle="Real min/quartiles/max of test PR-AUC per arm"
+            subtitle="Min/quartiles/max of test PR-AUC per arm"
             [options]="boxplotOptionFor(eg.arms)"
             [height]="260"
           ></app-chart-card>
           <app-chart-card
             title="Mean PR-AUC by arm"
-            subtitle="Real average across the 30 seeds"
+            subtitle="Average across the 30 seeds"
             [options]="meanBarOptionFor(eg.arms)"
             [height]="260"
           ></app-chart-card>

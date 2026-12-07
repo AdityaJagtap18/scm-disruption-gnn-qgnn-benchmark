@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Explainability</h1>
-    <p class="page-subtitle">Inspect model explanations where real explainability artifacts exist.</p></div>
+    <p class="page-subtitle">Inspect model explanations where explainability artifacts exist.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -84,10 +84,9 @@
     <i data-lucide="info"></i>
     <div>
       Pick a completed model, enter a supplier ID (e.g. <code>supplier_0</code>), and click Explain
-      to compute real per-feature importance via PyG's <code>GNNExplainer</code> — not SHAP, which
-      doesn't understand graph structure and is the wrong tool for a GNN (see
-      <code>python-runtime/app/adapters/explain_adapter.py</code>). This first slice covers
-      per-feature importance only, not the neighbor/ego-graph view yet.
+      to compute per-feature importance via PyG's <code>GNNExplainer</code> — not SHAP, which
+      doesn't understand graph structure and is the wrong tool for a GNN. This
+      covers per-feature importance only, not the neighbor/ego-graph view yet.
     </div>
   </div>
 }

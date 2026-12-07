@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Architecture Studio</h1>
-    <p class="page-subtitle">Launch real GNN training via the existing, unmodified modeling.train_graphsage pipeline.</p></div>
+    <p class="page-subtitle">Launch GNN training through the project's training pipeline.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
@@ -87,7 +87,7 @@
     </div>
 
     <div style="margin-top:var(--space-4);">
-      <div class="text-xs text-tertiary" style="margin-bottom:6px;">Real architecture diagram for the configuration above ({{ architecture }}, hidden_dim={{ hiddenDim }}, layers={{ numLayers }})</div>
+      <div class="text-xs text-tertiary" style="margin-bottom:6px;">Architecture diagram for the configuration above ({{ architecture }}, hidden_dim={{ hiddenDim }}, layers={{ numLayers }})</div>
       <div class="row items-center gap-2" style="overflow-x:auto; padding:var(--space-2) 0;">
         <div class="panel" style="margin:0; padding:var(--space-2) var(--space-3); flex-shrink:0;"><div class="text-xs">Input<br/><span class="font-mono">128</span></div></div>
         <i data-lucide="arrow-right" style="color:var(--text-tertiary); flex-shrink:0;"></i>
@@ -107,7 +107,7 @@
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Model ranking by test PR-AUC"
-      subtitle="Real test PR-AUC by model, this project"
+      subtitle="Test PR-AUC by model, this project"
       [options]="prAucRankingOption()"
       [height]="rankingHeight()"
     ></app-chart-card>

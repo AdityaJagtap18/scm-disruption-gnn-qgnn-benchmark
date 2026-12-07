@@ -1,11 +1,11 @@
 <div class="page-header">
   <div><h1 class="page-title">Framework &amp; Backend Manager</h1>
-    <p class="page-subtitle">Real status of every quantum framework/backend actually evaluated or used in this project.</p></div>
+    <p class="page-subtitle">Status of every quantum framework and backend evaluated or used in this project.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>Nothing here is "connected" live — there is no live execution backend anywhere in this platform, so there is no live connection check to show. These statuses are sourced from real evaluation documents already on disk, and the backend table below is a real, directly-checked device capability report. The "Target backend" picker on the Backends tab is a real selector scaffold (its options are importlib-checked), not a live connection — picking a value does not execute anything.</div>
+  <div>Nothing here is "connected" live — there is no live execution backend in this platform, so there is no live connection check to show. These statuses are sourced from evaluation documents already on disk, and the backend table below is a directly-checked device capability report. The "Target backend" picker on the Backends tab is a selector scaffold (its options are importlib-checked) — picking a value does not execute anything.</div>
 </div>
 
 <div class="tabs" style="margin-bottom:var(--space-5);">
@@ -42,7 +42,7 @@
   </div>
 } @else {
   <div class="panel">
-    <div class="panel-header"><div class="section-title">Available backends — real, directly checked</div></div>
+    <div class="panel-header"><div class="section-title">Available backends — directly checked</div></div>
     <div class="panel-body-flush">
       @if (capabilities(); as caps) {
         <table class="table">
@@ -112,11 +112,11 @@
           </tbody>
         </table>
       } @else {
-        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading real device capability check…</p>
+        <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading device capability check…</p>
       }
     </div>
   </div>
-  <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Simulators only</div>Every backend above is a local classical simulator — there is no real quantum hardware connection anywhere in this platform, so no queue depth or per-run cost column is shown (nothing here is ever queued or billed).</div></div>
+  <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Simulators only</div>Every backend above is a local classical simulator — there is no quantum hardware connection in this platform, so no queue depth or per-run cost column is shown.</div></div>
 
   @if (capabilities()?.execution_backend_targets; as backendTargets) {
     <div class="panel" style="margin-top:var(--space-5);">

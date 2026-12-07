@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Model Comparison</h1>
-    <p class="page-subtitle">Compare real, completed experiments side by side.</p></div>
+    <p class="page-subtitle">Compare completed experiments side by side.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -35,7 +35,7 @@
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Model ranking by test PR-AUC"
-      subtitle="Real test PR-AUC across all completed experiments"
+      subtitle="Test PR-AUC across all completed experiments"
       [options]="prAucRankingOption()"
       [height]="rankingHeight()"
     ></app-chart-card>

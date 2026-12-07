@@ -1,11 +1,11 @@
 <div class="page-header">
   <div><h1 class="page-title">Plants &amp; Logistics</h1>
-    <p class="page-subtitle">Real plant attributes and real recorded production/deliveries — no geographic map exists in this dataset.</p></div>
+    <p class="page-subtitle">Plant attributes and recorded production/delivery history.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>This dataset's schema has no real latitude/longitude for a plant — only a real <code>region_id</code>. A geographic map would have to invent coordinates, so none is shown here. Real production/delivery totals and plant attributes are shown instead.</div>
+  <div>This dataset's schema has no latitude/longitude for a plant — only a <code>region_id</code>. A geographic map would have to invent coordinates, so none is shown here; production/delivery totals and plant attributes are shown instead.</div>
 </div>
 
 @if (errorMessage()) {
@@ -39,7 +39,7 @@
 </div>
 
 @if (loadingSummary()) {
-  <p class="text-sm text-tertiary">Loading real plants/logistics summary…</p>
+  <p class="text-sm text-tertiary">Loading plants/logistics summary…</p>
 } @else if (summary()) {
   @let s = summary()!;
   <div class="grid grid-cols-3" style="margin-bottom:var(--space-5); gap:var(--space-4);">
@@ -51,7 +51,7 @@
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Plants by region"
-      subtitle="Real plant count per region"
+      subtitle="Plant count per region"
       [options]="regionDonutOption()"
       [height]="240"
     ></app-chart-card>
@@ -60,17 +60,17 @@
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Total production by plant"
-      subtitle="Real total production, ranked"
+      subtitle="Total production, ranked"
       [options]="productionBarOption()"
       [height]="rankingHeight()"
     ></app-chart-card>
   </div>
 
   <div class="panel">
-    <div class="panel-header"><div class="section-title">Plants — real attributes and totals</div></div>
+    <div class="panel-header"><div class="section-title">Plants — attributes and totals</div></div>
     <div class="panel-body-flush" style="overflow-x:auto;">
       <table class="table">
-        <thead><tr><th>Plant</th><th>Region</th><th>Production capacity</th><th>Utilization</th><th>Resilience</th><th>Downtime cost</th><th>Recovery rate</th><th>Total real production</th><th>Total real delivered qty</th></tr></thead>
+        <thead><tr><th>Plant</th><th>Region</th><th>Production capacity</th><th>Utilization</th><th>Resilience</th><th>Downtime cost</th><th>Recovery rate</th><th>Total production</th><th>Total delivered qty</th></tr></thead>
         <tbody>
           @for (p of s.plants; track p.plantId) {
             <tr>

@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Quantum Engineer Overview</h1>
-    <p class="page-subtitle">Status of quantum circuit research for the QGNN supplier-risk model — no live execution exists.</p></div>
+    <p class="page-subtitle">Status of quantum circuit research for the QGNN supplier-risk model.</p></div>
   <div class="page-header-actions">
     <a class="btn" routerLink="/quantum-engineer/embeddings"><i data-lucide="scatter-chart"></i>Explore embeddings</a>
     <a class="btn btn-primary" routerLink="/quantum-engineer/circuit-designer"><i data-lucide="box-select"></i>Open Circuit Designer</a>
@@ -11,12 +11,11 @@
   <i data-lucide="info"></i>
   <div>
     <div class="callout-title">No live quantum execution anywhere</div>
-    CUDA-Q and qBraid were both evaluated and explicitly rejected (not
-    installed; see <code>docs/qbraid/FINAL_QBRAID_EVALUATION.md</code> and
+    CUDA-Q and qBraid were both evaluated and rejected (not installed; see
+    <code>docs/qbraid/FINAL_QBRAID_EVALUATION.md</code> and
     <code>docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md</code>). Every
-    number below is either a real measured circuit property, a real historical
-    research result already on disk, or an honest zero where nothing real exists
-    — never a live hardware/cloud run or a fabricated positive value.
+    number below is a measured circuit property or a historical research
+    result already on disk — never a live hardware/cloud run.
   </div>
 </div>
 
@@ -32,7 +31,7 @@
 } @else if (summary()) {
 
   <div class="grid grid-cols-5" style="margin-bottom:var(--space-5); gap:var(--space-4);">
-    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Real historical runs</div><div class="stat-value">{{ summary()!.total_runs_found }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Historical runs</div><div class="stat-value">{{ summary()!.total_runs_found }}</div></div>
     <div class="stat-card"><div class="stat-label"><i data-lucide="activity"></i>Live execution jobs</div><div class="stat-value">0</div><div class="text-xs text-tertiary">none exist in this platform</div></div>
     <div class="stat-card">
       <div class="stat-label"><i data-lucide="trophy"></i>Best quantum PR-AUC</div>
@@ -48,7 +47,7 @@
 
   <div class="grid grid-cols-3" style="margin-bottom:var(--space-5); gap:var(--space-4);">
     <div class="panel col-span-2">
-      <div class="panel-header"><div class="section-title">Recent real historical runs</div><a class="btn btn-sm btn-ghost" routerLink="/quantum-engineer/execution">All runs <i data-lucide="arrow-right"></i></a></div>
+      <div class="panel-header"><div class="section-title">Recent historical runs</div><a class="btn btn-sm btn-ghost" routerLink="/quantum-engineer/execution">All runs <i data-lucide="arrow-right"></i></a></div>
       <div class="panel-body-flush">
         <table class="table">
           <thead><tr><th>Run</th><th>Encoding</th><th>Qubits</th><th>Layers</th><th>Backend</th></tr></thead>
@@ -68,7 +67,7 @@
     </div>
     <app-chart-card
       title="Encoding distribution"
-      subtitle="Real run-count share per encoding"
+      subtitle="Run-count share per encoding"
       [options]="encodingDonutOption()"
       [isEmpty]="!encodingDistribution.length"
       [height]="240"
@@ -90,19 +89,19 @@
     </div>
     <app-chart-card
       title="Quantum mean PR-AUC by arm"
-      subtitle="Real mean, grouped by quantum_arm"
+      subtitle="Mean, grouped by quantum_arm"
       [options]="prAucByArmOption()"
       [isEmpty]="!prAucByQuantumArm.length"
       emptyMessage="Comparison report not available."
       [height]="220"
     ></app-chart-card>
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Real-data summary</div></div>
+      <div class="panel-header"><div class="section-title">Data summary</div></div>
       <div class="panel-body">
         <div class="metric-row"><span class="metric-label"><i data-lucide="box-select"></i>Encodings used</span><span class="metric-value">{{ summary()!.groups.length }}</span></div>
         <div class="metric-row"><span class="metric-label"><i data-lucide="send"></i>Embeddings you've published</span><span class="metric-value">{{ embeddings().length }}</span></div>
         <div class="metric-row"><span class="metric-label"><i data-lucide="triangle-alert"></i>Noise-model runs</span><span class="metric-value">0</span></div>
-        <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">No "this week" activity panel: the real historical runs above have real dates, but none are from this week — a time-windowed panel would misrepresent old research data as recent activity.</p>
+        <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">No "this week" activity panel: the historical runs above have real dates, but none are from this week — a time-windowed panel would misrepresent old research data as recent activity.</p>
       </div>
     </div>
   </div>

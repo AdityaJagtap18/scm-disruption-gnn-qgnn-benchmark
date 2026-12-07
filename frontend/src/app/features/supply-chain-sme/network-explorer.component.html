@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Network Explorer</h1>
-    <p class="page-subtitle">Real supply-chain network nodes and edges — a plain circular layout, not a physics simulation.</p></div>
+    <p class="page-subtitle">Supply-chain network nodes and edges, laid out in a simple circular view.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -34,23 +34,23 @@
 </div>
 
 @if (loadingSummary()) {
-  <p class="text-sm text-tertiary">Loading real network summary…</p>
+  <p class="text-sm text-tertiary">Loading network summary…</p>
 } @else if (summary()) {
   @let s = summary()!;
   <div class="grid grid-cols-4" style="margin-bottom:var(--space-5); gap:var(--space-4);">
-    <div class="stat-card"><div class="stat-label">Real nodes (total)</div><div class="stat-value">{{ s.totalRealNodes }}</div></div>
-    <div class="stat-card"><div class="stat-label">Real edges (total)</div><div class="stat-value">{{ s.totalRealEdges }}</div></div>
+    <div class="stat-card"><div class="stat-label">Nodes (total)</div><div class="stat-value">{{ s.totalRealNodes }}</div></div>
+    <div class="stat-card"><div class="stat-label">Edges (total)</div><div class="stat-value">{{ s.totalRealEdges }}</div></div>
     <div class="stat-card"><div class="stat-label">Nodes rendered</div><div class="stat-value">{{ s.nodes.length }}</div></div>
     <div class="stat-card"><div class="stat-label">Edges rendered</div><div class="stat-value">{{ s.edges.length }}</div></div>
   </div>
 
   @if (s.truncated) {
-    <div class="callout" style="margin-bottom:var(--space-5);"><i data-lucide="info"></i><div>Showing the top {{ s.nodes.length }} real nodes by real degree (out of {{ s.totalRealNodes }}) and the real edges between them — rendering every node would make the diagram illegible, not because any data is hidden.</div></div>
+    <div class="callout" style="margin-bottom:var(--space-5);"><i data-lucide="info"></i><div>Showing the top {{ s.nodes.length }} nodes by degree (out of {{ s.totalRealNodes }}) and the edges between them — rendering every node would make the diagram illegible.</div></div>
   }
   <div class="grid" style="grid-template-columns: 1fr 300px; gap:var(--space-5);">
     <div class="panel" style="min-width:0; overflow:hidden;">
       <div class="panel-header">
-        <div class="section-title">Network diagram (circular layout, real edges)</div>
+        <div class="section-title">Network diagram (circular layout)</div>
         <div class="row gap-3">
           @for (e of nodeTypeCountEntries; track e[0]) {
             <span class="row items-center gap-1 text-xs text-tertiary"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;" [style.background]="colorFor(e[0])"></span>{{ e[0] }}</span>
@@ -68,14 +68,14 @@
             <div class="metric-row"><span class="metric-label">ID</span><span class="metric-value font-mono text-xs">{{ n.id }}</span></div>
             <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">{{ n.nodeType }}</span></div>
             <div class="metric-row"><span class="metric-label">Region</span><span class="metric-value font-mono text-xs">{{ n.regionId ?? '—' }}</span></div>
-            <div class="metric-row"><span class="metric-label">Real degree</span><span class="metric-value font-mono">{{ n.degree }}</span></div>
+            <div class="metric-row"><span class="metric-label">Degree</span><span class="metric-value font-mono">{{ n.degree }}</span></div>
           } @else {
             <p class="text-sm text-tertiary">Click a node in the diagram to inspect it.</p>
           }
         </div>
       </div>
       <div class="panel">
-        <div class="panel-header"><div class="section-title">Node types (real counts)</div></div>
+        <div class="panel-header"><div class="section-title">Node types</div></div>
         <div class="panel-body">
           @for (e of nodeTypeCountEntries; track e[0]) {
             <div class="metric-row"><span class="metric-label">{{ e[0] }}</span><span class="metric-value font-mono">{{ e[1] }}</span></div>
@@ -83,7 +83,7 @@
         </div>
       </div>
       <div class="panel">
-        <div class="panel-header"><div class="section-title">Edge types (real counts)</div></div>
+        <div class="panel-header"><div class="section-title">Edge types</div></div>
         <div class="panel-body">
           @for (e of edgeTypeCountEntries; track e[0]) {
             <div class="metric-row"><span class="metric-label">{{ e[0] }}</span><span class="metric-value font-mono">{{ e[1] }}</span></div>

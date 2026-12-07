@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Synthetic Generator</h1>
-    <p class="page-subtitle">Generate a supply-chain dataset via the real generation pipeline (src/scm_dataset).</p></div>
+    <p class="page-subtitle">Generate a supply-chain dataset through the project's generation pipeline.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -137,13 +137,13 @@
   <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
     <app-chart-card
       title="Config distribution"
-      subtitle="Real generatorConfig.configName share, this project"
+      subtitle="generatorConfig.configName share, this project"
       [options]="configDonutOption()"
       [height]="220"
     ></app-chart-card>
     <app-chart-card
       title="Node count by dataset version"
-      subtitle="Real node count, ranked across this project's versions"
+      subtitle="Node count, ranked across this project's versions"
       [options]="nodeCountBarOption()"
       [height]="220"
     ></app-chart-card>

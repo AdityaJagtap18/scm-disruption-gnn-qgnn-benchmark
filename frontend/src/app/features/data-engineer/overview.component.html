@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Data Engineering Overview</h1>
-    <p class="page-subtitle">Status of synthetic generation and data quality for this project — every number below is computed from real dataset versions, not fixed mock data.</p></div>
+    <p class="page-subtitle">Status of synthetic generation and data quality for this project.</p></div>
   <div class="page-header-actions"><a class="btn btn-primary" routerLink="/data-engineer/generator"><i data-lucide="wand-sparkles"></i>New synthetic dataset</a></div>
 </div>
 
@@ -41,14 +41,14 @@
   <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
     <app-chart-card
       title="Dataset status breakdown"
-      subtitle="Share of this project's datasets by real lifecycle status"
+      subtitle="Share of this project's datasets by lifecycle status"
       [options]="statusDonutOption()"
       [isEmpty]="!datasetStatusBreakdown.length"
       emptyMessage="No datasets yet."
       [height]="220"
     ></app-chart-card>
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Latest ready dataset — real quality checks</div></div>
+      <div class="panel-header"><div class="section-title">Latest ready dataset — quality checks</div></div>
       <div class="panel-body">
         @if (qualityChecks.length) {
           @for (c of qualityChecks; track c.name) {
@@ -67,7 +67,7 @@
     <div style="margin-bottom:var(--space-5);">
       <app-chart-card
         title="Node count over time"
-        subtitle="Real node count per dataset version, chronological by real createdAt"
+        subtitle="Node count per dataset version, chronological by createdAt"
         [options]="nodeCountLineOption()"
         [height]="240"
       ></app-chart-card>
@@ -108,12 +108,10 @@
     <i data-lucide="info"></i>
     <div>
       <div class="callout-title">Quality score, explained</div>
-      Computed from the latest ready dataset's real validation report: the
+      Computed from the latest ready dataset's validation report: the
       share of its 3 checks that passed (severity monotonicity,
-      geographic isolation, single-source concentration) — not a fixed
-      display value. "Drift alerts" has no backing capability anywhere in
-      this platform (no drift-detection job exists) and is intentionally
-      not fabricated.
+      geographic isolation, single-source concentration). "Drift alerts"
+      has no backing capability yet — there is no drift-detection job.
     </div>
   </div>
 }

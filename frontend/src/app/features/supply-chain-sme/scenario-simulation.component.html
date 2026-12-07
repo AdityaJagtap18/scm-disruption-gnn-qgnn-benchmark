@@ -1,16 +1,16 @@
 <div class="page-header">
   <div><h1 class="page-title">Scenario Simulation</h1>
-    <p class="page-subtitle">Run a real disruption-scenario dataset generation — not a what-if simulation over your current network.</p></div>
+    <p class="page-subtitle">Run a disruption-scenario dataset generation.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
-    <div class="callout-title">What this really does</div>
-    No engine exists to perturb your current supply-chain snapshot and
-    replay the impact. This page submits a real
+    <div class="callout-title">What this does</div>
+    There is no engine to perturb your current supply-chain snapshot and
+    replay the impact. This page submits a
     <code>black_swan.yaml</code>/<code>normal.yaml</code>/<code>base.yaml</code>
-    synthetic generation run — the same real operation Data Engineer's
+    synthetic generation run — the same operation Data Engineer's
     Synthetic Generator uses — as a new "scenario" dataset.
   </div>
 </div>
@@ -55,7 +55,7 @@
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Node count by scenario run"
-      subtitle="Real node count, ranked across completed runs"
+      subtitle="Node count, ranked across completed runs"
       [options]="readyRunsBarOption()"
       [height]="readyRunsHeight()"
     ></app-chart-card>

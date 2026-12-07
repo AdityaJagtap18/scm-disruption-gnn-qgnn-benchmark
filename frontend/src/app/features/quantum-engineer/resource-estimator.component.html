@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Resource Estimator</h1>
-    <p class="page-subtitle">Real statevector-memory bound, compared against real historical runs.</p></div>
+    <p class="page-subtitle">Statevector memory bound, compared against historical runs.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -42,7 +42,7 @@
 
 @if (result()) {
   <div class="grid grid-cols-4" style="margin-bottom:var(--space-5); gap:var(--space-4);">
-    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Qubits (real, structural)</div><div class="stat-value">{{ result()!.measured.n_qubits }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Qubits (structural)</div><div class="stat-value">{{ result()!.measured.n_qubits }}</div></div>
     <div class="stat-card"><div class="stat-label"><i data-lucide="database"></i>Statevector memory</div><div class="stat-value" style="font-size:18px;">{{ formatBytes(result()!.estimated.estimated_statevector_memory_bytes) }}</div></div>
     <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Measured exec time/call</div><div class="stat-value" style="font-size:18px;">{{ (result()!.measured.circuit_execution_time_seconds_per_call * 1000) | number:'1.2-2' }} ms</div></div>
     <div class="stat-card"><div class="stat-label"><i data-lucide="dollar-sign"></i>Cost</div><div class="stat-value" style="font-size:16px;">$0.00</div><div class="text-xs text-tertiary">always 0 — nothing here is ever billed</div></div>
@@ -50,16 +50,16 @@
 
   <div class="grid grid-cols-2" style="gap:var(--space-5); margin-bottom:var(--space-5);">
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Real resource estimate</div></div>
+      <div class="panel-header"><div class="section-title">Resource estimate</div></div>
       <div class="panel-body">
-        <div class="metric-row"><span class="metric-label">Qubits (real, structural)</span><span class="metric-value font-mono">{{ result()!.measured.n_qubits }}</span></div>
+        <div class="metric-row"><span class="metric-label">Qubits (structural)</span><span class="metric-value font-mono">{{ result()!.measured.n_qubits }}</span></div>
         <div class="metric-row"><span class="metric-label">Statevector memory (2^n × 16B)</span><span class="metric-value font-mono">{{ formatBytes(result()!.estimated.estimated_statevector_memory_bytes) }}</span></div>
         <div class="metric-row"><span class="metric-label">Measured exec time/call</span><span class="metric-value font-mono">{{ (result()!.measured.circuit_execution_time_seconds_per_call * 1000) | number:'1.2-2' }} ms</span></div>
         <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">{{ result()!.estimated.note }}</p>
       </div>
     </div>
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Nearest real historical run</div></div>
+      <div class="panel-header"><div class="section-title">Nearest historical run</div></div>
       <div class="panel-body">
         @if (nearestHistoricalRun) {
           <div class="metric-row"><span class="metric-label">Run</span><span class="metric-value font-mono text-xs">{{ nearestHistoricalRun.run_id }}</span></div>

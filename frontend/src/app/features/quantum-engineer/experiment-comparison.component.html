@@ -1,16 +1,16 @@
 <div class="page-header">
   <div><h1 class="page-title">Experiment Comparison</h1>
-    <p class="page-subtitle">Real, already-computed statistical comparison of quantum vs. classical nonlinear heads.</p></div>
+    <p class="page-subtitle">Statistical comparison of quantum vs. classical nonlinear heads.</p></div>
 </div>
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
   <div>
     <div class="callout-title">Not a superiority claim</div>
-    This is real historical research data (paired permutation/Wilcoxon/t-tests,
+    This is historical research data (paired permutation/Wilcoxon/t-tests,
     Cohen's d, bootstrap 95% CIs, Holm-corrected p-values), computed once
-    by the research package and read from disk here — not recomputed,
-    not estimated, and not evidence that quantum heads are better.
+    by the research package and read from disk here — not evidence that
+    quantum heads are better.
   </div>
 </div>
 
@@ -33,7 +33,7 @@
     <div style="margin-bottom:var(--space-5);">
       <app-chart-card
         title="Classical vs. quantum mean PR-AUC"
-        subtitle="Real result, per encoder/arm comparison"
+        subtitle="Per encoder/arm comparison"
         [options]="prAucComparisonOption()"
         [height]="240"
       ></app-chart-card>

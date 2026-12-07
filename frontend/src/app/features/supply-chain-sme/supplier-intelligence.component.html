@@ -1,6 +1,6 @@
 <div class="page-header">
   <div><h1 class="page-title">Supplier Intelligence</h1>
-    <p class="page-subtitle">Real supplier attributes, real historical disruption rate, and (where a trained model exists) a real model prediction.</p></div>
+    <p class="page-subtitle">Supplier attributes, historical disruption rate, and a model prediction where one is available.</p></div>
 </div>
 
 @if (errorMessage()) {
@@ -11,11 +11,11 @@
 }
 
 <div class="panel" style="margin-bottom:var(--space-5);">
-  <div class="panel-header"><div class="section-title">Model-predicted risk (real, from a completed GAT/GraphSAGE/GCN checkpoint)</div></div>
+  <div class="panel-header"><div class="section-title">Model-predicted risk (from a completed GAT/GraphSAGE/GCN checkpoint)</div></div>
   <div class="panel-body">
     <div class="callout" style="margin-bottom:var(--space-4);">
       <i data-lucide="info"></i>
-      <div>This runs the real trained model's forward pass on this dataset's own real graph, using its own already-computed <code>supplier_risk_ranking</code> logic (same code the offline evaluation report uses) — the model's real sigmoid output at its most recent held-out test-split time, not a live forecast on brand-new unlabeled data (that capability doesn't exist yet).</div>
+      <div>This runs the trained model's forward pass on this dataset's own graph, using its already-computed <code>supplier_risk_ranking</code> logic (same code the offline evaluation report uses) — the model's sigmoid output at its most recent held-out test-split time, not a live forecast on brand-new unlabeled data (that capability doesn't exist yet).</div>
     </div>
     <div class="row gap-3" style="flex-wrap:wrap; align-items:flex-end; margin-bottom:var(--space-3);">
       <div class="field" style="min-width:260px;">
@@ -31,7 +31,7 @@
         }
       </div>
       <button class="btn btn-primary" [disabled]="predicting() || !selectedModelId" (click)="predictRisk()">
-        {{ predicting() ? 'Running real inference…' : 'Predict risk (real)' }}
+        {{ predicting() ? 'Running inference…' : 'Predict risk' }}
       </button>
     </div>
 
@@ -44,13 +44,13 @@
 
     @if (prediction(); as p) {
       <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
-        <div class="stat-card flex-1"><div class="stat-label">Ranking time (real)</div><div class="stat-value">{{ p.ranking_time }}</div></div>
-        <div class="stat-card flex-1"><div class="stat-label">Operating threshold (real)</div><div class="stat-value">{{ p.threshold | number:'1.3-3' }}</div></div>
+        <div class="stat-card flex-1"><div class="stat-label">Ranking time</div><div class="stat-value">{{ p.ranking_time }}</div></div>
+        <div class="stat-card flex-1"><div class="stat-label">Operating threshold</div><div class="stat-value">{{ p.threshold | number:'1.3-3' }}</div></div>
         <div class="stat-card flex-1"><div class="stat-label">Suppliers ranked</div><div class="stat-value">{{ p.suppliers.length }}</div></div>
       </div>
       <div class="panel-body-flush" style="overflow-x:auto; border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
         <table class="table">
-          <thead><tr><th>Rank</th><th>Supplier</th><th>Risk probability (real)</th><th>Predicted disruption</th><th>Criticality</th><th>Region</th></tr></thead>
+          <thead><tr><th>Rank</th><th>Supplier</th><th>Risk probability</th><th>Predicted disruption</th><th>Criticality</th><th>Region</th></tr></thead>
           <tbody>
             @for (s of p.suppliers; track s.supplier_id) {
               <tr>
@@ -94,27 +94,27 @@
 
 <div class="callout" style="margin-bottom:var(--space-5);">
   <i data-lucide="info"></i>
-  <div>The structural data below is real and available for every dataset, even without a trained model. "Disruption rate" is a real historical measurement (mean of this dataset's own recorded <code>supplier_disrupted</code> label across its real timesteps), not a forecast.</div>
+  <div>The structural data below is available for every dataset, even without a trained model. "Disruption rate" is a historical measurement (mean of this dataset's own recorded <code>supplier_disrupted</code> label across its timesteps), not a forecast.</div>
 </div>
 
 @if (loadingSummary()) {
-  <p class="text-sm text-tertiary">Loading real supplier summary…</p>
+  <p class="text-sm text-tertiary">Loading supplier summary…</p>
 } @else if (suppliers().length) {
   @if (!labelsAvailable()) {
-    <div class="callout" style="margin-bottom:var(--space-5);"><i data-lucide="alert-circle"></i><div>This dataset has no <code>labels/supplier_labels.csv</code> — real disruption rate/risk score columns below will be empty.</div></div>
+    <div class="callout" style="margin-bottom:var(--space-5);"><i data-lucide="alert-circle"></i><div>This dataset has no <code>labels/supplier_labels.csv</code> — disruption rate/risk score columns below will be empty.</div></div>
   }
 
   <div class="grid grid-cols-4" style="margin-bottom:var(--space-5); gap:var(--space-4);">
     <div class="stat-card"><div class="stat-label">Suppliers tracked</div><div class="stat-value">{{ suppliers().length }}</div></div>
-    <div class="stat-card"><div class="stat-label">Mean real disruption rate</div><div class="stat-value">{{ meanDisruptionRate !== null ? (meanDisruptionRate | number:'1.3-3') : '—' }}</div></div>
-    <div class="stat-card"><div class="stat-label">Suppliers with any real disruption</div><div class="stat-value">{{ suppliersWithAnyDisruption }}</div></div>
+    <div class="stat-card"><div class="stat-label">Mean disruption rate</div><div class="stat-value">{{ meanDisruptionRate !== null ? (meanDisruptionRate | number:'1.3-3') : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label">Suppliers with any disruption</div><div class="stat-value">{{ suppliersWithAnyDisruption }}</div></div>
     <div class="stat-card"><div class="stat-label">Live inference services</div><div class="stat-value text-tertiary" style="font-size:14px;">None (0)</div></div>
   </div>
 
   <div style="margin-bottom:var(--space-5);">
     <app-chart-card
       title="Top 10 suppliers by capacity"
-      subtitle="Real capacity, ranked"
+      subtitle="Capacity, ranked"
       [options]="topCapacityOption()"
       [height]="300"
     ></app-chart-card>
@@ -122,10 +122,10 @@
 
   <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-5);">
     <div class="panel">
-      <div class="panel-header"><div class="section-title">Suppliers, sorted by real disruption rate</div></div>
+      <div class="panel-header"><div class="section-title">Suppliers, sorted by disruption rate</div></div>
       <div class="panel-body-flush" style="overflow-x:auto;">
         <table class="table">
-          <thead><tr><th>Supplier</th><th>Tier</th><th>Industry</th><th>Real disruption rate</th><th>Criticality (real)</th><th>Reliability</th><th></th></tr></thead>
+          <thead><tr><th>Supplier</th><th>Tier</th><th>Industry</th><th>Disruption rate</th><th>Criticality</th><th>Reliability</th><th></th></tr></thead>
           <tbody>
             @for (s of sortedByDisruptionRate; track s.supplierId) {
               <tr class="clickable" (click)="select(s)">
@@ -144,7 +144,7 @@
     </div>
 
     <div class="panel" style="align-self:start;">
-      <div class="panel-header"><div class="section-title">Real attribute inspector</div></div>
+      <div class="panel-header"><div class="section-title">Attribute inspector</div></div>
       <div class="panel-body">
         @if (selectedSupplier(); as s) {
           <div class="metric-row"><span class="metric-label">Supplier</span><span class="metric-value font-mono">{{ s.supplierId }}</span></div>
@@ -161,12 +161,12 @@
           <div class="metric-row"><span class="metric-label">Geopolitical exposure</span><span class="metric-value font-mono">{{ s.geopoliticalExposure | number:'1.2-2' }}</span></div>
           <div class="metric-row"><span class="metric-label">Disaster exposure</span><span class="metric-value font-mono">{{ s.disasterExposure | number:'1.2-2' }}</span></div>
           <div class="metric-row"><span class="metric-label">Cyber exposure</span><span class="metric-value font-mono">{{ s.cyberExposure | number:'1.2-2' }}</span></div>
-          <div class="metric-row"><span class="metric-label">Real disruption rate</span><span class="metric-value font-mono">{{ s.realDisruptionRate !== null ? (s.realDisruptionRate | number:'1.3-3') : '—' }}</span></div>
-          <div class="metric-row"><span class="metric-label">Mean real risk score</span><span class="metric-value font-mono">{{ s.meanRealRiskScore !== null ? (s.meanRealRiskScore | number:'1.4-4') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Disruption rate</span><span class="metric-value font-mono">{{ s.realDisruptionRate !== null ? (s.realDisruptionRate | number:'1.3-3') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Mean risk score</span><span class="metric-value font-mono">{{ s.meanRealRiskScore !== null ? (s.meanRealRiskScore | number:'1.4-4') : '—' }}</span></div>
           <div class="metric-row"><span class="metric-label">Timesteps observed</span><span class="metric-value font-mono">{{ s.timestepsObserved }}</span></div>
-          <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">No upstream/downstream exposure narrative, no "at-risk orders," and no suggested mitigations are shown — none of that modeling exists in this platform; everything above is this supplier's own recorded real data.</p>
+          <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">No upstream/downstream exposure narrative, no "at-risk orders," and no suggested mitigations are shown — none of that modeling exists in this platform; everything above is this supplier's own recorded data.</p>
         } @else {
-          <p class="text-sm text-tertiary">Select a supplier row to inspect its real attributes.</p>
+          <p class="text-sm text-tertiary">Select a supplier row to inspect its attributes.</p>
         }
       </div>
     </div>
