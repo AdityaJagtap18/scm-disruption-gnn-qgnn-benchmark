@@ -23,6 +23,8 @@ COPY python-runtime/requirements.txt /app/runtime-requirements.txt
 RUN pip install --no-cache-dir -r /app/runtime-requirements.txt
 
 COPY python-runtime/app /app/app
+COPY configs /app/configs
+ENV SCM_CONFIGS_DIR=/app/configs
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
