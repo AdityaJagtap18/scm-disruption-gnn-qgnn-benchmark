@@ -16,7 +16,12 @@ venv/
 # and stays ignored.
 data/processed/
 data/generated/
-data/benchmark/
+data/benchmark/*
+# ...except feature_audit.csv: a small, static feature-leakage reference
+# table (plan §11/§27), not a regenerable benchmark artifact -- same
+# reasoning as data/raw/ above. (data/benchmark/* not data/benchmark/: a
+# directory-level ignore can't be undone by negating a file inside it.)
+!data/benchmark/feature_audit.csv
 
 # Classical GraphSAGE experiment outputs (plan §43): regenerable from
 # scripts/run_graphsage_experiment.py + configs/graphsage.yaml, same

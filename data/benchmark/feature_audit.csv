@@ -1,0 +1,16 @@
+table,column,available_time,target_time_rule,allowed,reason
+graph/nodes.csv,*,generation (before simulation starts),any,True,"static input attribute, fixed before simulation begins"
+operations/demand.csv,demand,t,> t,True,observed realized demand up to and including t
+operations/production.csv,production,t,> t,True,observed realized production up to and including t
+operations/inventory.csv,inventory,t,> t,True,observed end-of-period inventory up to and including t
+operations/backlog.csv,backlog,t,> t,True,observed backlog entering period t
+operations/deliveries.csv,quantity,t (arrival time),> t,True,observed realized delivery up to and including t
+operations/procurement.csv,"quantity_ordered, quantity_fulfilled",time_ordered,> time_ordered,True,"observed order outcome, available once time_ordered <= t"
+operations/procurement.csv,expected_delivery_time,time_ordered,any,False,"a future timestamp computed from the event's own disruption -- use only realized deliveries up to t, not this"
+events/events.csv,*,event.start_time,any,False,ground truth about an upcoming disruption; using it to predict that same disruption is leakage by plan §23's target definition
+events/event_impact.csv,*,n/a (computed after the event window resolves),any,False,"post-hoc cascade summary, never available at any legitimate prediction time"
+labels/supplier_labels.csv,supplier_disrupted,"t-1 or earlier (strictly historical, shifted by 1 before any window/count is computed)",any,True,"narrow, deliberate exception (Phase 5 follow-up): used ONLY as a strictly-causal historical-risk feature (periods_since_last_disruption, rolling disruption frequency) -- the value at t or later is never read; enforced and tested (test_temporal_features.py). Every other use of this table, including supplier_risk_score and supplier_disrupted at t or later, remains blocked by the wildcard row below."
+labels/supplier_labels.csv,*,n/a (target),any,False,"ground-truth label -- only ever a prediction TARGET, never an input feature, EXCEPT the narrowly-scoped supplier_disrupted historical exception above"
+labels/material_labels.csv,*,n/a (target),any,False,"ground-truth label -- only ever a prediction TARGET, never an input feature"
+labels/plant_labels.csv,*,n/a (target),any,False,"ground-truth label -- only ever a prediction TARGET, never an input feature"
+labels/product_labels.csv,*,n/a (target),any,False,"ground-truth label -- only ever a prediction TARGET, never an input feature"

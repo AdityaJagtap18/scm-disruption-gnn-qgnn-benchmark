@@ -26,5 +26,13 @@ COPY python-runtime/app /app/app
 COPY configs /app/configs
 ENV SCM_CONFIGS_DIR=/app/configs
 
+# feature_audit.csv is the one tracked file under the otherwise-gitignored
+# data/benchmark/ (see .gitignore) -- a static reference table every
+# training run needs at the benchmark root. Written at this exact absolute
+# path (matching SCM_BENCHMARK_ROOT=/data/benchmark in docker-compose) so
+# Docker's own "seed a fresh named volume from the image" behavior puts it
+# there automatically; no init script needed.
+COPY data/benchmark/feature_audit.csv /data/benchmark/feature_audit.csv
+
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
