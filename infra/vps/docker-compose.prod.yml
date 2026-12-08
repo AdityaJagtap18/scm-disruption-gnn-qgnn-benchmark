@@ -94,8 +94,17 @@ services:
       REDIS_URL: redis://redis:6379/0
       INTERNAL_API_KEY: ${PYTHON_RUNTIME_API_KEY}
       ARTIFACT_STORAGE_DIR: /data/artifacts
+      SCM_BENCHMARK_ROOT: /data/benchmark
     volumes:
       - qsci_artifact_storage:/data/artifacts
+      # Shared with celery-worker: "promote to benchmark" (POST
+      # /benchmarks/promote, handled synchronously right here in
+      # python-runtime) writes under this path, but training itself
+      # (train_gnn_task) runs in the separate celery-worker container --
+      # without a shared volume each container has its own empty
+      # /data/benchmark and every training run 404s with "Available
+      # benchmark datasets: []" no matter how many times you promote.
+      - qsci_benchmark_storage:/data/benchmark
     depends_on:
       redis:
         condition: service_healthy
@@ -119,8 +128,10 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       ARTIFACT_STORAGE_DIR: /data/artifacts
+      SCM_BENCHMARK_ROOT: /data/benchmark
     volumes:
       - qsci_artifact_storage:/data/artifacts
+      - qsci_benchmark_storage:/data/benchmark
     depends_on:
       redis:
         condition: service_healthy
@@ -128,3 +139,4 @@ services:
 volumes:
   qsci_postgres_data:
   qsci_artifact_storage:
+  qsci_benchmark_storage:
