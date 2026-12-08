@@ -32,6 +32,13 @@ services:
       JAVA_OPTS: "-Xmx256m -Xss512k"
       PYTHON_RUNTIME_BASE_URL: http://python-runtime:8000
       PYTHON_RUNTIME_API_KEY: ${PYTHON_RUNTIME_API_KEY}
+    volumes:
+      # Read-only: DatasetArtifactService (Dataset Explorer, Feature
+      # Engineering, Graph Studio) reads these CSVs straight off disk by
+      # the storage_path python-runtime/celery-worker wrote into the
+      # dataset_versions row -- without this mount that path doesn't
+      # exist in the backend's own container and every read 404s.
+      - qsci_artifact_storage:/data/artifacts:ro
     depends_on:
       postgres:
         condition: service_healthy
