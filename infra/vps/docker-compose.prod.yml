@@ -56,7 +56,10 @@ services:
     container_name: qsci-frontend
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      # 127.0.0.1, not localhost: busybox wget in this image resolves
+      # "localhost" to ::1 first, which nginx doesn't bind, so the
+      # healthcheck gets "Connection refused" even though nginx is up.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
       interval: 10s
       timeout: 5s
       retries: 10
