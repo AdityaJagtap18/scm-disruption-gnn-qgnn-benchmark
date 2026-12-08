@@ -17,9 +17,6 @@ services:
       timeout: 5s
       retries: 10
     # No "ports:" — reached only over the internal Docker network.
-    labels:
-      - "sablier.enable=true"
-      - "sablier.group=qsci"
 
   backend:
     image: ghcr.io/adityajagtap18/qsci-backend:latest
@@ -43,15 +40,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.allownonrunning=true"
-      - "traefik.http.routers.qsci-backend.rule=Host(`qsci-api.adityajagtap.com`)"
-      - "traefik.http.routers.qsci-backend.entrypoints=web"
-      - "traefik.http.routers.qsci-backend.middlewares=qsci-wakeup@docker"
-      - "traefik.http.services.qsci-backend.loadbalancer.server.port=8080"
-      - "sablier.enable=true"
-      - "sablier.group=qsci"
+    ports:
+      # Loopback only: the host's nginx is the public entry point and
+      # reverse-proxies qsci-api.adityajagtap.com straight here (no
+      # Traefik/Sablier hop — this box is no longer scaling to zero).
+      - "127.0.0.1:8092:8080"
 
   frontend:
     image: ghcr.io/adityajagtap18/qsci-frontend:latest
@@ -65,25 +58,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.allownonrunning=true"
-      - "traefik.http.routers.qsci-frontend.rule=Host(`qsci.adityajagtap.com`)"
-      - "traefik.http.routers.qsci-frontend.entrypoints=web"
-      - "traefik.http.routers.qsci-frontend.middlewares=qsci-wakeup@docker"
-      - "traefik.http.services.qsci-frontend.loadbalancer.server.port=80"
-      - "sablier.enable=true"
-      - "sablier.group=qsci"
-      # Sablier middleware definition (Traefik plugin), attached here since
-      # Traefik's docker provider needs it on some container's labels — it
-      # applies to both routers above via the `@docker` reference, not just
-      # this one.
-      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.sablierUrl=http://sablier:10000"
-      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.group=qsci"
-      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.sessionDuration=30m"
-      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.displayName=Quantum Supply Chain Intelligence"
-      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.showDetails=true"
-      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.refreshFrequency=5s"
+    ports:
+      # Loopback only: the host's nginx proxies qsci.adityajagtap.com here.
+      - "127.0.0.1:8091:80"
 
   redis:
     image: redis:7-alpine
@@ -96,9 +73,6 @@ services:
       retries: 10
     # No "ports:" — only python-runtime/celery-worker reach it, over the
     # internal Docker network.
-    labels:
-      - "sablier.enable=true"
-      - "sablier.group=qsci"
 
   python-runtime:
     image: ghcr.io/adityajagtap18/qsci-python-runtime:latest
@@ -106,8 +80,8 @@ services:
     restart: unless-stopped
     # Memory cap: this process (FastAPI + torch + pennylane) is the
     # heaviest thing in the stack and the only one actually doing CPU-bound
-    # ML/quantum-sim work — on this box's single shared vCPU, an unbounded
-    # job here could starve or OOM every other project hosted on it.
+    # ML/quantum-sim work — keeps it from starving other projects hosted
+    # on this box even though the KVM upgrade gave it more headroom.
     mem_limit: 900m
     environment:
       REDIS_URL: redis://redis:6379/0
@@ -123,9 +97,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    labels:
-      - "sablier.enable=true"
-      - "sablier.group=qsci"
 
   celery-worker:
     image: ghcr.io/adityajagtap18/qsci-python-runtime:latest
@@ -134,7 +105,8 @@ services:
     # Single worker process consuming both queues (no real GPU on this
     # box — "gpu"-named tasks just run on CPU here, slower but functional;
     # see python-runtime/app/workers/celery_app.py's task_routes).
-    # concurrency=1: this VPS has exactly 1 shared vCPU.
+    # concurrency=1: kept conservative even after the KVM upgrade, so this
+    # one stack can't starve the ~10 other projects sharing the box.
     command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "cpu,gpu", "--loglevel=INFO", "--concurrency=1"]
     mem_limit: 900m
     environment:
@@ -145,36 +117,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-    labels:
-      - "sablier.enable=true"
-      - "sablier.group=qsci"
-
-  sablier:
-    image: sablierapp/sablier:1.22.1
-    container_name: qsci-sablier
-    restart: unless-stopped
-    command:
-      - start
-      - --provider.name=docker
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-
-  traefik:
-    image: traefik:v3.8.0
-    container_name: qsci-traefik
-    restart: unless-stopped
-    command:
-      - --providers.docker=true
-      - --providers.docker.exposedbydefault=false
-      - --entrypoints.web.address=:80
-      - --experimental.plugins.sablier.moduleName=github.com/sablierapp/sablier-traefik-plugin
-      - --experimental.plugins.sablier.version=v1.6.0
-    ports:
-      # Loopback only: the host's existing nginx is the public entry point
-      # and reverse-proxies qsci.*/qsci-api.* here.
-      - "127.0.0.1:8090:80"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
 
 volumes:
   qsci_postgres_data:
