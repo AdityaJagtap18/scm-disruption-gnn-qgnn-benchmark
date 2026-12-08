@@ -89,10 +89,24 @@ export class ExperimentComparisonComponent implements OnInit {
       .filter((r) => !Number.isNaN(r.classical) && !Number.isNaN(r.quantum));
   }
 
+  // Memoized by (report identity, encoderFilter): the template calls this as
+  // a plain method, and ngx-echarts' ngOnChanges treats any new object
+  // reference passed to [options] as a change, re-calling chart.setOption().
+  // Without caching, every Angular change-detection tick produced a fresh
+  // option object and re-triggered setOption, endlessly restarting the
+  // bar-grow animation before it could finish -- bars stuck near zero height
+  // forever instead of reaching their real value.
+  private prAucComparisonOptionCache: { report: ClassicalVsQuantumReportDto | null; filter: string; option: ReturnType<typeof groupedBarOption> } | null = null;
+
   prAucComparisonOption() {
+    const report = this.report();
+    const filter = this.encoderFilter();
+    if (this.prAucComparisonOptionCache?.report === report && this.prAucComparisonOptionCache?.filter === filter) {
+      return this.prAucComparisonOptionCache.option;
+    }
     const rows = this.prAucChartRows;
     const p = getChartPalette();
-    return groupedBarOption(
+    const option = groupedBarOption(
       rows.map((r) => r.label),
       [
         { name: 'Classical', data: rows.map((r) => r.classical), color: p.neutral },
@@ -100,5 +114,7 @@ export class ExperimentComparisonComponent implements OnInit {
       ],
       { valueFormatter: (v) => v.toFixed(3) },
     );
+    this.prAucComparisonOptionCache = { report, filter, option };
+    return option;
   }
 }

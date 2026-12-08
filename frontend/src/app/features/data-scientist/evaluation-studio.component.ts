@@ -128,9 +128,23 @@ export class EvaluationStudioComponent implements OnInit {
     return rows;
   }
 
+  // Memoized by selectedModelId: the template calls these as plain methods
+  // (needed since their inputs -- splitComparison / a confusion_matrix object
+  // -- aren't signals), and ngx-echarts' ngOnChanges treats any new object
+  // reference passed to [options] as a change, calling chart.setOption()
+  // again. Without caching, every Angular change-detection tick (e.g. a
+  // mousemove over the chart, which triggers CD) produced a fresh option
+  // object and re-triggered setOption, endlessly restarting the bar-grow
+  // animation before it could ever finish -- bars stayed stuck near zero
+  // height forever ("tearing apart" visually) instead of reaching their
+  // real value.
+  private splitComparisonOptionCache: { key: string; option: ReturnType<typeof groupedBarOption> } | null = null;
+
   splitComparisonOption() {
+    const key = this.selectedModelId;
+    if (this.splitComparisonOptionCache?.key === key) return this.splitComparisonOptionCache.option;
     const rows = this.splitComparison;
-    return groupedBarOption(
+    const option = groupedBarOption(
       rows.map((r) => r.metric),
       [
         { name: 'test', data: rows.map((r) => r.test) },
@@ -138,16 +152,24 @@ export class EvaluationStudioComponent implements OnInit {
       ],
       { yMax: 1, valueFormatter: (v: number) => v.toFixed(3) },
     );
+    this.splitComparisonOptionCache = { key, option };
+    return option;
   }
 
+  private confusionHeatmapOptionCache: { key: string; option: ReturnType<typeof heatmapOption> } | null = null;
+
   confusionHeatmapOption(cm: { tp: number; fp: number; fn: number; tn: number } | undefined) {
+    const key = this.selectedModelId;
+    if (this.confusionHeatmapOptionCache?.key === key) return this.confusionHeatmapOptionCache.option;
     if (!cm) return {};
-    return heatmapOption(['Predicted negative', 'Predicted positive'], ['Actual negative', 'Actual positive'], [
+    const option = heatmapOption(['Predicted negative', 'Predicted positive'], ['Actual negative', 'Actual positive'], [
       { x: 1, y: 1, value: cm.tp },
       { x: 1, y: 0, value: cm.fp },
       { x: 0, y: 1, value: cm.fn },
       { x: 0, y: 0, value: cm.tn },
     ]);
+    this.confusionHeatmapOptionCache = { key, option };
+    return option;
   }
 
   exportReport(): void {
