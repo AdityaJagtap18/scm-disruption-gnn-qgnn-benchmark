@@ -1,0 +1,12 @@
+{
+  "qubits": 8,
+  "variational_layers": 3,
+  "trainable_quantum_parameters": 24,
+  "total_trainable_parameters": 105,
+  "cnot_count_per_layer": 28,
+  "cnot_count_total": 84,
+  "observable": "PauliZ (one per qubit)",
+  "backend": "default.qubit",
+  "entanglement_pattern": "all-to-all (every qubit pair, ascending-index CNOT convention)",
+  "encoding": "AngleEmbedding, rotation=Y, angle = tanh(x) * pi (unchanged from baseline)"
+}

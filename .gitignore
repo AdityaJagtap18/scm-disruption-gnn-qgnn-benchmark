@@ -23,9 +23,34 @@ data/benchmark/*
 # directory-level ignore can't be undone by negating a file inside it.)
 !data/benchmark/feature_audit.csv
 
-# Classical GraphSAGE experiment outputs (plan §43): regenerable from
-# scripts/run_graphsage_experiment.py + configs/graphsage.yaml, same
-# reasoning as data/generated/ above.
-experiments/
+# Classical GraphSAGE experiment outputs (plan §43) and quantum research
+# experiment outputs: regenerable from scripts/run_graphsage_experiment.py
+# + configs/graphsage.yaml, or from the quantum training scripts, same
+# reasoning as data/generated/ above. (experiments/* not experiments/: a
+# directory-level ignore can't be undone by negating a file inside it --
+# same gotcha as data/benchmark/* above.)
+experiments/*
+
+# ...except two already-computed result sets the Quantum Engineer
+# workspace's Overview/Execution Manager/Experiment Comparison pages read
+# as real historical research data (quantum_research_adapter.py): the
+# per-run circuit resource summary (qubits/layers/encoding/param counts --
+# small, no model checkpoints) for every historical qgnn_v2 run, and the
+# per-seed statistical-validation metrics CSV. Same reasoning as
+# feature_audit.csv above: static reference results already produced by
+# the research package, not a regenerable artifact a user would want
+# ignored.
+!experiments/qgnn_v2/
+experiments/qgnn_v2/*
+!experiments/qgnn_v2/*/
+experiments/qgnn_v2/*/*
+!experiments/qgnn_v2/*/quantum_resource_summary.json
+
+!experiments/qgnn_research_validation/
+experiments/qgnn_research_validation/*
+!experiments/qgnn_research_validation/stage1_statistical_validation/
+experiments/qgnn_research_validation/stage1_statistical_validation/*
+!experiments/qgnn_research_validation/stage1_statistical_validation/per_seed_metrics.csv
+
 report_build/node_modules/
 QGNN_V4_Final_Research_Report.pdf

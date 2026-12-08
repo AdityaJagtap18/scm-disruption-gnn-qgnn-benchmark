@@ -27,7 +27,16 @@ import os
 import statistics
 from collections import defaultdict
 
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+# SCM_REPO_ROOT override: the local source tree has this file at
+# python-runtime/app/adapters/..., three levels below the repo root, but
+# the Docker image's Dockerfile flattens `python-runtime/app` straight to
+# /app/app, dropping that intermediate directory -- so the same "../../.."
+# math that correctly finds the repo root locally lands on "/" in the
+# container (same class of bug as the old missing-configs/ dir issue;
+# see SCM_CONFIGS_DIR/SCM_BENCHMARK_ROOT for the established fix pattern).
+REPO_ROOT = os.environ.get(
+    "SCM_REPO_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+)
 RESOURCE_SUMMARY_GLOB = os.path.join(REPO_ROOT, "experiments", "qgnn_v2", "*", "quantum_resource_summary.json")
 COMPARISON_REPORT_PATH = os.path.join(
     REPO_ROOT, "docs", "results", "qgnn_research_validation", "CLASSICAL_VS_QUANTUM_REPORT.csv"

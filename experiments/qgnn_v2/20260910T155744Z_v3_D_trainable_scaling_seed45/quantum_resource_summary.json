@@ -1,0 +1,13 @@
+{
+  "qubits": 8,
+  "variational_layers": 3,
+  "trainable_quantum_parameters": 24,
+  "added_scaling_parameters": 16,
+  "total_trainable_parameters": 121,
+  "cnot_count_per_layer": 7,
+  "cnot_count_total": 21,
+  "observable": "PauliZ (one per qubit)",
+  "entanglement_pattern": "linear CNOT chain (wire i -> i+1) -- unchanged from baseline",
+  "encoding": "AngleEmbedding, rotation=Y, angle = tanh(a*x + b) * pi, a/b trainable per-feature (init a=1, b=0)",
+  "backend": "default.qubit"
+}
