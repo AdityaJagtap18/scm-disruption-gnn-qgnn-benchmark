@@ -81,6 +81,13 @@ jobs:
             set -e
             cd ${{ secrets.VPS_DEPLOY_PATH }}
             git fetch origin master && git reset --hard origin/master
+            # Isolated Docker config: the box's root user has a stored (and
+            # currently broken) ghcr.io login for other projects' private
+            # images. Our images are public, so pulling anonymously via a
+            # separate config dir avoids depending on — or touching — that
+            # shared login.
+            export DOCKER_CONFIG=/root/.docker-qsci
+            mkdir -p "$DOCKER_CONFIG" && echo '{}' > "$DOCKER_CONFIG/config.json"
             docker compose -f infra/vps/docker-compose.prod.yml --env-file infra/vps/.env.prod pull
             docker compose -f infra/vps/docker-compose.prod.yml --env-file infra/vps/.env.prod up -d
             docker image prune -f
