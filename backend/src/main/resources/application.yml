@@ -2,7 +2,11 @@ spring:
   application:
     name: scm-platform-backend
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/scm_platform}
+    # SPRING_DATASOURCE_URL wins when set directly (docker-compose/local);
+    # otherwise falls back to building a JDBC URL from DB_HOST/DB_PORT/DB_NAME
+    # (for hosts like Render that hand out a managed Postgres as separate
+    # host/port/database/user/password values, not a ready JDBC string).
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:scm_platform}}
     username: ${SPRING_DATASOURCE_USERNAME:scm_app}
     password: ${SPRING_DATASOURCE_PASSWORD:scm_app_dev_password}
   jpa:
