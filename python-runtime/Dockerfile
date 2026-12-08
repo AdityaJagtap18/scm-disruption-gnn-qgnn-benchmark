@@ -34,5 +34,17 @@ ENV SCM_CONFIGS_DIR=/app/configs
 # there automatically; no init script needed.
 COPY data/benchmark/feature_audit.csv /data/benchmark/feature_audit.csv
 
+# Real historical quantum-research results the Quantum Engineer workspace
+# reads (quantum_research_adapter.py) -- the only files tracked under the
+# otherwise-gitignored experiments/ (see .gitignore), plus docs/results/
+# (already fully tracked). SCM_REPO_ROOT tells that adapter where these
+# landed in this image, since COPY python-runtime/app -> /app/app above
+# drops the "python-runtime" directory level its local "../../.." repo-root
+# math depends on.
+COPY docs/results/qgnn_research_validation /app/docs/results/qgnn_research_validation
+COPY experiments/qgnn_v2 /app/experiments/qgnn_v2
+COPY experiments/qgnn_research_validation /app/experiments/qgnn_research_validation
+ENV SCM_REPO_ROOT=/app
+
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
