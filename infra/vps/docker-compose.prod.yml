@@ -1,0 +1,104 @@
+name: qsci
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: qsci-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scm_platform}
+      POSTGRES_USER: ${POSTGRES_USER:-scm_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - qsci_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scm_app} -d ${POSTGRES_DB:-scm_platform}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # No "ports:" — reached only over the internal Docker network.
+    labels:
+      - "sablier.enable=true"
+      - "sablier.group=qsci"
+
+  backend:
+    image: ghcr.io/adityajagtap18/qsci-backend:latest
+    container_name: qsci-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-scm_platform}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-scm_app}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_FLYWAY_LOCATIONS: filesystem:/infra-migrations
+      JWT_SECRET: ${JWT_SECRET}
+      PLATFORM_CORS_ALLOWED_ORIGIN_PATTERNS: https://qsci.adityajagtap.com
+      JAVA_OPTS: "-Xmx256m -Xss512k"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.qsci-backend.rule=Host(`qsci-api.adityajagtap.com`)"
+      - "traefik.http.routers.qsci-backend.entrypoints=web"
+      - "traefik.http.routers.qsci-backend.middlewares=qsci-wakeup@docker"
+      - "traefik.http.services.qsci-backend.loadbalancer.server.port=8080"
+      - "sablier.enable=true"
+      - "sablier.group=qsci"
+
+  frontend:
+    image: ghcr.io/adityajagtap18/qsci-frontend:latest
+    container_name: qsci-frontend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.qsci-frontend.rule=Host(`qsci.adityajagtap.com`)"
+      - "traefik.http.routers.qsci-frontend.entrypoints=web"
+      - "traefik.http.routers.qsci-frontend.middlewares=qsci-wakeup@docker"
+      - "traefik.http.services.qsci-frontend.loadbalancer.server.port=80"
+      - "sablier.enable=true"
+      - "sablier.group=qsci"
+      # Sablier middleware definition (Traefik plugin), attached here since
+      # Traefik's docker provider needs it on some container's labels — it
+      # applies to both routers above via the `@docker` reference, not just
+      # this one.
+      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.sablierUrl=http://sablier:10000"
+      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.group=qsci"
+      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.sessionDuration=30m"
+      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.displayName=Quantum Supply Chain Intelligence"
+      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.showDetails=true"
+      - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.refreshFrequency=5s"
+
+  sablier:
+    image: sablierapp/sablier:1.8.0
+    container_name: qsci-sablier
+    restart: unless-stopped
+    command:
+      - start
+      - --provider.name=docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  traefik:
+    image: traefik:v3.1
+    container_name: qsci-traefik
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --experimental.plugins.sablier.modulename=github.com/sablierapp/sablier
+      - --experimental.plugins.sablier.version=v1.8.0
+    ports:
+      # Loopback only: the host's existing nginx is the public entry point
+      # and reverse-proxies qsci.*/qsci-api.* here.
+      - "127.0.0.1:8090:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  qsci_postgres_data:

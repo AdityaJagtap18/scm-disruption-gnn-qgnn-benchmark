@@ -12,4 +12,7 @@ WORKDIR /app
 COPY --from=build /build/target/app-*.jar app.jar
 COPY infra/postgres/migrations /infra-migrations
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Default heap cap for memory-constrained hosts; override via the JAVA_OPTS
+# env var (e.g. a bigger box can unset or raise it).
+ENV JAVA_OPTS="-Xmx256m -Xss512k"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
