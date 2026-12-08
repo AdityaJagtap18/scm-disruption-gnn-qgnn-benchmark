@@ -33,6 +33,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       PLATFORM_CORS_ALLOWED_ORIGIN_PATTERNS: https://qsci.adityajagtap.com
       JAVA_OPTS: "-Xmx256m -Xss512k"
+      PYTHON_RUNTIME_BASE_URL: http://python-runtime:8000
+      PYTHON_RUNTIME_API_KEY: ${PYTHON_RUNTIME_API_KEY}
     depends_on:
       postgres:
         condition: service_healthy
@@ -83,6 +85,70 @@ services:
       - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.showDetails=true"
       - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.refreshFrequency=5s"
 
+  redis:
+    image: redis:7-alpine
+    container_name: qsci-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # No "ports:" — only python-runtime/celery-worker reach it, over the
+    # internal Docker network.
+    labels:
+      - "sablier.enable=true"
+      - "sablier.group=qsci"
+
+  python-runtime:
+    image: ghcr.io/adityajagtap18/qsci-python-runtime:latest
+    container_name: qsci-python-runtime
+    restart: unless-stopped
+    # Memory cap: this process (FastAPI + torch + pennylane) is the
+    # heaviest thing in the stack and the only one actually doing CPU-bound
+    # ML/quantum-sim work — on this box's single shared vCPU, an unbounded
+    # job here could starve or OOM every other project hosted on it.
+    mem_limit: 900m
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      INTERNAL_API_KEY: ${PYTHON_RUNTIME_API_KEY}
+      ARTIFACT_STORAGE_DIR: /data/artifacts
+    volumes:
+      - qsci_artifact_storage:/data/artifacts
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    labels:
+      - "sablier.enable=true"
+      - "sablier.group=qsci"
+
+  celery-worker:
+    image: ghcr.io/adityajagtap18/qsci-python-runtime:latest
+    container_name: qsci-celery-worker
+    restart: unless-stopped
+    # Single worker process consuming both queues (no real GPU on this
+    # box — "gpu"-named tasks just run on CPU here, slower but functional;
+    # see python-runtime/app/workers/celery_app.py's task_routes).
+    # concurrency=1: this VPS has exactly 1 shared vCPU.
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "cpu,gpu", "--loglevel=INFO", "--concurrency=1"]
+    mem_limit: 900m
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      ARTIFACT_STORAGE_DIR: /data/artifacts
+    volumes:
+      - qsci_artifact_storage:/data/artifacts
+    depends_on:
+      redis:
+        condition: service_healthy
+    labels:
+      - "sablier.enable=true"
+      - "sablier.group=qsci"
+
   sablier:
     image: sablierapp/sablier:1.22.1
     container_name: qsci-sablier
@@ -112,3 +178,4 @@ services:
 
 volumes:
   qsci_postgres_data:
+  qsci_artifact_storage:
