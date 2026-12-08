@@ -43,6 +43,7 @@ services:
       retries: 10
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.allownonrunning=true"
       - "traefik.http.routers.qsci-backend.rule=Host(`qsci-api.adityajagtap.com`)"
       - "traefik.http.routers.qsci-backend.entrypoints=web"
       - "traefik.http.routers.qsci-backend.middlewares=qsci-wakeup@docker"
@@ -54,8 +55,14 @@ services:
     image: ghcr.io/adityajagtap18/qsci-frontend:latest
     container_name: qsci-frontend
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.allownonrunning=true"
       - "traefik.http.routers.qsci-frontend.rule=Host(`qsci.adityajagtap.com`)"
       - "traefik.http.routers.qsci-frontend.entrypoints=web"
       - "traefik.http.routers.qsci-frontend.middlewares=qsci-wakeup@docker"
@@ -74,7 +81,7 @@ services:
       - "traefik.http.middlewares.qsci-wakeup.plugin.sablier.dynamic.refreshFrequency=5s"
 
   sablier:
-    image: sablierapp/sablier:1.8.0
+    image: sablierapp/sablier:1.22.1
     container_name: qsci-sablier
     restart: unless-stopped
     command:
@@ -84,15 +91,15 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
   traefik:
-    image: traefik:v3.1
+    image: traefik:v3.8.0
     container_name: qsci-traefik
     restart: unless-stopped
     command:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
-      - --experimental.plugins.sablier.modulename=github.com/sablierapp/sablier
-      - --experimental.plugins.sablier.version=v1.8.0
+      - --experimental.plugins.sablier.moduleName=github.com/sablierapp/sablier-traefik-plugin
+      - --experimental.plugins.sablier.version=v1.6.0
     ports:
       # Loopback only: the host's existing nginx is the public entry point
       # and reverse-proxies qsci.*/qsci-api.* here.
