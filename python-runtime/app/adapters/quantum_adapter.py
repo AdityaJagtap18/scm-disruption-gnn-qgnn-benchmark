@@ -42,7 +42,29 @@ from scm_dataset.modeling.quantum_encoding.capabilities import get_capabilities 
 from scm_dataset.modeling.quantum_encoding.circuit_builder import ENCODING_TYPES
 from scm_dataset.modeling.quantum_encoding.costing import circuit_gate_list, circuit_metrics
 from scm_dataset.modeling.quantum_encoding.execution_matrix import quantum_simulator_device_capabilities
-from scm_dataset.modeling.quantum_encoding.transpilation import transpile_and_compare, transpile_gate_lists
+try:
+    # Qiskit (and qiskit-aer) are intentionally not installed in this
+    # deployment's server image — heavy, GPU-oriented packages not needed
+    # for any of this platform's trained models (PennyLane is the only
+    # library that trains anything here; see this module's docstring).
+    # Transpilation-costing metrics remain available when running the
+    # python-runtime locally with the project's full `[quantum_encoding]`
+    # extra installed.
+    from scm_dataset.modeling.quantum_encoding.transpilation import transpile_and_compare, transpile_gate_lists
+    _TRANSPILATION_AVAILABLE = True
+except ImportError:
+    _TRANSPILATION_AVAILABLE = False
+
+    def _transpilation_unavailable(*_args, **_kwargs):
+        raise QuantumAdapterError(
+            "Qiskit-based transpilation metrics are only available running "
+            "this service locally (offline mode) with the `quantum_encoding` "
+            "extra installed; this deployment omits qiskit/qiskit-aer to "
+            "keep the server image lightweight."
+        )
+
+    transpile_and_compare = _transpilation_unavailable
+    transpile_gate_lists = _transpilation_unavailable
 
 ALLOWED_ANSATZE = ("strongly_entangling", "basic_entangler")
 ALLOWED_DEVICES = ("default.qubit", "lightning.qubit", "lightning.gpu")

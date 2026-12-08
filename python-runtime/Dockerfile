@@ -6,7 +6,18 @@ WORKDIR /app
 
 COPY pyproject.toml /app/pyproject.toml
 COPY src /app/src
-RUN pip install --no-cache-dir -e "/app[modeling,quantum]"
+# CPU-only torch wheel: plain `pip install torch` pulls the default CUDA
+# build and its several-GB nvidia-* dependencies, which are dead weight
+# (and a multi-GB image bloat) on a host with no GPU. --extra-index-url
+# keeps every other dependency resolving from PyPI as normal.
+# Deliberately NOT the `quantum_encoding` extra (qiskit + qiskit-aer):
+# those are only used for transpilation-costing metrics, never to train
+# anything (PennyLane, in `quantum` below, is the only library that
+# trains a model here) — see quantum_adapter.py's fallback for what a
+# deployment without them does instead of crashing.
+RUN pip install --no-cache-dir -e "/app[modeling,quantum]" \
+    --index-url https://download.pytorch.org/whl/cpu \
+    --extra-index-url https://pypi.org/simple
 
 COPY python-runtime/requirements.txt /app/runtime-requirements.txt
 RUN pip install --no-cache-dir -r /app/runtime-requirements.txt
