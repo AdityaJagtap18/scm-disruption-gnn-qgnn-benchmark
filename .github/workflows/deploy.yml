@@ -111,5 +111,5 @@ jobs:
             export DOCKER_CONFIG=/root/.docker-qsci
             mkdir -p "$DOCKER_CONFIG" && echo '{}' > "$DOCKER_CONFIG/config.json"
             docker compose -f infra/vps/docker-compose.prod.yml --env-file infra/vps/.env.prod pull
-            docker compose -f infra/vps/docker-compose.prod.yml --env-file infra/vps/.env.prod up -d
+            docker compose -f infra/vps/docker-compose.prod.yml --env-file infra/vps/.env.prod up -d --remove-orphans
             docker image prune -f
