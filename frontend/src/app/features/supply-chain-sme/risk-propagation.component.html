@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div><h1 class="page-title">Risk Propagation</h1>
+    <p class="page-subtitle">Injected disruption events and their computed cascade impact.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>There is no live, node-by-node propagation simulation — no per-timestep cascade trace to animate. Below is this dataset's injected events (<code>events/events.csv</code>) joined to their already-computed cascade impact (<code>events/event_impact.csv</code>) — a snapshot, not an animation.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Dataset version (ready)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadEvents()">
+            @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+          </select>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loadingEvents()) {
+  <p class="text-sm text-tertiary">Loading event data…</p>
+} @else if (events().length) {
+  <div class="grid grid-cols-3" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Injected events</div><div class="stat-value">{{ events().length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Mean cascade severity</div><div class="stat-value">{{ meanCascadeSeverity !== null ? (meanCascadeSeverity | number:'1.3-3') : '—' }}</div></div>
+    <div class="stat-card"><div class="stat-label">Mean affected nodes</div><div class="stat-value">{{ meanAffectedNodes !== null ? (meanAffectedNodes | number:'1.0-0') : '—' }}</div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-5);">
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Events, sorted by cascade severity</div></div>
+      <div class="panel-body-flush" style="overflow-x:auto;">
+        <table class="table">
+          <thead><tr><th>Event</th><th>Type</th><th>Start</th><th>Duration</th><th>Severity</th><th>Cascade severity</th><th>Affected nodes</th><th>Recovery time</th></tr></thead>
+          <tbody>
+            @for (e of sortedBySeverity; track e.eventId) {
+              <tr class="clickable" (click)="select(e)">
+                <td class="font-mono text-xs">{{ e.eventId }}</td>
+                <td>{{ e.eventType }}</td>
+                <td class="font-mono">{{ e.startTime ?? '—' }}</td>
+                <td class="font-mono">{{ e.duration ?? '—' }}</td>
+                <td class="font-mono">{{ e.severity ?? '—' }}</td>
+                <td class="font-mono">{{ e.cascadeSeverity !== null ? (e.cascadeSeverity | number:'1.3-3') : '—' }}</td>
+                <td class="font-mono">{{ e.totalAffectedNodes ?? '—' }}</td>
+                <td class="font-mono">{{ e.recoveryTime ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="align-self:start;">
+      <div class="panel-header"><div class="section-title">Event inspector</div></div>
+      <div class="panel-body">
+        @if (selectedEvent(); as e) {
+          <div class="metric-row"><span class="metric-label">Event</span><span class="metric-value font-mono">{{ e.eventId }}</span></div>
+          <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">{{ e.eventType }}</span></div>
+          <div class="metric-row"><span class="metric-label">Start / duration</span><span class="metric-value font-mono">{{ e.startTime }} / {{ e.duration }}</span></div>
+          <div class="metric-row"><span class="metric-label">Severity</span><span class="metric-value font-mono">{{ e.severity }}</span></div>
+          <div class="metric-row"><span class="metric-label">Cascade severity</span><span class="metric-value font-mono">{{ e.cascadeSeverity !== null ? (e.cascadeSeverity | number:'1.3-3') : '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Total affected nodes</span><span class="metric-value font-mono">{{ e.totalAffectedNodes ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Time to impact</span><span class="metric-value font-mono">{{ e.timeToImpact ?? '—' }}</span></div>
+          <div class="metric-row"><span class="metric-label">Recovery time</span><span class="metric-value font-mono">{{ e.recoveryTime ?? '—' }}</span></div>
+          <p class="text-xs text-tertiary" style="margin:var(--space-3) 0 4px;">Affected regions</p>
+          <div class="row gap-1" style="flex-wrap:wrap;">
+            @for (r of e.affectedRegions; track r) { <span class="badge badge-neutral" style="font-size:10px;">{{ r }}</span> } @empty { <span class="text-xs text-tertiary">None</span> }
+          </div>
+          <p class="text-xs text-tertiary" style="margin:var(--space-3) 0 4px;">Affected suppliers ({{ e.affectedSuppliers.length }})</p>
+          <div class="row gap-1" style="flex-wrap:wrap; max-height:120px; overflow-y:auto;">
+            @for (s of e.affectedSuppliers; track s) { <span class="badge badge-neutral" style="font-size:10px;">{{ s }}</span> } @empty { <span class="text-xs text-tertiary">None</span> }
+          </div>
+          <p class="text-xs text-tertiary" style="margin:var(--space-3) 0 4px;">Affected plants</p>
+          <div class="row gap-1" style="flex-wrap:wrap;">
+            @for (p of e.affectedPlants; track p) { <span class="badge badge-neutral" style="font-size:10px;">{{ p }}</span> } @empty { <span class="text-xs text-tertiary">None</span> }
+          </div>
+        } @else {
+          <p class="text-sm text-tertiary">Select an event row to inspect it.</p>
+        }
+      </div>
+    </div>
+  </div>
+} @else if (!loadingDatasets() && datasets().length) {
+  <p class="text-sm text-tertiary">No disruption events were injected into this dataset (e.g. a "normal"/"base" config run).</p>
+}

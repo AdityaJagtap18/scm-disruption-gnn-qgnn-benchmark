@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Executive Control Tower — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item active" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Executive Control Tower</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Executive Control Tower</h1>
+            <p class="page-subtitle">Network-wide operational and risk posture, powered by the GraphSAGE/QGNN disruption model.</p></div>
+          <div class="page-header-actions"><a class="btn" href="scenario-simulation.html"><i data-lucide="split"></i>Run scenario</a><a class="btn btn-primary" href="action-center.html"><i data-lucide="list-checks"></i>Action Center (4)</a></div>
+        </div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Active suppliers</div><div class="stat-value">120</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="triangle-alert"></i>High-risk suppliers</div><div class="stat-value">14</div><div class="stat-delta down"><i data-lucide="arrow-up"></i>+3 this week</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="package"></i>At-risk inventory (SKUs)</div><div class="stat-value">38</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="file-text"></i>Open purchase orders</div><div class="stat-value">286</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="bell-ring"></i>Active alerts</div><div class="stat-value">7</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel col-span-2">
+            <div class="panel-header"><div class="section-title">Top disruption risks</div><a class="btn btn-sm btn-ghost" href="supplier-intelligence.html">Open Supplier Intelligence <i data-lucide="arrow-right"></i></a></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Supplier</th><th>Tier</th><th>Risk score</th><th>Impact</th><th></th></tr></thead>
+                <tbody id="riskTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Risk distribution</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="riskDonut"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Supplier performance</div></div>
+            <div class="panel-body" style="height:180px;"><canvas id="otdChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Inventory by category</div></div>
+            <div class="panel-body" style="height:180px;"><canvas id="invChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Order tracking</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="truck"></i>In transit</span><span class="metric-value">142</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Delayed</span><span class="metric-value">19</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="check-circle-2"></i>Delivered (7d)</span><span class="metric-value">311</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Explore further</div></div>
+            <div class="panel-body stack" style="gap:6px;">
+              <a class="btn btn-sm" style="justify-content:flex-start;" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+              <a class="btn btn-sm" style="justify-content:flex-start;" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a>
+              <a class="btn btn-sm" style="justify-content:flex-start;" href="historical-analytics.html"><i data-lucide="chart-line"></i>Predictive Analytics</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Illustrative data</div>KPIs and alerts on this page are mock values for prototyping and are not live operational data.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script>
+  const topRisks = [...SMEData.suppliers].sort((a,b)=>b.risk-a.risk).slice(0,5);
+  document.getElementById('riskTableBody').innerHTML = topRisks.map((s) => `
+    <tr class="clickable" onclick="location.href='supplier-intelligence.html?supplier=${s.id}'">
+      <td class="font-medium">${s.name}</td><td>${SMEData.tierLabel(s.tier)}</td>
+      <td><span class="badge ${SMEData.riskBadgeClass(s.risk)}">${s.risk.toFixed(2)}</span></td>
+      <td>${SMEData.downstreamImpact(s.id).plants.length} plants</td>
+      <td><a class="btn btn-sm" href="supplier-intelligence.html?supplier=${s.id}">Inspect</a></td>
+    </tr>`).join('');
+
+  const riskCounts = { high:0, medium:0, low:0 };
+  SMEData.suppliers.forEach(s => riskCounts[SMEData.riskLevel(s.risk)]++);
+  QSCCharts.doughnut(document.getElementById('riskDonut'), [`Low (${riskCounts.low})`,`Medium (${riskCounts.medium})`,`High (${riskCounts.high})`], [riskCounts.low,riskCounts.medium,riskCounts.high], [QSCCharts.palette.success, QSCCharts.palette.warning, QSCCharts.palette.danger]);
+  QSCCharts.bar(document.getElementById('otdChart'), ['Tier-1','Tier-2','Tier-3'], [0.94,0.88,0.81], {color: QSCCharts.palette.accent});
+  QSCCharts.doughnut(document.getElementById('invChart'), ['Raw materials','Components','Finished goods'], [40,35,25], ['#2f71b0','#5a4fc4','#c17a3b']);
+</script>
+</body>
+</html>

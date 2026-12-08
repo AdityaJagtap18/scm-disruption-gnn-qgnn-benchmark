@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Model Comparison — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item active" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Model Comparison</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Model Comparison Studio</h1>
+            <p class="page-subtitle">Compare architectures, hyperparameters and ablations — see Statistical Analysis before calling any difference significant.</p></div>
+        </div>
+
+        <div class="tabs" data-tabs id="cmpTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabArch"><i data-lucide="git-compare"></i>Architecture Comparison</div>
+          <div class="tab" data-tab-target="tabAblation"><i data-lucide="flask-round"></i>Ablation Study</div>
+          <div class="tab" data-tab-target="tabCost"><i data-lucide="scale"></i>Performance vs. Cost</div>
+        </div>
+
+        <div data-tab-panel="tabArch">
+          <div class="panel" style="margin-bottom:var(--space-5);">
+            <div class="panel-header"><div class="section-title">Experiments (select to compare)</div></div>
+            <div class="panel-body-flush">
+              <table class="table" id="expTable">
+                <thead><tr><th></th><th>Experiment</th><th>Architecture</th><th>Dataset</th><th>PR-AUC (mean±std)</th><th>Training time (mean)</th><th>Params</th></tr></thead>
+                <tbody id="expBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="grid grid-cols-2">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Mean PR-AUC comparison</div></div>
+              <div class="panel-body" style="height:260px;"><canvas id="prAucChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Stability — PR-AUC std. dev (lower = more stable)</div></div>
+              <div class="panel-body" style="height:260px;"><canvas id="stabilityChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabAblation" hidden>
+          <div class="panel" style="margin-bottom:var(--space-5);">
+            <div class="panel-header"><div class="section-title">PR-AUC by configuration (GraphSAGE base)</div></div>
+            <div class="panel-body" style="height:280px;"><canvas id="ablationChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Configurations</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Configuration</th><th>PR-AUC</th><th>Δ vs. full model</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-medium">Full model (3 layers, demand history, cert. status)</td><td class="font-mono">0.812</td><td class="font-mono">—</td></tr>
+                  <tr><td>Without demand_history_7d</td><td class="font-mono">0.774</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.038</td></tr>
+                  <tr><td>Without certification_status</td><td class="font-mono">0.798</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.014</td></tr>
+                  <tr><td>2 layers instead of 3</td><td class="font-mono">0.789</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.023</td></tr>
+                  <tr><td>Max-pool instead of mean aggregator</td><td class="font-mono">0.803</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.009</td></tr>
+                  <tr><td>No dropout</td><td class="font-mono">0.795</td><td class="font-mono" style="color:var(--status-danger-fg);">−0.017</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabCost" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">PR-AUC vs. training time (bubble size = parameter count)</div></div>
+            <div class="panel-body" style="height:340px;"><canvas id="costChart"></canvas></div>
+          </div>
+          <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Reading this chart</div>GraphSAGE reaches the best PR-AUC at a mid-range training cost; GAT's attention mechanism adds training time without a proportional accuracy gain on this dataset size.</div></div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script>
+  const D = DSData;
+  let selected = new Set(D.experimentGroups.map(g=>g.id));
+
+  function paramsOf(archKey) { return D.architectures[archKey].params; }
+
+  function renderTable() {
+    document.getElementById('expBody').innerHTML = D.experimentGroups.map(g => {
+      const s = D.groupStats(g);
+      const avgTime = (g.seeds.reduce((a,x)=>a+x.trainingTimeMin,0)/g.seeds.length).toFixed(1);
+      return `<tr><td><input type="checkbox" class="checkbox exp-chk" data-id="${g.id}" ${selected.has(g.id)?'checked':''}></td>
+        <td class="font-medium font-mono">${g.name}</td><td>${D.architectures[g.architecture].name}</td><td class="font-mono">${g.datasetVersion}</td>
+        <td class="font-mono">${g.status==='running'?'—':s.mean.toFixed(3)+' ± '+s.std.toFixed(3)}</td>
+        <td class="font-mono">${avgTime} min</td><td class="font-mono">${paramsOf(g.architecture)}</td></tr>`;
+    }).join('');
+  }
+  renderTable();
+
+  let barChart, stabChart, costChart;
+  function renderCharts() {
+    const groups = D.experimentGroups.filter(g => selected.has(g.id) && g.status === 'completed');
+    const colors = { sage: '#2f71b0', gat: '#5a4fc4', gcn: '#c17a3b' };
+
+    if (barChart) barChart.destroy();
+    barChart = QSCCharts.bar(document.getElementById('prAucChart'), groups.map(g=>g.name), groups.map(g=>D.groupStats(g).mean), { color: groups.map(g=>colors[g.architecture]) });
+
+    if (stabChart) stabChart.destroy();
+    stabChart = QSCCharts.bar(document.getElementById('stabilityChart'), groups.map(g=>g.name), groups.map(g=>D.groupStats(g).std), { color: QSCCharts.palette.warning });
+
+    if (costChart) costChart.destroy();
+    costChart = new Chart(document.getElementById('costChart'), {
+      type: 'bubble',
+      data: { datasets: groups.map(g => {
+        const s = D.groupStats(g);
+        const avgTime = g.seeds.reduce((a,x)=>a+x.trainingTimeMin,0)/g.seeds.length;
+        const paramsK = parseFloat(paramsOf(g.architecture));
+        return { label: g.name, data: [{ x: avgTime, y: s.mean, r: Math.sqrt(paramsK)/2 }], backgroundColor: colors[g.architecture]+'aa' };
+      })},
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{boxWidth:8,font:{size:10}}}},
+        scales: { x:{title:{display:true,text:'Avg. training time (min)'}}, y:{title:{display:true,text:'Mean PR-AUC'}} } },
+    });
+  }
+  renderCharts();
+
+  document.getElementById('expBody').addEventListener('change', (e) => {
+    const chk = e.target.closest('.exp-chk');
+    if (!chk) return;
+    const id = chk.getAttribute('data-id');
+    if (chk.checked) selected.add(id); else selected.delete(id);
+    renderCharts();
+  });
+
+  QSCCharts.bar(document.getElementById('ablationChart'),
+    ['Full model','No demand_history','No cert_status','2 layers','Max-pool agg.','No dropout'],
+    [0.812,0.774,0.798,0.789,0.803,0.795],
+    { color: [QSCCharts.palette.accent, QSCCharts.palette.danger, QSCCharts.palette.warning, QSCCharts.palette.warning, QSCCharts.palette.warning, QSCCharts.palette.warning] });
+</script>
+</body>
+</html>

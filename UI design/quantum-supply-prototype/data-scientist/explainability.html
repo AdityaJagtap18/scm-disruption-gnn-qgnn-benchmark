@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Explainability — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item active" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Explainability</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Explainability &amp; Error Analysis</h1>
+            <p class="page-subtitle">Inspect why the model predicted what it predicted for a specific node, and where it tends to be wrong.</p></div>
+          <div class="page-header-actions"><select class="select" id="nodeSelect" style="width:220px;"></select></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-4); margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Feature contribution (SHAP-style)</div></div>
+            <div class="panel-body" style="height:280px;"><canvas id="shapChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Prediction</div></div>
+            <div class="panel-body" id="predBox"></div>
+          </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr 320px; gap:var(--space-4); margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Neighborhood inspection (influential neighbors highlighted)</div></div>
+            <div class="cy-canvas-wrap"><div class="cy-canvas" id="cyNeighborhood" style="height:340px;"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Influential neighbors</div></div>
+            <div class="panel-body-flush" id="neighborList"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Global feature importance</div></div>
+            <div class="panel-body" style="height:240px;"><canvas id="importanceChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Error rate by risk subgroup</div></div>
+            <div class="panel-body" style="height:240px;"><canvas id="subgroupChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative explainability</div>Feature contributions are a mock SHAP-style approximation for this prototype — a production integration would use a real SHAP/GNNExplainer computation against the trained model.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script>
+  const D = DSData;
+  const nodes = [
+    { id: 'N2014', tier: 'Supplier', risk: 0.87 }, { id: 'N2031', tier: 'Supplier', risk: 0.63 },
+    { id: 'N2102', tier: 'Manufacturer', risk: 0.41 }, { id: 'N2219', tier: 'Distributor', risk: 0.22 },
+    { id: 'N2305', tier: 'Retailer', risk: 0.15 },
+  ];
+  const nodeSelect = document.getElementById('nodeSelect');
+  nodeSelect.innerHTML = nodes.map(n => `<option value="${n.id}">${n.id} (${n.tier}, risk ${n.risk.toFixed(2)})</option>`).join('');
+
+  const featureNames = ['lead_time_days','cost_index','capacity_utilization','demand_history_7d','certification_status','degree','betweenness_centrality'];
+  let shapChart, cy;
+
+  function render(nodeId) {
+    const node = nodes.find(n=>n.id===nodeId);
+    const seed = QSCCharts.mulberry32(nodeId.charCodeAt(1)*7+3);
+    const base = 0.14;
+    // Predicted probability is anchored to the node's actual risk (small deterministic
+    // jitter so it isn't a bare copy); feature contributions are generated to sum
+    // exactly to (predicted - base), so the waterfall is always consistent with the
+    // headline prediction instead of drifting to an unrelated value.
+    const predicted = Math.max(0.02, Math.min(0.98, node.risk + (seed() - 0.5) * 0.04));
+    const target = predicted - base;
+    const raw = featureNames.map(() => seed() - 0.5);
+    const rawSum = raw.reduce((a,b)=>a+b, 0) || 1e-6;
+    const contributions = raw.map(r => +(r / rawSum * target).toFixed(3));
+    const sumContrib = contributions.reduce((a,b)=>a+b,0);
+
+    if (shapChart) shapChart.destroy();
+    shapChart = QSCCharts.horizontalBar(document.getElementById('shapChart'), featureNames, contributions, {
+      colors: contributions.map(c => c>=0 ? QSCCharts.palette.danger : QSCCharts.palette.accent),
+    });
+
+    document.getElementById('predBox').innerHTML = `
+      <div style="text-align:center;padding:8px 0;">
+        <div style="font-size:36px;font-weight:700;font-family:var(--font-mono);color:${predicted>=0.5?'var(--status-danger-fg)':'var(--status-success-fg)'};">${predicted.toFixed(2)}</div>
+        <div class="text-sm text-secondary">Predicted disruption probability</div>
+      </div>
+      <div class="metric-row"><span class="metric-label">Base value</span><span class="metric-value">${base.toFixed(2)}</span></div>
+      <div class="metric-row"><span class="metric-label">Sum of contributions</span><span class="metric-value">${sumContrib>=0?'+':''}${sumContrib.toFixed(3)}</span></div>
+      <div class="metric-row"><span class="metric-label">Node tier</span><span class="metric-value">${node.tier}</span></div>
+      <div class="metric-row"><span class="metric-label">Confidence</span><span class="metric-value">${(Math.abs(predicted-0.5)*2).toFixed(2)}</span></div>`;
+
+    renderNeighborhood(node, seed);
+  }
+
+  function renderNeighborhood(node, seed) {
+    const neighborCount = 6;
+    const elements = [{ data: { id: node.id, label: node.id, kind: 'center' } }];
+    const influences = [];
+    for (let i=0;i<neighborCount;i++) {
+      const nid = 'N' + (3000+i);
+      const influence = +(seed()).toFixed(2);
+      elements.push({ data: { id: nid, label: nid, kind: 'neighbor', influence } });
+      elements.push({ data: { id: `${nid}-${node.id}`, source: nid, target: node.id } });
+      influences.push({ id: nid, influence });
+    }
+    if (cy) cy.destroy();
+    cy = window.cytoscape({
+      container: document.getElementById('cyNeighborhood'),
+      elements,
+      style: [
+        { selector: 'node', style: { 'label': 'data(label)', 'font-size': 10, 'text-valign': 'bottom', 'text-margin-y': 6, 'width': 24, 'height': 24, 'border-width': 2, 'border-color': '#fff' } },
+        { selector: 'node[kind="center"]', style: { 'background-color': '#ad2e26', width: 34, height: 34 } },
+        { selector: 'node[kind="neighbor"]', style: { 'background-color': '#2f71b0', 'width': 'mapData(influence, 0, 1, 16, 30)', 'height': 'mapData(influence, 0, 1, 16, 30)' } },
+        { selector: 'edge', style: { 'width': 'mapData(target.influence, 0, 1, 1, 5)', 'line-color': '#cfc9c0', 'curve-style': 'bezier' } },
+      ],
+      layout: { name: 'concentric', concentric: (n) => n.data('kind')==='center'?2:1, levelWidth: () => 1, padding: 20 },
+      wheelSensitivity: 0.25,
+    });
+
+    influences.sort((a,b)=>b.influence-a.influence);
+    document.getElementById('neighborList').innerHTML = `<table class="table"><thead><tr><th>Neighbor</th><th>Influence</th></tr></thead><tbody>
+      ${influences.map(n => `<tr><td class="font-mono">${n.id}</td><td><span class="risk-bar-track" style="width:60px;height:7px;background:var(--n-100);border-radius:999px;display:inline-block;overflow:hidden;vertical-align:middle;"><span style="display:block;height:100%;width:${n.influence*100}%;background:var(--accent-500);"></span></span> <span class="font-mono text-xs">${n.influence.toFixed(2)}</span></td></tr>`).join('')}
+      </tbody></table>`;
+  }
+
+  nodeSelect.addEventListener('change', (e) => render(e.target.value));
+  render(nodes[0].id);
+
+  // Global importance (reuse DE-style engineered features if available, else mock)
+  const globalImportance = [
+    { name: 'node_degree', v: 0.33 }, { name: 'betweenness_centrality', v: 0.19 }, { name: 'lead_time_zscore', v: 0.14 },
+    { name: 'cost_index', v: 0.11 }, { name: 'demand_rolling_mean_7d', v: 0.21 }, { name: 'certification_onehot', v: 0.06 },
+  ].sort((a,b)=>b.v-a.v);
+  QSCCharts.horizontalBar(document.getElementById('importanceChart'), globalImportance.map(f=>f.name), globalImportance.map(f=>f.v), { colors: QSCCharts.palette.accent });
+
+  QSCCharts.bar(document.getElementById('subgroupChart'), ['Low risk','Medium risk','High risk'], [3.1, 11.4, 18.7], { color: [QSCCharts.palette.success, QSCCharts.palette.warning, QSCCharts.palette.danger] });
+</script>
+</body>
+</html>

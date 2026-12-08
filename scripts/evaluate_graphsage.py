@@ -21,7 +21,7 @@ import torch
 from scm_dataset.modeling.config import load_config
 from scm_dataset.modeling.evaluate import evaluate_experiment, render_all_plots
 from scm_dataset.modeling.experiment import write_json
-from scm_dataset.modeling.graphsage import build_model
+from scm_dataset.modeling.model_registry import build_model
 from scm_dataset.modeling.pipeline import prepare
 from scm_dataset.modeling.preprocessing import FeaturePreprocessor
 
@@ -38,8 +38,8 @@ def main() -> None:
     in_dims = {nt.value: dim for nt, dim in prepared.snapshot_builder.feature_dims().items()}
     edge_types = list(prepared.snapshot_builder.topology.edge_index_dict.keys())
     model = build_model(
-        in_dims=in_dims, edge_types=edge_types, hidden_dim=config.model.hidden_dim, num_layers=config.model.num_layers,
-        dropout=config.model.dropout, aggregation=config.model.aggregation,
+        config.model.name, in_dims=in_dims, edge_types=edge_types, hidden_dim=config.model.hidden_dim, num_layers=config.model.num_layers,
+        dropout=config.model.dropout, aggregation=config.model.aggregation, num_heads=config.model.num_heads,
     )
     model.load_state_dict(torch.load(os.path.join(args.run_dir, "model.pt"), weights_only=True))
 

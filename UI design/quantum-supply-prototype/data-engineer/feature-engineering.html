@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Feature Engineering Studio — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item active" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Feature Engineering Studio</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Feature Engineering Studio</h1>
+            <p class="page-subtitle">Derived node features computed for SupplierRisk-QGNN v1.4, with before/after and importance views.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary"><i data-lucide="play"></i>Re-run feature pipeline</button></div>
+        </div>
+
+        <div class="tabs" data-tabs id="feTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabPipeline"><i data-lucide="table-properties"></i>Feature Pipeline</div>
+          <div class="tab" data-tab-target="tabCompare"><i data-lucide="columns-3"></i>Before / After</div>
+          <div class="tab" data-tab-target="tabImportance"><i data-lucide="bar-chart-3"></i>Feature Importance</div>
+        </div>
+
+        <!-- ===== Pipeline ===== -->
+        <div data-tab-panel="tabPipeline">
+          <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-4);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Engineered features</div></div>
+              <div class="panel-body-flush">
+                <table class="table">
+                  <thead><tr><th>Feature</th><th>Source</th><th>Transform</th><th>Importance</th><th></th></tr></thead>
+                  <tbody id="featBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Distribution — <span id="selFeatName">—</span></div></div>
+              <div class="panel-body" style="height:220px;"><canvas id="featChart"></canvas></div>
+              <div class="panel-body" style="padding-top:0;" id="featMeta"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:var(--space-5);">
+            <div class="panel-header"><div class="section-title">Configuration</div></div>
+            <div class="panel-body grid grid-cols-3" style="gap:var(--space-4);">
+              <div class="field"><label class="field-label">Missing-value handling</label><select class="select"><option>Median imputation</option><option>Mean imputation</option><option>Forward-fill (temporal)</option><option>Drop rows</option></select></div>
+              <div class="field"><label class="field-label">Categorical encoding</label><select class="select"><option>One-hot encode</option><option>Target encode</option><option>Ordinal encode</option></select></div>
+              <div class="field"><label class="field-label">Normalization</label><select class="select"><option>Min-max [0,1]</option><option>Standardize (z-score)</option><option>None</option></select></div>
+              <div class="field"><label class="field-label">Rolling window size (periods)</label><select class="select"><option>3</option><option selected>7</option><option>14</option><option>28</option></select></div>
+              <div class="field"><label class="field-label">Temporal feature set</label><select class="select"><option>Rolling mean + std</option><option>Rolling mean only</option><option>Lag features (t-1, t-2, t-3)</option></select></div>
+              <div class="field"><label class="field-label">Aggregation (graph features)</label><select class="select"><option>Degree + betweenness centrality</option><option>Degree only</option><option>PageRank</option></select></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Before / After ===== -->
+        <div data-tab-panel="tabCompare" hidden>
+          <div class="grid grid-cols-2">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Before — raw lead_time_days</div></div>
+              <div class="panel-body" style="height:240px;"><canvas id="beforeChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">After — lead_time_zscore</div></div>
+              <div class="panel-body" style="height:240px;"><canvas id="afterChart"></canvas></div>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">What changed</div>Standardization centers the distribution at 0 with unit variance — the shape is preserved, only the scale changes, which keeps gradient-based training stable across features with very different native ranges.</div></div>
+        </div>
+
+        <!-- ===== Importance ===== -->
+        <div data-tab-panel="tabImportance" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Feature importance (permutation importance, GraphSAGE v1.4)</div></div>
+            <div class="panel-body" style="height:320px;"><canvas id="importanceChart"></canvas></div>
+          </div>
+          <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative ranking</div>node_degree and betweenness_centrality (graph-structural features) dominate importance — consistent with disruption risk being driven heavily by network position, not just individual node attributes.</div></div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/de-data.js"></script>
+<script>
+  const D = DEData;
+  const body = document.getElementById('featBody');
+  body.innerHTML = D.engineeredFeatures.map((f,i) => `<tr class="clickable${i===0?' selected':''}" data-idx="${i}">
+    <td class="font-medium font-mono">${f.name}</td><td>${f.source}</td><td>${f.transform}</td>
+    <td><span class="risk-bar-track" style="width:60px;height:7px;background:var(--n-100);border-radius:999px;display:inline-block;overflow:hidden;vertical-align:middle;"><span style="display:block;height:100%;width:${f.importance*100}%;background:var(--accent-500);"></span></span> <span class="font-mono text-xs">${f.importance.toFixed(2)}</span></td>
+    <td><button class="btn btn-sm">Edit</button></td></tr>`).join('');
+
+  let chart;
+  function select(i) {
+    document.querySelectorAll('#featBody tr').forEach(r => r.classList.remove('selected'));
+    document.querySelector(`#featBody tr[data-idx="${i}"]`).classList.add('selected');
+    const f = D.engineeredFeatures[i];
+    document.getElementById('selFeatName').textContent = f.name;
+    document.getElementById('featMeta').innerHTML = `
+      <div class="metric-row"><span class="metric-label">Source</span><span class="metric-value">${f.source}</span></div>
+      <div class="metric-row"><span class="metric-label">Transform</span><span class="metric-value">${f.transform}</span></div>
+      <div class="metric-row"><span class="metric-label">Importance</span><span class="metric-value">${f.importance.toFixed(2)}</span></div>`;
+    const seed = QSCCharts.mulberry32(i*17+3);
+    const bins = Array.from({length:8}, (_,b)=>b);
+    const data = bins.map(()=>Math.round(seed()*220+20));
+    if (chart) chart.destroy();
+    chart = QSCCharts.bar(document.getElementById('featChart'), bins.map(b=>'bin'+b), data, {color: QSCCharts.palette.accent});
+  }
+  body.addEventListener('click', (e) => {
+    const row = e.target.closest('tr');
+    if (row) select(parseInt(row.getAttribute('data-idx'),10));
+  });
+  select(0);
+
+  // Before / after
+  const seedB = QSCCharts.mulberry32(41);
+  const rawVals = Array.from({length:10}, () => Math.round(seedB()*50+5));
+  QSCCharts.bar(document.getElementById('beforeChart'), rawVals.map((_,i)=>'s'+i), rawVals, { color: QSCCharts.palette.neutral });
+  const z = rawVals.map(v => +(((v-18.4)/6.2)).toFixed(2));
+  QSCCharts.bar(document.getElementById('afterChart'), z.map((_,i)=>'s'+i), z, { color: QSCCharts.palette.accent });
+
+  // Importance chart (all features, horizontal)
+  const sorted = [...D.engineeredFeatures].sort((a,b)=>b.importance-a.importance);
+  QSCCharts.horizontalBar(document.getElementById('importanceChart'), sorted.map(f=>f.name), sorted.map(f=>f.importance), { colors: QSCCharts.palette.accent });
+</script>
+</body>
+</html>

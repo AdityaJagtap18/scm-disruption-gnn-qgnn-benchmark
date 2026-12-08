@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Statistical Analysis — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item active" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Statistical Analysis</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Statistical Analysis</h1>
+            <p class="page-subtitle">Multi-seed results for GraphSAGE vs. GAT vs. GCN on SupplierRisk-QGNN v1.4 — a single best run is not evidence of superiority.</p></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Per-seed PR-AUC distribution</div>
+            <div class="segmented" id="distSeg"><button class="active" data-seg-target="box">Box plot</button><button data-seg-target="violin">Violin</button></div></div>
+          <div class="panel-body"><div class="dist-svg-wrap"><svg id="distSvg" width="100%" height="320"></svg></div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Mean ± std, 95% CI (per architecture, n=10 seeds)</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="summaryTable"><thead><tr><th>Architecture</th><th>n</th><th>PR-AUC mean ± std</th><th>95% CI</th><th>Min / Max</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Paired comparison — significance (Holm-corrected)</div></div>
+            <div class="panel-body-flush">
+              <table class="table" id="pairTable"><thead><tr><th>Comparison</th><th>Δ PR-AUC</th><th>Cohen's d</th><th>p-value</th><th>Holm-adj.</th><th>Significant?</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Statistical comparison matrix (Holm-adj. p)</div></div>
+            <div class="panel-body" style="height:260px;" id="matrixHeatmap"></div>
+          </div>
+        </div>
+
+        <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Method</div>Welch's t-test (unequal-variance, normal approximation) per pair, Holm step-down correction across all 3 pairwise comparisons at α = 0.05. Effect size reported as Cohen's d. This is an illustrative statistical pipeline for the prototype — a production system would use a proper t-distribution (not a normal approximation) for small n.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script src="../assets/js/ds-viz.js"></script>
+<script src="../assets/js/sme-viz.js"></script>
+<script>
+  const D = DSData;
+  const groups = D.experimentGroups.filter(g => g.status === 'completed' && ['sage-3l-h128','gat-4h-2l','gcn-2l'].includes(g.id));
+  const colors = { sage: '#2f71b0', gat: '#5a4fc4', gcn: '#c17a3b' };
+  const distGroups = groups.map(g => ({ label: D.architectures[g.architecture].name, values: g.seeds.map(s=>s.prauc), color: colors[g.architecture] }));
+
+  let mode = 'box';
+  function renderDist() {
+    DSViz.renderDistributionPlot(document.getElementById('distSvg'), distGroups, mode);
+    window.lucide.createIcons();
+  }
+  window.addEventListener('qsc:segment-change', (e) => { if (e.detail.group==='distSeg') { mode = e.detail.target; renderDist(); } });
+  renderDist();
+
+  document.querySelector('#summaryTable tbody').innerHTML = groups.map(g => {
+    const s = D.groupStats(g);
+    return `<tr><td class="font-medium">${D.architectures[g.architecture].name}</td><td class="font-mono">${s.n}</td>
+      <td class="font-mono">${s.mean.toFixed(3)} ± ${s.std.toFixed(3)}</td><td class="font-mono">[${s.ci95[0].toFixed(3)}, ${s.ci95[1].toFixed(3)}]</td>
+      <td class="font-mono">${s.min.toFixed(3)} / ${s.max.toFixed(3)}</td></tr>`;
+  }).join('');
+
+  // Pairwise comparisons
+  const pairs = [];
+  for (let i=0;i<groups.length;i++) for (let j=i+1;j<groups.length;j++) {
+    const a = groups[i].seeds.map(s=>s.prauc), b = groups[j].seeds.map(s=>s.prauc);
+    const r = DSViz.welchTTest(a,b);
+    pairs.push({ a: D.architectures[groups[i].architecture].name, b: D.architectures[groups[j].architecture].name, delta: (D.groupStats(groups[i]).mean - D.groupStats(groups[j]).mean), ...r });
+  }
+  DSViz.holmCorrection(pairs);
+  document.querySelector('#pairTable tbody').innerHTML = pairs.map(p => `
+    <tr><td>${p.a} vs. ${p.b}</td><td class="font-mono">${p.delta>=0?'+':''}${p.delta.toFixed(3)}</td><td class="font-mono">${p.cohensD.toFixed(2)}</td>
+    <td class="font-mono">${p.p<0.001?'<0.001':p.p.toFixed(3)}</td><td class="font-mono">${p.holmP<0.001?'<0.001':p.holmP.toFixed(3)}</td>
+    <td>${p.significant?'<span class="badge badge-success">Yes (α=0.05)</span>':'<span class="badge badge-neutral">No</span>'}</td></tr>`).join('');
+
+  // Comparison matrix heatmap (symmetric, diag = 1 meaning "same")
+  const names = groups.map(g => D.architectures[g.architecture].name);
+  const matrixData = [];
+  names.forEach((_, i) => names.forEach((__, j) => {
+    if (i===j) { matrixData.push([i,j,1]); return; }
+    const pair = pairs.find(p => (p.a===names[i]&&p.b===names[j]) || (p.a===names[j]&&p.b===names[i]));
+    matrixData.push([i,j, pair ? pair.holmP : 1]);
+  }));
+  SMEViz.initHeatmap(document.getElementById('matrixHeatmap'), names, names, matrixData, { max: 1, left: 100 });
+</script>
+</body>
+</html>

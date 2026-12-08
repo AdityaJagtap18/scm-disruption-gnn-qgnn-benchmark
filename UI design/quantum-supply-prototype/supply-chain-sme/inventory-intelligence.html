@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inventory &amp; Product Intelligence — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item active" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Inventory &amp; Product Intelligence</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Inventory &amp; Product Intelligence</h1>
+            <p class="page-subtitle">Stock levels, material flow and stockout forecasting across the network.</p></div>
+          <div class="page-header-actions"><div class="segmented" id="filterSeg"><button class="active" data-seg-target="all">All</button><button data-seg-target="atrisk">At risk</button></div></div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="package"></i>Total SKUs</div><div class="stat-value">1,842</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="triangle-alert"></i>At-risk SKUs</div><div class="stat-value">38</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="warehouse"></i>Avg. days of supply</div><div class="stat-value">24.6</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="circle-off"></i>Stockouts (30d)</div><div class="stat-value">6</div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Material &amp; inventory flow — components → products → plants</div></div>
+          <div class="panel-body" style="height:360px;" id="sankeyContainer"></div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Inventory coverage forecast — <span id="forecastCode">CP-6650</span></div></div>
+            <div class="panel-body" style="height:240px;"><canvas id="forecastChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Inventory by category</div></div>
+            <div class="panel-body" style="height:240px;"><canvas id="catChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Items</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="itemsTable">
+              <thead><tr><th>Code</th><th>Name</th><th>On hand</th><th>Days of supply</th><th>Linked supplier</th><th>Status</th><th></th></tr></thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative forecast</div>The coverage forecast projects current days-of-supply forward using a flat recent consumption rate — a prototype heuristic, not a trained forecasting model.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script src="../assets/js/sme-viz.js"></script>
+<script>
+  const D = SMEData;
+  const allCodes = [...D.components.map(c=>c.id), ...D.products.map(p=>p.id)];
+  const items = allCodes.map((code) => {
+    const inv = D.inventoryForCode(code);
+    const comp = D.componentById[code];
+    const prod = D.productById[code];
+    const name = comp ? comp.name : prod.name;
+    const supplierName = comp ? D.supplierById[comp.supplierId].name : prod.bom.map(b=>D.supplierById[D.componentById[b].supplierId].name).join(', ');
+    return { code, name, onHand: inv.onHand, dos: inv.dos, supplierName, risk: inv.dos < 10 };
+  });
+
+  const body = document.getElementById('itemsBody');
+  function renderTable(filter) {
+    const rows = filter === 'atrisk' ? items.filter(i=>i.risk) : items;
+    body.innerHTML = rows.map(i => `<tr><td class="font-mono font-medium">${i.code}</td><td>${i.name}</td><td class="font-mono">${i.onHand.toLocaleString()}</td>
+      <td class="font-mono">${i.dos}d</td><td>${i.supplierName}</td><td>${i.risk ? '<span class="badge badge-danger">At risk</span>' : '<span class="badge badge-success">Healthy</span>'}</td>
+      <td><button class="btn btn-sm forecast-btn" data-code="${i.code}">Forecast</button></td></tr>`).join('');
+  }
+  window.addEventListener('qsc:segment-change', (e) => { if (e.detail.group==='filterSeg') renderTable(e.detail.target); });
+  renderTable('all');
+  QSCCharts.doughnut(document.getElementById('catChart'), ['Raw materials','Components','Finished goods'], [40,35,25], ['#2f71b0','#5a4fc4','#c17a3b']);
+
+  // ---- Sankey: supplier -> component -> product -> plant, weighted by order qty ----
+  const sankeyNodes = [], sankeyLinks = [];
+  const added = new Set();
+  function addNode(name, color) { if (!added.has(name)) { sankeyNodes.push({ name, color }); added.add(name); } }
+  D.suppliers.forEach(s => addNode(s.name, '#2f71b0'));
+  D.components.forEach(c => addNode(c.id, '#5a4fc4'));
+  D.products.forEach(p => addNode(p.id, '#c17a3b'));
+  D.plants.forEach(p => addNode(p.name, '#1e7a46'));
+  const compFlow = {};
+  D.orders.forEach(o => { compFlow[o.code] = (compFlow[o.code]||0) + o.qty; });
+  D.components.forEach(c => {
+    const supplier = D.supplierById[c.supplierId];
+    sankeyLinks.push({ source: supplier.name, target: c.id, value: Math.max(500, compFlow[c.id]||1000) });
+  });
+  D.products.forEach(p => {
+    p.bom.forEach(code => sankeyLinks.push({ source: code, target: p.id, value: Math.max(300, (compFlow[code]||800)/p.bom.length) }));
+  });
+  D.plants.forEach(pl => {
+    pl.products.forEach(pid => sankeyLinks.push({ source: pid, target: pl.name, value: Math.max(300, (compFlow[pid]||600)) }));
+  });
+  SMEViz.initSankey(document.getElementById('sankeyContainer'), sankeyNodes, sankeyLinks);
+
+  // ---- Forecast chart ----
+  let forecastChart;
+  function renderForecast(code) {
+    document.getElementById('forecastCode').textContent = code;
+    const inv = D.inventoryForCode(code);
+    const weeks = Array.from({length:8}, (_,i)=>'W'+(i+1));
+    const seed = QSCCharts.mulberry32(code.charCodeAt(0)+code.charCodeAt(code.length-1));
+    let dos = inv.dos;
+    const projected = weeks.map(() => { dos = Math.max(0, dos - (1.2 + seed()*0.6)); return +dos.toFixed(1); });
+    if (forecastChart) forecastChart.destroy();
+    forecastChart = QSCCharts.line(document.getElementById('forecastChart'), weeks, [
+      { label: 'Projected days of supply', data: projected, color: projected[7] < 5 ? QSCCharts.palette.danger : QSCCharts.palette.accent, fill: true },
+    ]);
+  }
+  document.getElementById('itemsTable').addEventListener('click', (e) => {
+    const btn = e.target.closest('.forecast-btn');
+    if (btn) renderForecast(btn.getAttribute('data-code'));
+  });
+  renderForecast('CP-6650');
+</script>
+</body>
+</html>

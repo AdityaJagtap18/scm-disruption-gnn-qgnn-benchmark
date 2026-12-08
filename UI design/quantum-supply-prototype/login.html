@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign in — Quantum Supply Chain Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/design-system.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  body { background: var(--n-50); }
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-6);
+  }
+  .login-shell {
+    width: 100%; max-width: 980px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .login-side {
+    background: var(--n-900); color: var(--n-50); padding: var(--space-10) var(--space-8);
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
+  }
+  .login-side .brand-mark { background: var(--accent-500); }
+  .login-side .brand-name { color: var(--n-50); }
+  .login-side h2 { font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; margin-top: var(--space-10); max-width: 320px; }
+  .login-side p { color: var(--n-300); font-size: var(--text-sm); margin-top: var(--space-3); line-height: var(--leading-relaxed); max-width: 320px; }
+  .login-side .side-foot { font-size: var(--text-xs); color: var(--n-400); }
+  .login-main { padding: var(--space-10) var(--space-8); display: flex; flex-direction: column; }
+  .login-main h1 { font-size: 22px; letter-spacing: -0.01em; }
+  .login-main .lede { color: var(--text-secondary); font-size: var(--text-sm); margin-top: 6px; }
+  .login-form { margin-top: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+  .login-submit { height: 38px; }
+  .login-divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-6) 0 var(--space-4); color: var(--text-tertiary); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+
+  .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .persona-btn {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md);
+    background: var(--surface-raised); text-align: left; cursor: pointer; text-decoration: none; color: inherit;
+    transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+  }
+  .persona-btn:hover { border-color: var(--accent-300); box-shadow: var(--shadow-sm); transform: translateY(-1px); text-decoration: none; }
+  .persona-btn .pb-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .persona-btn .pb-icon svg { width: 18px; height: 18px; }
+  .pb-icon.eng { background: var(--accent-50); color: var(--accent-600); }
+  .pb-icon.sci { background: #eef2fc; color: #3f4fa8; }
+  .pb-icon.qeng { background: #f1eefc; color: #5a4fc4; }
+  .pb-icon.sme { background: #eef6f0; color: #1e7a46; }
+  .persona-btn .pb-name { font-size: var(--text-sm); font-weight: 600; }
+  .persona-btn .pb-role { font-size: 10.5px; color: var(--text-tertiary); }
+
+  .login-foot { margin-top: auto; padding-top: var(--space-6); font-size: var(--text-xs); color: var(--text-tertiary); }
+  @media (max-width: 760px) {
+    .login-shell { grid-template-columns: 1fr; }
+    .login-side { display: none; }
+    .persona-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-shell">
+      <div class="login-side">
+        <div class="shell-brand">
+          <div class="brand-mark"><i data-lucide="atom"></i></div>
+          <div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div>
+        </div>
+        <div>
+          <h2>One platform for classical and quantum supply chain intelligence.</h2>
+          <p>Generate synthetic supply chains, train classical GraphSAGE/GAT/GCN baselines, design and run quantum
+            circuits for the QGNN, and act on explainable risk predictions — all in one place.</p>
+        </div>
+        <div class="side-foot">UI/UX prototype · illustrative data only</div>
+      </div>
+
+      <div class="login-main">
+        <h1>Sign in</h1>
+        <p class="lede">This is a static prototype — any credentials are accepted. Use the quick access buttons below to jump straight into a workspace.</p>
+
+        <form class="login-form" id="loginForm">
+          <div class="field">
+            <label class="field-label">Work email</label>
+            <input class="input" type="email" placeholder="you@company.com" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="field-label">Password</label>
+            <input class="input" type="password" placeholder="••••••••" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-primary login-submit"><i data-lucide="log-in"></i>Sign in</button>
+        </form>
+
+        <div class="login-divider">Or continue as</div>
+
+        <div class="persona-grid">
+          <a class="persona-btn" href="data-engineer/index.html">
+            <div class="pb-icon eng"><i data-lucide="database"></i></div>
+            <div><div class="pb-name">Data Engineer</div><div class="pb-role">Data &amp; graph pipelines</div></div>
+          </a>
+          <a class="persona-btn" href="data-scientist/index.html">
+            <div class="pb-icon sci"><i data-lucide="flask-conical"></i></div>
+            <div><div class="pb-name">Data Scientist</div><div class="pb-role">Classical GNN research</div></div>
+          </a>
+          <a class="persona-btn" href="quantum-engineer/index.html">
+            <div class="pb-icon qeng"><i data-lucide="orbit"></i></div>
+            <div><div class="pb-name">Quantum Engineer</div><div class="pb-role">Circuits &amp; QGNN</div></div>
+          </a>
+          <a class="persona-btn" href="supply-chain-sme/index.html">
+            <div class="pb-icon sme"><i data-lucide="network"></i></div>
+            <div><div class="pb-name">Supply Chain SME</div><div class="pb-role">Control tower &amp; risk</div></div>
+          </a>
+        </div>
+
+        <div class="login-foot">
+          <a href="index.html">Browse all workspaces without signing in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  lucide.createIcons();
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    window.location.href = 'quantum-engineer/index.html';
+  });
+</script>
+</body>
+</html>

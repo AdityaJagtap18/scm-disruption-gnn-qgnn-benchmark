@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Supplier Intelligence — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .risk-bar-track { width: 80px; height: 7px; background: var(--n-100); border-radius: var(--radius-full); display: inline-block; vertical-align: middle; overflow: hidden; }
+  .risk-bar-fill { height: 100%; }
+  .explain-section { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+  .explain-section h5 { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); margin-bottom: 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mini-chip { font-size: 11px; background: var(--n-75); border-radius: var(--radius-full); padding: 3px 9px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item active" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Supplier Intelligence</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Supplier Intelligence</h1>
+            <p class="page-subtitle">Ranked by predicted disruption probability. Select a supplier to see full explainability.</p></div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Risk probability vs. business criticality</div></div>
+            <div class="panel-body" style="height:260px;"><canvas id="scatterChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Supplier concentration (spend share, top 5)</div></div>
+            <div class="panel-body" style="height:260px;"><canvas id="concChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Suppliers (13 tracked in detail, 120 total)</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="riskTable">
+              <thead><tr><th>Supplier</th><th>Tier</th><th>Risk probability</th><th>Business criticality</th><th>Downstream impact</th><th>Trend (8w)</th><th></th></tr></thead>
+              <tbody id="riskBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+
+<div class="drawer" id="explainDrawer" style="width:480px;">
+  <div class="drawer-header">
+    <div><div class="font-semibold" id="drawerName">—</div><div class="text-xs text-tertiary">Prediction explainability</div></div>
+    <button class="btn-icon btn-ghost" data-drawer-close="explainDrawer"><i data-lucide="x"></i></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script>
+  const D = SMEData;
+  const critToY = { 'Low': 1, 'Medium': 2, 'High': 3 };
+
+  function riskColor(r) { return r >= 0.7 ? 'var(--status-danger-fg)' : r >= 0.45 ? 'var(--status-warning-fg)' : 'var(--status-success-fg)'; }
+  function sparkPath(trend, w, h) {
+    const max = Math.max(...trend), min = Math.min(...trend);
+    return trend.map((v,i) => `${(i/(trend.length-1))*w},${h - ((v-min)/((max-min)||1))*h}`).join(' ');
+  }
+  function fakeTrend(seedN, end) {
+    const r = QSCCharts.mulberry32(seedN);
+    const t = [end * 0.65];
+    for (let i=1;i<8;i++) t.push(t[i-1] + (end-t[i-1])*0.22 + (r()-0.5)*0.03);
+    t[7] = end;
+    return t.map(v=>+v.toFixed(2));
+  }
+
+  const body = document.getElementById('riskBody');
+  body.innerHTML = [...D.suppliers].sort((a,b)=>b.risk-a.risk).map((s,i) => {
+    const impact = D.downstreamImpact(s.id);
+    const trend = fakeTrend(i*7+3, s.risk);
+    return `<tr class="clickable" data-id="${s.id}">
+      <td class="font-medium">${s.name}</td>
+      <td>${D.tierLabel(s.tier)}</td>
+      <td><span class="risk-bar-track"><span class="risk-bar-fill" style="width:${s.risk*100}%;background:${riskColor(s.risk)};"></span></span> <span class="font-mono text-xs">${s.risk.toFixed(2)}</span></td>
+      <td><span class="badge badge-${s.criticality==='High'?'danger':s.criticality==='Medium'?'warning':'success'}">${s.criticality}</span></td>
+      <td>${impact.plants.length} plants · ${impact.products.length} products</td>
+      <td><svg width="70" height="24" viewBox="0 0 70 24"><polyline points="${sparkPath(trend,70,24)}" fill="none" stroke="${riskColor(s.risk)}" stroke-width="1.6"/></svg></td>
+      <td><button class="btn btn-sm explain-btn" data-id="${s.id}"><i data-lucide="sparkles"></i>Explain</button></td>
+    </tr>`;
+  }).join('');
+  window.lucide.createIcons();
+
+  // Scatter: x = risk probability, y = criticality (jittered)
+  const scatterPoints = D.suppliers.map((s,i) => ({ x: s.risk, y: critToY[s.criticality] + (i%3-1)*0.12, label: s.name }));
+  const scatterChart = new Chart(document.getElementById('scatterChart'), {
+    type: 'scatter',
+    data: { datasets: [{ data: scatterPoints, backgroundColor: D.suppliers.map(s=>riskColor(s.risk)), pointRadius: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => scatterPoints[ctx.dataIndex].label + ` — risk ${ctx.parsed.x.toFixed(2)}` } } },
+      scales: {
+        x: { min: 0, max: 1, title: { display: true, text: 'Predicted risk probability' } },
+        y: { min: 0.5, max: 3.5, ticks: { callback: (v) => ({1:'Low',2:'Medium',3:'High'}[Math.round(v)] || '') }, title: { display: true, text: 'Business criticality' } },
+      },
+    },
+  });
+
+  const bySpend = [...D.suppliers].sort((a,b)=>b.spend-a.spend).slice(0,5);
+  QSCCharts.horizontalBar(document.getElementById('concChart'), bySpend.map(s=>s.name), bySpend.map(s=>s.spend), { colors: QSCCharts.palette.accent });
+
+  function openExplain(id) {
+    const e = D.supplierExplainability(id);
+    document.getElementById('drawerName').textContent = e.supplier.name;
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="row gap-3" style="margin-bottom:var(--space-4);">
+        <div class="stat-card flex-1"><div class="stat-label"><i data-lucide="gauge"></i>Predicted risk probability</div><div class="stat-value">${e.predictedRisk.toFixed(2)}</div></div>
+        <div class="stat-card flex-1"><div class="stat-label"><i data-lucide="briefcase"></i>Business criticality</div><div class="stat-value" style="font-size:18px;">${e.businessCriticality}</div></div>
+      </div>
+      <div class="callout" style="margin-bottom:var(--space-4);"><i data-lucide="info"></i><div>Risk probability (model output) and business criticality (assigned by procurement policy) are tracked separately — a low-risk supplier can still be highly critical.</div></div>
+
+      <div class="explain-section"><h5>Upstream risk contributors</h5>
+        ${e.upstreamContributors.length ? e.upstreamContributors.map(u=>`<div class="metric-row"><span class="metric-label">${u.name}</span><span class="badge ${D.riskBadgeClass(u.risk)}">${u.risk.toFixed(2)}</span></div>`).join('') : '<p class="text-xs text-tertiary">No upstream supplier dependency modeled for this entity.</p>'}
+      </div>
+      <div class="explain-section"><h5>Downstream exposure</h5>
+        <div class="metric-row"><span class="metric-label">Components produced</span><span class="metric-value">${e.downstreamExposure.components.length}</span></div>
+        <div class="metric-row"><span class="metric-label">Dependent suppliers</span><span class="metric-value">${e.downstreamExposure.dependentSuppliers.length}</span></div>
+      </div>
+      <div class="explain-section"><h5>Affected products</h5><div class="chip-row">${e.affectedProducts.map(p=>`<span class="mini-chip">${p.name}</span>`).join('') || '<span class="text-xs text-tertiary">None</span>'}</div></div>
+      <div class="explain-section"><h5>Affected facilities</h5><div class="chip-row">${e.affectedPlants.map(p=>`<span class="mini-chip">${p.name}</span>`).join('') || '<span class="text-xs text-tertiary">None</span>'}</div>
+        ${e.affectedPlants.length ? `<a class="btn btn-sm btn-ghost" style="margin-top:6px;padding-left:0;" href="${D.linkToSupplier('plants-logistics.html', id)}">View on regional map <i data-lucide="arrow-right"></i></a>` : ''}</div>
+      <div class="explain-section"><h5>At-risk orders (${e.atRiskOrders.length})</h5>
+        ${e.atRiskOrders.length ? e.atRiskOrders.map(o=>`<div class="metric-row"><span class="metric-label font-mono">${o.id}</span><span class="badge ${o.status==='at-risk'?'badge-danger':'badge-warning'}">${o.status}</span></div>`).join('') : '<p class="text-xs text-tertiary">None currently at risk.</p>'}
+      </div>
+      <div class="explain-section"><h5>Inventory exposure</h5>
+        ${e.inventoryExposure.map(i=>`<div class="metric-row"><span class="metric-label font-mono">${i.code}</span><span class="metric-value">${i.dos}d supply</span></div>`).join('')}
+      </div>
+      <div class="explain-section"><h5>Prediction provenance</h5>
+        <div class="metric-row"><span class="metric-label">Model</span><span class="metric-value">GraphSAGE (v1.4) → QGNN circuit</span></div>
+        <div class="metric-row"><span class="metric-label">Circuit</span><span class="metric-value font-mono">8q · ring · RY encoding</span></div>
+        <a class="btn btn-sm" style="margin-top:8px;" href="../quantum-engineer/circuit-designer.html">Open in Circuit Designer <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="explain-section" style="border-color:var(--accent-300);background:var(--accent-50);"><h5 style="color:var(--accent-700);">Suggested mitigations</h5>
+        <ul style="padding-left:16px;font-size:12.5px;color:var(--text-secondary);line-height:1.8;">
+          <li>Qualify an alternate source for this supplier's highest-exposure component.</li>
+          <li>Increase safety stock for linked SKUs with &lt;10 days of supply.</li>
+          <li>Model this disruption in Scenario Simulation before committing budget.</li>
+        </ul>
+        <a class="btn btn-sm btn-primary" style="margin-top:4px;" href="${D.linkToSupplier('scenario-simulation.html', id)}">Simulate this disruption <i data-lucide="arrow-right"></i></a>
+      </div>
+      <a class="btn btn-sm" style="width:100%;justify-content:center;margin-top:var(--space-2);" href="${D.linkToSupplier('network-explorer.html', id)}"><i data-lucide="share-2"></i>View in Network Explorer</a>`;
+    QSC.openDrawer('explainDrawer');
+    window.lucide.createIcons();
+  }
+
+  body.addEventListener('click', (e) => {
+    const btn = e.target.closest('.explain-btn');
+    if (btn) { openExplain(btn.getAttribute('data-id')); return; }
+    const row = e.target.closest('tr');
+    if (row) openExplain(row.getAttribute('data-id'));
+  });
+
+  const ctx = D.getContextSupplierId();
+  if (ctx && D.supplierById[ctx]) openExplain(ctx);
+</script>
+</body>
+</html>

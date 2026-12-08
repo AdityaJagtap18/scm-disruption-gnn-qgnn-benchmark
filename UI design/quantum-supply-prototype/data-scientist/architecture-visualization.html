@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Architecture Visualization — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .stage-list .stage-item { padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .stage-list .stage-item:hover { background: var(--n-75); }
+  .stage-list .stage-item.active { background: var(--accent-50); color: var(--accent-700); font-weight: 600; }
+  .stage-list .stage-item .stage-num { width: 20px; height: 20px; border-radius: 50%; background: var(--n-150); color: var(--n-700); font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stage-list .stage-item.active .stage-num { background: var(--accent-500); color: #fff; }
+  .mp-wrap { display: flex; justify-content: center; padding: var(--space-4); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item active" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Architecture Visualization</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Architecture Visualization</h1>
+            <p class="page-subtitle">Step through how GraphSAGE turns a node's neighborhood into a disruption-risk prediction.</p></div>
+          <div class="page-header-actions"><select class="select" id="archSelect" style="width:180px;"><option value="sage">GraphSAGE</option><option value="gat">GAT</option><option value="gcn">GCN</option></select></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 220px 1fr 360px; gap:var(--space-4);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Stages</div></div>
+            <div class="panel-body stage-list" id="stageList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="section-title" id="stageTitle">Message Passing</div>
+              <button class="btn btn-sm" id="animateBtn"><i data-lucide="play"></i>Animate</button></div>
+            <div class="panel-body">
+              <div class="mp-wrap"><svg id="mpSvg" width="320" height="320"></svg></div>
+              <div class="row justify-between" style="margin-top:8px;"><label class="field-label" style="margin:0;">Neighbors shown</label>
+                <div class="stepper" id="neighborStepper" data-stepper data-min="3" data-max="10" data-value="6" data-step="1"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Explanation</div>
+              <div class="segmented" id="explainSeg"><button class="active" data-seg-target="opView">Operational</button><button data-seg-target="techView">Technical</button></div></div>
+            <div class="panel-body">
+              <div data-explain-panel="opView" id="opText"></div>
+              <div data-explain-panel="techView" hidden id="techText"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-top:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Generated embedding (64-dim, first 24 shown)</div></div>
+            <div class="panel-body" style="height:200px;"><canvas id="embedChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Output probability</div></div>
+            <div class="panel-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;">
+              <div style="font-size:42px;font-weight:700;font-family:var(--font-mono);color:var(--status-danger-fg);">0.87</div>
+              <div class="text-sm text-secondary">Predicted disruption probability</div>
+              <a class="btn btn-sm" style="margin-top:12px;" href="explainability.html">Inspect this prediction <i data-lucide="arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script src="../assets/js/ds-viz.js"></script>
+<script>
+  const D = DSData;
+  const stages = [
+    { key:'input', name:'Input node features', op:'Each supplier/manufacturer/distributor/retailer starts with its engineered features — lead time, cost index, capacity, demand history, certification.', tech:'x_v ∈ R^128 per node v, assembled by Feature Engineering Studio from raw + derived (graph-structural) features.' },
+    { key:'graph', name:'Graph structure', op:'The supply chain graph (who ships to whom) defines which nodes can influence each other\'s prediction.', tech:'Adjacency defined by the constructed graph A ∈ {0,1}^(N×N) (or edge_index in COO format for PyG).' },
+    { key:'message', name:'Message passing', op:'Each node collects signals from its direct neighbors — e.g. a supplier\'s risk reflects the suppliers that feed it.', tech:'m_u→v = M(x_u, x_v, e_uv) for each neighbor u of v — a learned message function, here a linear transform of the neighbor\'s features.' },
+    { key:'agg', name:'Aggregation', op:'Those neighbor signals are combined into one summary per node — GraphSAGE averages them.', tech:'h_v = AGG({m_u→v : u ∈ N(v)}) — mean-pool for GraphSAGE, attention-weighted sum for GAT, symmetric-normalized sum for GCN.' },
+    { key:'hidden', name:'Hidden layers', op:'The aggregated signal and the node\'s own features are combined and passed through a learned transform, repeated per layer.', tech:'h_v^(l+1) = σ(W^(l) · [h_v^(l) ; h_agg^(l)]) — stacked across `layers` configured in the Architecture Studio.' },
+    { key:'attn', name:'Attention mechanism', op:'(GAT only) instead of averaging neighbors equally, the model learns which neighbors matter more for this node.', tech:'α_uv = softmax_u(LeakyReLU(a^T [Wh_v ‖ Wh_u])) — attention coefficients per head, then concatenated or averaged across heads.' },
+    { key:'embed', name:'Embedding generation', op:'After the final layer, each node has a compact 64-dim vector summarizing itself and its network context.', tech:'z_v = h_v^(L) ∈ R^64 — this is the artifact published to the Model Registry and consumed by the Quantum Engineer\'s angle-encoding pipeline.' },
+    { key:'head', name:'Prediction head', op:'A small classifier turns that embedding into a single disruption-risk score.', tech:'ŷ_v = σ(W_out · z_v + b_out) — a linear layer + sigmoid, trained with the Weighted BCE loss configured in Architecture Studio.' },
+    { key:'output', name:'Output probability', op:'The final number — between 0 and 1 — is the model\'s estimate of disruption probability for this entity.', tech:'ŷ_v ∈ [0,1], thresholded (default 0.5, adjustable in Evaluation Studio) to produce a binary disruption/no-disruption call.' },
+  ];
+
+  const stageList = document.getElementById('stageList');
+  function renderStageList() {
+    stageList.innerHTML = stages.map((s,i) => `<div class="stage-item${i===2?' active':''}" data-i="${i}"><span class="stage-num">${i+1}</span>${s.name}</div>`).join('');
+  }
+  renderStageList();
+
+  function showStage(i) {
+    document.querySelectorAll('.stage-item').forEach(el => el.classList.remove('active'));
+    document.querySelector(`.stage-item[data-i="${i}"]`).classList.add('active');
+    const s = stages[i];
+    document.getElementById('stageTitle').textContent = s.name;
+    document.getElementById('opText').innerHTML = `<p class="text-sm text-secondary">${s.op}</p>`;
+    document.getElementById('techText').innerHTML = `<p class="text-sm text-secondary font-mono" style="font-size:12.5px;">${s.tech}</p>`;
+  }
+  stageList.addEventListener('click', (e) => {
+    const item = e.target.closest('.stage-item');
+    if (item) showStage(parseInt(item.getAttribute('data-i'),10));
+  });
+
+  window.addEventListener('qsc:segment-change', (e) => {
+    if (e.detail.group !== 'explainSeg') return;
+    document.querySelectorAll('[data-explain-panel]').forEach(p => p.hidden = p.getAttribute('data-explain-panel') !== e.detail.target);
+  });
+
+  let mp = DSViz.renderMessagePassing(document.getElementById('mpSvg'), { neighborCount: 6 });
+  document.getElementById('animateBtn').addEventListener('click', () => mp.pulseOnce());
+  window.addEventListener('qsc:stepper-change', (e) => {
+    if (e.detail.id === 'neighborStepper') { mp = DSViz.renderMessagePassing(document.getElementById('mpSvg'), { neighborCount: e.detail.value }); }
+  });
+
+  // Embedding bar + arch select
+  const seed = QSCCharts.mulberry32(13);
+  const embedVals = Array.from({length:24}, () => +(seed()*2-1).toFixed(2));
+  QSCCharts.bar(document.getElementById('embedChart'), embedVals.map((_,i)=>'d'+i), embedVals, { color: QSCCharts.palette.accent });
+
+  document.getElementById('archSelect').addEventListener('change', (e) => {
+    const hasAttn = e.target.value === 'gat';
+    document.querySelector('.stage-item[data-i="5"]').style.display = hasAttn ? 'flex' : 'none';
+  });
+
+  showStage(2);
+  setTimeout(() => mp.pulseOnce(), 500);
+</script>
+</body>
+</html>

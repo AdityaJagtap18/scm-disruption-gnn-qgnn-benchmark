@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Experiment Comparison — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+            <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item active" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Experiment Comparison</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Experiment Comparison</h1>
+            <p class="page-subtitle">Compare framework, backend and encoding choices across completed experiments — PR-AUC, ROC-AUC, resource cost and statistical significance.</p></div>
+        </div>
+
+        <div class="tabs" data-tabs id="ecTabs">
+          <div class="tab active" data-tab-target="tabCompare">Experiments</div>
+          <div class="tab" data-tab-target="tabClassical">Quantum vs. Classical</div>
+          <div class="tab" data-tab-target="tabStats">Statistical Analysis</div>
+        </div>
+
+        <div data-tab-panel="tabCompare">
+        <div class="panel" style="margin:var(--space-4) 0 var(--space-5);">
+          <div class="panel-header"><div class="section-title">Experiments</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th style="width:36px;"></th><th>Experiment</th><th>Framework</th><th>Backend</th><th>Qubits</th><th>Depth</th><th>Encoding</th><th>Entangle</th><th>PR-AUC</th><th>ROC-AUC</th><th>Exec time</th><th>Memory</th></tr></thead>
+              <tbody id="expBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">PR-AUC &amp; ROC-AUC</div></div>
+            <div class="panel-body" style="height:260px;"><canvas id="fidChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Execution time vs. memory</div></div>
+            <div class="panel-body" style="height:260px;"><canvas id="resChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="section-title">Measurement distribution — <span id="distExpLabel"></span></div></div>
+          <div class="panel-body" style="height:220px;"><canvas id="distChart"></canvas></div>
+        </div>
+        </div>
+
+        <div data-tab-panel="tabClassical" hidden>
+          <div class="callout" style="margin:var(--space-4) 0;"><i data-lucide="scale"></i><div><div class="callout-title">Not a superiority claim</div>This comparison benchmarks the quantum circuit encoder against the classical GraphSAGE baseline it is meant to augment — it is not evidence of quantum advantage. On these metrics the classical baseline currently performs as well as or better than every quantum configuration tried so far.</div></div>
+          <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">PR-AUC / ROC-AUC</div></div>
+              <div class="panel-body" style="height:240px;"><canvas id="qcChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Execution time / memory</div></div>
+              <div class="panel-body" style="height:240px;"><canvas id="qcResChart"></canvas></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Best quantum run vs. classical baseline</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Configuration</th><th>PR-AUC</th><th>ROC-AUC</th><th>Exec time</th><th>Memory</th></tr></thead>
+                <tbody id="qcBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabStats" hidden>
+          <div class="panel" style="margin:var(--space-4) 0 var(--space-5);">
+            <div class="panel-header"><div class="section-title">PR-AUC by framework — pairwise comparison</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Comparison</th><th>n (A / B)</th><th>Mean A</th><th>Mean B</th><th>Welch's t</th><th>Cohen's d</th><th>Holm-adj. p</th><th>Significant (α=.05)</th></tr></thead>
+                <tbody id="statsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Read with caution</div>Each framework group here has only 2–3 completed experiments. Welch's t-test and Holm-Bonferroni correction are applied for methodological consistency with the Data Scientist workspace's statistical comparisons, but with this few samples per group the tests are under-powered — a non-significant result should not be read as evidence of no difference. Treat this as a template for when more seeds per configuration are available, not as a conclusive comparison today.</div></div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/qe-data.js"></script>
+<script src="../assets/js/ds-viz.js"></script>
+<script>
+  const exps = QEData.experiments.map(e => ({ ...e, sel: true }));
+  const fwName = (k) => QEData.frameworks.find(f=>f.key===k)?.name || k;
+  const beName = (k) => QEData.backends.find(b=>b.key===k)?.name || k;
+  const expBody = document.getElementById('expBody');
+  const fmtMem = (mb) => mb == null ? '—' : (mb >= 1024 ? (mb/1024).toFixed(1)+' GB' : mb+' MB');
+  function renderTable() {
+    expBody.innerHTML = exps.map((e,i)=>`
+      <tr>
+        <td><input type="checkbox" class="checkbox" data-idx="${i}" ${e.sel?'checked':''}></td>
+        <td class="font-medium font-mono">${e.id}</td><td>${fwName(e.framework)}</td><td>${beName(e.backend)}</td><td class="font-mono">${e.qubits}</td>
+        <td class="font-mono">${e.depth}</td><td>${e.encoding}</td><td>${e.entanglement}</td>
+        <td class="font-mono">${e.prauc.toFixed(3)}</td><td class="font-mono">${e.rocauc.toFixed(3)}</td>
+        <td class="font-mono">${e.execTimeS >= 60 ? (e.execTimeS/60).toFixed(1)+' min' : e.execTimeS.toFixed(2)+' s'}</td><td class="font-mono">${fmtMem(e.memMB)}</td>
+      </tr>`).join('');
+  }
+  let fidChart, resChart, distChart;
+  function renderCharts() {
+    const sel = exps.filter(e=>e.sel);
+    const labels = sel.map(e=>e.id);
+    if (fidChart) fidChart.destroy();
+    fidChart = QSCCharts.bar(document.getElementById('fidChart'), labels, sel.map(e=>e.prauc), {color: QSCCharts.palette.accent});
+    if (resChart) resChart.destroy();
+    resChart = QSCCharts.scatter(document.getElementById('resChart'), sel.map(e => ({x: e.execTimeS, y: e.memMB || 0, label: e.id})), { color: QSCCharts.palette.warning, xLabel: 'Execution time (s)', yLabel: 'Memory (MB)' });
+
+    const first = sel[0] || exps[0];
+    document.getElementById('distExpLabel').textContent = first.id;
+    const rng = QEData.mulberry32(first.id.split('').reduce((a,c)=>a+c.charCodeAt(0),0));
+    const nStates = Math.min(8, 2 ** Math.min(3, first.qubits));
+    const distLabels = Array.from({length:nStates}, (_,i)=>i.toString(2).padStart(3,'0'));
+    let distData = Array.from({length:nStates}, () => rng());
+    const total = distData.reduce((a,b)=>a+b,0);
+    distData = distData.map(v=>+(v/total).toFixed(3)).sort((a,b)=>b-a);
+    if (distChart) distChart.destroy();
+    distChart = QSCCharts.bar(document.getElementById('distChart'), distLabels, distData, {color: QSCCharts.palette.accent});
+  }
+  expBody.addEventListener('change', (e) => {
+    const idx = e.target.getAttribute('data-idx');
+    if (idx === null) return;
+    exps[idx].sel = e.target.checked;
+    renderCharts();
+  });
+  renderTable();
+  renderCharts();
+
+  // ---- Quantum vs. Classical ----
+  const cb = QEData.classicalBaseline;
+  const bestQ = [...exps].sort((a,b)=>b.prauc-a.prauc)[0];
+  const qcChart2 = new Chart(document.getElementById('qcChart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: ['PR-AUC', 'ROC-AUC'], datasets: [
+      { label: bestQ.id + ' (quantum)', data: [bestQ.prauc, bestQ.rocauc], backgroundColor: QSCCharts.palette.accent },
+      { label: cb.id, data: [cb.prauc, cb.rocauc], backgroundColor: QSCCharts.palette.neutral || '#9a9388' },
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 1 } } },
+  });
+  new Chart(document.getElementById('qcResChart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: ['Exec time (s)', 'Memory (MB)'], datasets: [
+      { label: bestQ.id + ' (quantum)', data: [bestQ.execTimeS, bestQ.memMB || 0], backgroundColor: QSCCharts.palette.warning },
+      { label: cb.id, data: [cb.execTimeS, cb.memMB], backgroundColor: QSCCharts.palette.neutral || '#9a9388' },
+    ]},
+    options: { responsive: true, maintainAspectRatio: false },
+  });
+  document.getElementById('qcBody').innerHTML = `
+    <tr><td class="font-mono">${bestQ.id}</td><td class="font-mono">${bestQ.prauc.toFixed(3)}</td><td class="font-mono">${bestQ.rocauc.toFixed(3)}</td><td class="font-mono">${bestQ.execTimeS.toFixed(2)} s</td><td class="font-mono">${fmtMem(bestQ.memMB)}</td></tr>
+    <tr><td class="font-mono">${cb.id}</td><td class="font-mono">${cb.prauc.toFixed(3)}</td><td class="font-mono">${cb.rocauc.toFixed(3)}</td><td class="font-mono">${cb.execTimeS.toFixed(2)} s</td><td class="font-mono">${fmtMem(cb.memMB)}</td></tr>`;
+
+  // ---- Statistical analysis: PR-AUC by framework, pairwise Welch's t + Holm correction ----
+  const groups = {};
+  QEData.experiments.forEach(e => { (groups[e.framework] = groups[e.framework] || []).push(e.prauc); });
+  const fwKeys = Object.keys(groups);
+  const pairs = [];
+  for (let i = 0; i < fwKeys.length; i++) {
+    for (let j = i+1; j < fwKeys.length; j++) {
+      const a = groups[fwKeys[i]], b = groups[fwKeys[j]];
+      const r = DSViz.welchTTest(a, b);
+      pairs.push({ a: fwKeys[i], b: fwKeys[j], aVals: a, bVals: b, t: r.t, p: r.p, cohensD: r.cohensD });
+    }
+  }
+  DSViz.holmCorrection(pairs);
+  document.getElementById('statsBody').innerHTML = pairs.map(p => `
+    <tr><td>${fwName(p.a)} vs. ${fwName(p.b)}</td><td class="font-mono">${p.aVals.length} / ${p.bVals.length}</td>
+    <td class="font-mono">${(p.aVals.reduce((x,y)=>x+y,0)/p.aVals.length).toFixed(3)}</td>
+    <td class="font-mono">${(p.bVals.reduce((x,y)=>x+y,0)/p.bVals.length).toFixed(3)}</td>
+    <td class="font-mono">${p.t.toFixed(2)}</td><td class="font-mono">${p.cohensD.toFixed(2)}</td><td class="font-mono">${p.holmP.toFixed(3)}</td>
+    <td>${p.significant ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-neutral">No</span>'}</td></tr>`).join('');
+</script>
+</body>
+</html>

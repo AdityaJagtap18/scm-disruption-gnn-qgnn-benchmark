@@ -1,0 +1,49 @@
+<div style="min-height:100vh; background:var(--surface-sunken); display:flex; justify-content:center; align-items:center;">
+  <div class="panel" style="width:380px; padding:var(--space-6);">
+    <div class="row items-center gap-2" style="margin-bottom:var(--space-5);">
+      <div class="brand-mark"><i data-lucide="atom"></i></div>
+      <div class="brand-name">Quantum Supply Chain<br/>Intelligence</div>
+    </div>
+
+    <form (ngSubmit)="submit()" #loginForm="ngForm">
+      <div class="field" style="margin-bottom:var(--space-4);">
+        <label class="field-label">Email</label>
+        <input class="input" type="email" name="email" [(ngModel)]="email" required autocomplete="username" />
+      </div>
+      <div class="field" style="margin-bottom:var(--space-5);">
+        <label class="field-label">Password</label>
+        <input class="input" type="password" name="password" [(ngModel)]="password" required autocomplete="current-password" />
+      </div>
+
+      @if (errorMessage()) {
+        <div class="callout" style="margin-bottom:var(--space-4); border-color:var(--status-danger-border);">
+          <i data-lucide="alert-triangle"></i>
+          <div>{{ errorMessage() }}</div>
+        </div>
+      }
+
+      <button class="btn btn-primary" style="width:100%;" type="submit" [disabled]="submitting() || loginForm.invalid">
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <div class="shell-divider-v" style="margin:var(--space-5) 0; width:100%; height:1px;"></div>
+
+    <p class="text-xs text-tertiary" style="margin-bottom:var(--space-3);">
+      Quick sign-in (dev only, real login — same seeded accounts and password below):
+    </p>
+    <div class="grid grid-cols-2" style="gap:var(--space-2);">
+      @for (persona of quickLoginPersonas; track persona.email) {
+        <button type="button" class="btn btn-sm" [disabled]="submitting()" (click)="quickLogin(persona)">
+          <i [attr.data-lucide]="persona.icon"></i>{{ persona.label }}
+        </button>
+      }
+    </div>
+
+    <p class="text-xs text-tertiary" style="margin-top:var(--space-4);">
+      Dev accounts (seeded via <code>V2__dev_seed_users.sql</code> in a real Postgres deployment; insert manually
+      against the local H2 profile): <code>data.engineer&#64;dev.local</code>, <code>data.scientist&#64;dev.local</code>,
+      <code>quantum.engineer&#64;dev.local</code>, <code>sme&#64;dev.local</code> — password <code>devpassword123</code>.
+    </p>
+  </div>
+</div>

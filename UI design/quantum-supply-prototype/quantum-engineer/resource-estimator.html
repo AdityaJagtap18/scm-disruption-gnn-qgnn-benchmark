@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resource Estimator — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+            <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item active" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Resource Estimator</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Resource Estimator</h1>
+            <p class="page-subtitle">Estimate runtime, memory and cost before running a circuit at a given size.</p></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 300px 1fr; gap:var(--space-4);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Target configuration</div></div>
+            <div class="panel-body stack" style="gap:var(--space-4);">
+              <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Qubits</label>
+                <div class="stepper" id="estQubits" data-stepper data-min="2" data-max="34" data-value="8" data-step="1"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+              <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Circuit depth</label>
+                <div class="stepper" id="estDepth" data-stepper data-min="4" data-max="200" data-value="24" data-step="4"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+              <div class="field"><label class="field-label">Shots</label>
+                <select class="select" id="estShots"><option>1024</option><option selected>8192</option><option>10000</option><option>65536</option></select></div>
+              <div class="field"><label class="field-label">Target backend</label>
+                <select class="select" id="estBackend"><option value="cpu">CPU Simulator</option><option value="gpu" selected>GPU Simulator</option><option value="hw">Real Hardware (queued)</option></select></div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:var(--space-4);">
+            <div class="grid grid-cols-4">
+              <div class="stat-card"><div class="stat-label"><i data-lucide="database"></i>State-vector memory</div><div class="stat-value" id="estMem">—</div></div>
+              <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Est. runtime</div><div class="stat-value" id="estTime">—</div></div>
+              <div class="stat-card"><div class="stat-label"><i data-lucide="dollar-sign"></i>Est. cost</div><div class="stat-value" id="estCost">—</div></div>
+              <div class="stat-card"><div class="stat-label"><i data-lucide="shield-check"></i>Feasibility</div><div class="stat-value" id="estFeasible" style="font-size:16px;">—</div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Memory scaling (2<sup>n</sup> amplitudes)</div></div>
+              <div class="panel-body" id="memBarWrap">
+                <div class="row justify-between text-xs text-secondary" style="margin-bottom:6px;"><span>Required memory</span><span id="memBarLabel"></span></div>
+                <div class="progress" style="height:10px;"><div class="progress-bar" id="memBar" style="width:10%;"></div></div>
+                <p class="text-xs text-tertiary" style="margin-top:8px;">State-vector simulation memory grows as 2<sup>qubits</sup> × 16 bytes (complex128). Beyond ~32–34 qubits this exceeds typical single-GPU memory, at which point tensor-network or shot-based methods are required instead.</p>
+              </div>
+            </div>
+            <div class="callout" id="estCallout"><i data-lucide="info"></i><div><div class="callout-title">Estimate basis</div>Figures are illustrative scaling-law estimates for this prototype, not a calibrated cost model.</div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-top:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Backend compatibility</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Backend</th><th>Qubit limit</th><th>Status</th></tr></thead>
+                <tbody id="compatBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Estimate vs. actual — closest completed run</div><span class="badge badge-neutral" id="closestBadge"></span></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th></th><th>Exec time</th><th>Memory</th></tr></thead>
+                <tbody>
+                  <tr><td>Estimated (this config)</td><td class="font-mono" id="cmpEstTime">—</td><td class="font-mono" id="cmpEstMem">—</td></tr>
+                  <tr><td>Actual (closest run)</td><td class="font-mono" id="cmpActTime">—</td><td class="font-mono" id="cmpActMem">—</td></tr>
+                </tbody>
+              </table>
+              <p class="text-xs text-tertiary" style="padding:0 var(--space-4) var(--space-4);">The scaling-law estimate and the measured result from the most similar completed experiment often diverge — real runs include compilation overhead, backend scheduling and (for hardware) queueing that a pure 2<sup>n</sup>-scaling formula does not capture. Use actual measurements over estimates whenever a comparable completed run exists.</p>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/qe-data.js"></script>
+<script>
+  const state = { qubits: 8, depth: 24, shots: 8192, backend: 'gpu' };
+  const GPU_MEM_GB = 16, CPU_MEM_GB = 64;
+  const backendLimits = [
+    { name: 'CPU Simulator', limit: 30, note: '≤30 qubits (64 GB host memory)' },
+    { name: 'GPU Simulator', limit: 28, note: '≤28 qubits (16 GB GPU memory)' },
+    { name: 'Shot-based Simulator', limit: 34, note: '≤34 qubits (no full state vector held)' },
+    { name: 'IBM Eagle (hardware)', limit: 127, note: '≤127 physical qubits' },
+    { name: 'IonQ Aria (hardware)', limit: 25, note: '≤25 physical qubits' },
+  ];
+
+  function fmtBytes(bytes) {
+    const gb = bytes / 1e9;
+    if (gb >= 1) return gb.toFixed(2) + ' GB';
+    const mb = bytes / 1e6;
+    if (mb >= 1) return mb.toFixed(1) + ' MB';
+    const kb = bytes / 1e3;
+    if (kb >= 1) return kb.toFixed(1) + ' KB';
+    return bytes.toFixed(0) + ' B';
+  }
+
+  function recalc() {
+    const bytes = Math.pow(2, state.qubits) * 16;
+    const memLabel = fmtBytes(bytes);
+    document.getElementById('estMem').textContent = memLabel;
+
+    const gateCount = state.qubits * (state.depth / 4);
+    let timeSec;
+    if (state.backend === 'hw') timeSec = 60 * 12 + state.shots / 2000 + 1;
+    else timeSec = (gateCount * state.shots) / (state.backend === 'gpu' ? 4.2e6 : 6e5);
+    document.getElementById('estTime').textContent = timeSec < 60 ? timeSec.toFixed(2) + ' s' : (timeSec/60).toFixed(1) + ' min';
+
+    const cost = state.backend === 'hw' ? (state.shots / 1000 * 0.38).toFixed(2) : '0.00';
+    document.getElementById('estCost').textContent = '$' + cost;
+
+    const limitGB = state.backend === 'cpu' ? CPU_MEM_GB : (state.backend === 'gpu' ? GPU_MEM_GB : Infinity);
+    const gb = bytes / 1e9;
+    const feasible = state.backend === 'hw' ? (state.qubits <= 127) : (gb <= limitGB);
+    const feasEl = document.getElementById('estFeasible');
+    feasEl.innerHTML = feasible ? '<span class="badge badge-success">Feasible</span>' : '<span class="badge badge-danger">Exceeds memory</span>';
+
+    const pct = state.backend === 'hw' ? Math.min(100, (state.qubits/127)*100) : Math.min(100, (gb / limitGB) * 100);
+    document.getElementById('memBar').style.width = pct + '%';
+    document.getElementById('memBar').className = 'progress-bar' + (pct > 90 ? ' warning' : '');
+    document.getElementById('memBarLabel').textContent = state.backend === 'hw' ? `${state.qubits} / 127 qubits` : `${memLabel} / ${limitGB} GB`;
+
+    document.getElementById('compatBody').innerHTML = backendLimits.map(b => `
+      <tr><td>${b.name}</td><td class="font-mono text-xs">${b.note}</td>
+      <td>${state.qubits <= b.limit ? '<span class="badge badge-success">OK</span>' : '<span class="badge badge-danger">Exceeds limit</span>'}</td></tr>`).join('');
+
+    const closest = [...QEData.experiments].sort((a,b) =>
+      (Math.abs(a.qubits-state.qubits)+Math.abs(a.depth-state.depth)) - (Math.abs(b.qubits-state.qubits)+Math.abs(b.depth-state.depth)))[0];
+    document.getElementById('closestBadge').textContent = closest.id;
+    document.getElementById('cmpEstTime').textContent = timeSec < 60 ? timeSec.toFixed(2) + ' s' : (timeSec/60).toFixed(1) + ' min';
+    document.getElementById('cmpEstMem').textContent = memLabel;
+    document.getElementById('cmpActTime').textContent = closest.execTimeS >= 60 ? (closest.execTimeS/60).toFixed(1) + ' min' : closest.execTimeS.toFixed(2) + ' s';
+    document.getElementById('cmpActMem').textContent = closest.memMB == null ? '— (hardware; no local state vector)' : (closest.memMB >= 1024 ? (closest.memMB/1024).toFixed(1)+' GB' : closest.memMB+' MB');
+    window.lucide.createIcons();
+  }
+
+  window.addEventListener('qsc:stepper-change', (e) => {
+    if (e.detail.id === 'estQubits') state.qubits = e.detail.value;
+    if (e.detail.id === 'estDepth') state.depth = e.detail.value;
+    recalc();
+  });
+  document.getElementById('estShots').addEventListener('change', (e) => { state.shots = parseInt(e.target.value, 10); recalc(); });
+  document.getElementById('estBackend').addEventListener('change', (e) => { state.backend = e.target.value; recalc(); });
+  recalc();
+</script>
+</body>
+</html>

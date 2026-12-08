@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Circuit Optimization — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+            <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item active" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Circuit Optimization</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Circuit Optimization</h1>
+            <p class="page-subtitle">Transpile the circuit to reduce depth and gate count before execution.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary" id="runOpt"><i data-lucide="wand-2"></i>Run optimization</button></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Transpiler settings</div></div>
+          <div class="panel-body">
+            <div class="row" style="gap:var(--space-6); align-items:flex-end; flex-wrap:wrap;">
+              <div class="field" style="min-width:220px;">
+                <label class="field-label">Optimization level — <span id="optLevelLabel">2</span></label>
+                <input type="range" id="optLevel" min="0" max="3" step="1" value="2">
+              </div>
+              <div class="field" style="min-width:200px;">
+                <label class="field-label">Routing method</label>
+                <select class="select"><option>SABRE</option><option>Stochastic</option><option>Lookahead</option></select>
+              </div>
+              <div class="field" style="min-width:200px;">
+                <label class="field-label">Target basis gates</label>
+                <select class="select"><option>RZ, SX, X, CNOT</option><option>RX, RY, RZ, CZ</option><option>Native (no re-basis)</option></select>
+              </div>
+              <div class="field">
+                <label class="field-label">Hardware-aware routing</label>
+                <label class="toggle"><input type="checkbox" id="hwAware"><span class="track"></span></label>
+              </div>
+            </div>
+            <p class="text-xs text-tertiary" style="margin-top:var(--space-3);" id="hwAwareNote">Off: routing assumes an all-to-all coupling map (no SWAP insertion needed). On: routing respects the selected backend's qubit coupling map, which may require inserting SWAP gates — available for hardware and device-noise-model targets only, not for the ideal CPU/GPU simulator.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Before</div><span class="badge badge-neutral">Original</span></div>
+            <div class="panel-body-flush"><div class="circuit-canvas-wrap"><svg class="circuit-svg" id="svgBefore"></svg></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">After</div><span class="badge badge-success">Optimized</span></div>
+            <div class="panel-body-flush"><div class="circuit-canvas-wrap"><svg class="circuit-svg" id="svgAfter"></svg></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-5">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="layers"></i>Depth</div><div class="stat-value" id="statDepth">24 → 24</div><div class="stat-delta" id="statDepthDelta"></div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="grid-3x3"></i>Total gates</div><div class="stat-value" id="statGates">96 → 96</div><div class="stat-delta" id="statGatesDelta"></div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="git-merge"></i>Two-qubit gates</div><div class="stat-value" id="statTwoQ">28 → 28</div><div class="stat-delta" id="statTwoQDelta"></div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="shuffle"></i>SWAP gates inserted</div><div class="stat-value" id="statSwap">0</div><div class="stat-delta" id="statSwapDelta"></div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Compilation time</div><div class="stat-value" id="statCompile">0.31 s</div></div>
+        </div>
+
+        <div class="panel" style="margin-top:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Equivalence check</div></div>
+          <div class="panel-body">
+            <div class="metric-row"><span class="metric-label"><i data-lucide="check-circle-2"></i>Unitary equivalence to original circuit</span><span class="badge" id="equivBadge">—</span></div>
+            <p class="text-xs text-tertiary" style="margin-top:var(--space-2);" id="equivNote"></p>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">What the transpiler does</div>Higher optimization levels apply gate cancellation,
+          commutation analysis and qubit routing to reduce depth and two-qubit gate count — important on noisy hardware, where each extra gate adds error. Level 0 performs no optimization; level 3 is the most aggressive.
+          With hardware-aware routing on, SWAP gates may be inserted to satisfy the target device's qubit coupling map — this increases gate count even as depth or two-qubit-gate count elsewhere decreases, so the two effects should be read together, not as a single "better/worse" score.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/quantum-visualization.js"></script>
+<script>
+  const baseCfg = QSCQuantum.buildCircuitConfig({ qubits: 6, variationalBlocks: 2, entanglement: 'ring', encoding: 'RY' });
+  QSCQuantum.renderCircuit(document.getElementById('svgBefore'), baseCfg, () => {});
+
+  const reduced = QSCQuantum.buildCircuitConfig({ qubits: 6, variationalBlocks: 2, entanglement: 'linear', encoding: 'RY' });
+  QSCQuantum.renderCircuit(document.getElementById('svgAfter'), reduced, () => {});
+
+  const levelLabel = document.getElementById('optLevel');
+  const outLabel = document.getElementById('optLevelLabel');
+  const hwAware = document.getElementById('hwAwareNote');
+  const factors = { 0: [1, 1, 1], 1: [0.93, 0.9, 1], 2: [0.79, 0.72, 0.86], 3: [0.63, 0.55, 0.71] };
+  function applyLevel(level) {
+    outLabel.textContent = level;
+    const [depthF, gatesF, twoF] = factors[level];
+    const depth0 = 24, gates0 = 96, two0 = 28;
+    const hw = document.getElementById('hwAware').checked;
+    // Hardware-aware routing can require SWAP insertion to satisfy a limited coupling map; higher optimization levels route more efficiently, needing fewer SWAPs.
+    const swapCount = hw ? Math.max(0, Math.round((3 - level) * 1.6)) : 0;
+    const gates1 = Math.round(gates0 * gatesF) + swapCount * 3; // each SWAP decomposes to 3 CNOTs on this gate set
+    const depth1 = Math.round(depth0 * depthF) + (swapCount > 0 ? Math.ceil(swapCount / 2) : 0);
+    const two1 = Math.round(two0 * twoF) + swapCount * 3;
+    document.getElementById('statDepth').textContent = `${depth0} → ${depth1}`;
+    document.getElementById('statGates').textContent = `${gates0} → ${gates1}`;
+    document.getElementById('statTwoQ').textContent = `${two0} → ${two1}`;
+    document.getElementById('statSwap').textContent = swapCount;
+    const pct = (a,b) => Math.round((1 - b/a) * 100);
+    document.getElementById('statDepthDelta').innerHTML = pct(depth0,depth1) > 0 ? `<span class="stat-delta up"><i data-lucide="arrow-down"></i>${pct(depth0,depth1)}% shallower</span>` : pct(depth0,depth1) < 0 ? `<span class="stat-delta down"><i data-lucide="arrow-up"></i>${Math.abs(pct(depth0,depth1))}% deeper</span>` : '<span class="text-tertiary">no change</span>';
+    document.getElementById('statGatesDelta').innerHTML = pct(gates0,gates1) > 0 ? `<span class="stat-delta up"><i data-lucide="arrow-down"></i>${pct(gates0,gates1)}% fewer</span>` : pct(gates0,gates1) < 0 ? `<span class="stat-delta down"><i data-lucide="arrow-up"></i>${Math.abs(pct(gates0,gates1))}% more</span>` : '<span class="text-tertiary">no change</span>';
+    document.getElementById('statTwoQDelta').innerHTML = pct(two0,two1) > 0 ? `<span class="stat-delta up"><i data-lucide="arrow-down"></i>${pct(two0,two1)}% fewer</span>` : pct(two0,two1) < 0 ? `<span class="stat-delta down"><i data-lucide="arrow-up"></i>${Math.abs(pct(two0,two1))}% more</span>` : '<span class="text-tertiary">no change</span>';
+    document.getElementById('statSwapDelta').innerHTML = swapCount > 0 ? `<span class="text-tertiary">adds ${swapCount * 3} CNOTs</span>` : '<span class="text-tertiary">all-to-all assumed</span>';
+    document.getElementById('statCompile').textContent = (0.12 + level * 0.18 + (hw ? 0.07 : 0)).toFixed(2) + ' s';
+    const equivBadge = document.getElementById('equivBadge');
+    equivBadge.className = 'badge badge-success';
+    equivBadge.textContent = 'Equivalent';
+    document.getElementById('equivNote').textContent = 'The optimized circuit implements the same unitary (up to global phase and, when hardware-aware routing is on, a logical-to-physical qubit relabeling from inserted SWAPs) as the original — gate cancellation, commutation and routing never change the circuit’s computed function.';
+    window.lucide.createIcons();
+  }
+  levelLabel.addEventListener('input', (e) => applyLevel(parseInt(e.target.value, 10)));
+  document.getElementById('runOpt').addEventListener('click', () => applyLevel(parseInt(levelLabel.value, 10)));
+  document.getElementById('hwAware').addEventListener('change', () => applyLevel(parseInt(levelLabel.value, 10)));
+  applyLevel(2);
+</script>
+</body>
+</html>

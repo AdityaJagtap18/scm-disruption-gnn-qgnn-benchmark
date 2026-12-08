@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dataset Explorer — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+  .col-row { cursor: pointer; }
+  .col-row.selected { background: var(--accent-50); }
+  .pagination-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); font-size: var(--text-xs); color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item active" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Dataset Explorer</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Dataset Explorer</h1>
+            <p class="page-subtitle">Inspect SupplierRisk-QGNN v1.4's node feature table — schema, statistics, distributions and data quality signals.</p></div>
+        </div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="rows-3"></i>Rows</div><div class="stat-value">2,670</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="columns-3"></i>Columns</div><div class="stat-value">11</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="file-x-2"></i>Missing cells</div><div class="stat-value">0.37%</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="copy-x"></i>Duplicate rows</div><div class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="scale"></i>Class balance</div><div class="stat-value">13.8% pos.</div></div>
+        </div>
+
+        <div class="tabs" data-tabs id="explTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabSchema"><i data-lucide="table-2"></i>Schema &amp; Statistics</div>
+          <div class="tab" data-tab-target="tabDist"><i data-lucide="bar-chart-3"></i>Distributions &amp; Outliers</div>
+          <div class="tab" data-tab-target="tabCorr"><i data-lucide="grid-3x3"></i>Correlation</div>
+          <div class="tab" data-tab-target="tabTime"><i data-lucide="chart-line"></i>Time Series</div>
+          <div class="tab" data-tab-target="tabSample"><i data-lucide="list"></i>Sample Records</div>
+        </div>
+
+        <!-- ===== Schema & Statistics ===== -->
+        <div data-tab-panel="tabSchema">
+          <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-4);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Schema browser (click a column)</div></div>
+              <div class="panel-body-flush">
+                <table class="table" id="schemaTable">
+                  <thead><tr><th>Column</th><th>Type</th><th>Role</th><th>Missing %</th><th>Mean / Std</th></tr></thead>
+                  <tbody id="schemaBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Column detail</div></div>
+              <div class="panel-body" id="columnDetail"><p class="text-sm text-tertiary">Select a column to see its full statistics and distribution.</p></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:var(--space-5);">
+            <div class="panel-header"><div class="section-title">Missing-value heatmap (first 40 rows × columns)</div></div>
+            <div class="panel-body" style="height:320px;" id="missingHeatmap"></div>
+          </div>
+        </div>
+
+        <!-- ===== Distributions & outliers ===== -->
+        <div data-tab-panel="tabDist" hidden>
+          <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Feature distribution — <span id="distColName">lead_time_days</span></div>
+                <select class="select" id="distColSelect" style="width:200px;"></select></div>
+              <div class="panel-body" style="height:240px;"><canvas id="distChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Outlier scan — <span id="outlierColName">lead_time_days</span> (|z| &gt; 3)</div></div>
+              <div class="panel-body" style="height:240px;"><canvas id="outlierChart"></canvas></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Class imbalance — disruption_label</div></div>
+              <div class="panel-body" style="height:220px;"><canvas id="classChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Duplicate detection</div></div>
+              <div class="panel-body">
+                <div class="metric-row"><span class="metric-label">Duplicate node_id values</span><span class="metric-value">0</span></div>
+                <div class="metric-row"><span class="metric-label">Duplicate (source, target) edges</span><span class="metric-value">3 (resolved by Cleaning step)</span></div>
+                <div class="metric-row"><span class="metric-label">Near-duplicate rows (&gt;98% similar)</span><span class="metric-value">2</span></div>
+                <p class="text-xs text-tertiary" style="margin-top:8px;">See Data Quality &amp; Validation for full remediation detail.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Correlation ===== -->
+        <div data-tab-panel="tabCorr" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Feature correlation heatmap (Pearson r)</div></div>
+            <div class="panel-body" style="height:420px;" id="corrHeatmap"></div>
+          </div>
+        </div>
+
+        <!-- ===== Time series ===== -->
+        <div data-tab-panel="tabTime" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Network-wide demand trend — 104 time periods</div></div>
+            <div class="panel-body" style="height:280px;"><canvas id="timeChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- ===== Sample records ===== -->
+        <div data-tab-panel="tabSample" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">Sample records</div>
+              <input class="input" id="sampleSearch" placeholder="Search node_id or tier…" style="width:220px;">
+            </div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>node_id</th><th>tier</th><th>lead_time_days</th><th>cost_index</th><th>capacity_util.</th><th>geo_region</th><th>disruption_label</th></tr></thead>
+                <tbody id="sampleBody"></tbody>
+              </table>
+              <div class="pagination-bar">
+                <span id="pageInfo">Page 1 of 1</span>
+                <div class="row gap-2"><button class="btn btn-sm" id="prevPage"><i data-lucide="chevron-left"></i></button><button class="btn btn-sm" id="nextPage"><i data-lucide="chevron-right"></i></button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative data</div>Statistics and sample records are generated mock values for this prototype.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/de-data.js"></script>
+<script src="../assets/js/sme-viz.js"></script>
+<script>
+  const D = DEData;
+
+  // ---- Schema table ----
+  document.getElementById('schemaBody').innerHTML = D.columns.map((c,i) => `
+    <tr class="col-row clickable" data-idx="${i}"><td class="font-mono font-medium">${c.name}</td><td><span class="badge badge-neutral">${c.dtype}</span></td>
+    <td>${c.role}</td><td class="font-mono">${c.missingPct}%</td><td class="font-mono">${c.mean!==undefined ? c.mean+' / '+c.std : '—'}</td></tr>`).join('');
+
+  let distCharts = {};
+  function selectColumn(i) {
+    document.querySelectorAll('.col-row').forEach(r => r.classList.remove('selected'));
+    document.querySelector(`.col-row[data-idx="${i}"]`)?.classList.add('selected');
+    const c = D.columns[i];
+    document.getElementById('columnDetail').innerHTML = `
+      <div class="font-semibold" style="margin-bottom:6px;">${c.name}</div>
+      <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">${c.dtype}</span></div>
+      <div class="metric-row"><span class="metric-label">Role</span><span class="metric-value">${c.role}</span></div>
+      <div class="metric-row"><span class="metric-label">Nullable</span><span class="metric-value">${c.nullable ? 'Yes' : 'No'}</span></div>
+      <div class="metric-row"><span class="metric-label">Missing</span><span class="metric-value">${c.missingPct}%</span></div>
+      ${c.mean!==undefined ? `<div class="metric-row"><span class="metric-label">Mean</span><span class="metric-value">${c.mean}</span></div>
+      <div class="metric-row"><span class="metric-label">Std. dev</span><span class="metric-value">${c.std}</span></div>
+      <div class="metric-row"><span class="metric-label">Min / Max</span><span class="metric-value">${c.min} / ${c.max}</span></div>` : ''}
+      ${c.description ? `<p class="text-xs text-tertiary" style="margin-top:8px;">${c.description}</p>` : ''}`;
+  }
+  document.getElementById('schemaBody').addEventListener('click', (e) => {
+    const row = e.target.closest('.col-row');
+    if (row) selectColumn(parseInt(row.getAttribute('data-idx'),10));
+  });
+  selectColumn(2);
+
+  // ---- Missing value heatmap ----
+  const numericCols = D.columns.filter(c => c.dtype === 'numeric' || c.dtype === 'categorical');
+  const rowLabels = Array.from({length:40}, (_,i) => 'row_'+(i+1));
+  const missSeed = QSCCharts.mulberry32(5);
+  const missData = [];
+  numericCols.forEach((c, ci) => rowLabels.forEach((_, ri) => {
+    const isMissing = missSeed() < (c.missingPct/100)*3;
+    missData.push([ci, ri, isMissing ? 1 : 0]);
+  }));
+  SMEViz.initHeatmap(document.getElementById('missingHeatmap'), numericCols.map(c=>c.name), rowLabels, missData, { max: 1, left: 110 });
+
+  // ---- Distributions ----
+  const distSelect = document.getElementById('distColSelect');
+  const numericOnly = D.columns.filter(c => c.dtype === 'numeric');
+  distSelect.innerHTML = numericOnly.map(c => `<option>${c.name}</option>`).join('');
+  function renderDist(name) {
+    const c = D.columns.find(x => x.name === name);
+    document.getElementById('distColName').textContent = name;
+    document.getElementById('outlierColName').textContent = name;
+    const seed = QSCCharts.mulberry32(name.length*13+7);
+    const bins = Array.from({length:10}, (_,i) => (c.min + (c.max-c.min)*i/10).toFixed(0));
+    const freqs = bins.map(() => Math.round(seed()*300+30));
+    if (distCharts.dist) distCharts.dist.destroy();
+    distCharts.dist = QSCCharts.bar(document.getElementById('distChart'), bins, freqs, { color: QSCCharts.palette.accent });
+
+    const points = Array.from({length:60}, (_,i) => {
+      const z = (seed()-0.5)*4;
+      return { x: i, y: +(c.mean + z*c.std).toFixed(1), outlier: Math.abs(z) > 2.6 };
+    });
+    if (distCharts.outlier) distCharts.outlier.destroy();
+    distCharts.outlier = new Chart(document.getElementById('outlierChart'), {
+      type: 'scatter',
+      data: { datasets: [{ data: points, pointBackgroundColor: points.map(p=>p.outlier?QSCCharts.palette.danger:QSCCharts.palette.accent), pointRadius: points.map(p=>p.outlier?6:3) }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{title:{display:true,text:'sample index'}}, y:{title:{display:true,text:name}} } },
+    });
+  }
+  distSelect.addEventListener('change', (e) => renderDist(e.target.value));
+  renderDist('lead_time_days');
+
+  QSCCharts.doughnut(document.getElementById('classChart'), ['No disruption (86.2%)','Disruption (13.8%)'], [86.2,13.8], [QSCCharts.palette.accent, QSCCharts.palette.danger]);
+
+  // ---- Correlation heatmap ----
+  const corrData = [];
+  D.correlationMatrix.forEach((row, yi) => row.forEach((v, xi) => corrData.push([xi, yi, v])));
+  SMEViz.initHeatmap(document.getElementById('corrHeatmap'), D.correlationFeatures, D.correlationFeatures, corrData, { min: -1, max: 1, left: 150 });
+
+  // ---- Time series ----
+  const periods = Array.from({length:104}, (_,i)=>i+1);
+  const tSeed = QSCCharts.mulberry32(21);
+  let demand = 400;
+  const demandSeries = periods.map((p) => {
+    const seasonal = Math.sin(p/104*Math.PI*6) * 40;
+    demand = Math.max(100, demand*0.98 + 400*0.02 + (tSeed()-0.5)*30);
+    return +(demand + seasonal).toFixed(1);
+  });
+  QSCCharts.line(document.getElementById('timeChart'), periods.filter((_,i)=>i%2===0).map(String), [{label:'Avg. demand', data: demandSeries.filter((_,i)=>i%2===0), fill:true}]);
+
+  // ---- Sample records (paginated) ----
+  const regions = ['North America','Europe','Asia Pacific'];
+  const tiers = ['Supplier','Manufacturer','Distributor','Retailer'];
+  const sSeed = QSCCharts.mulberry32(99);
+  const allRows = Array.from({length:60}, (_,i) => ({
+    id: 'N' + (1000+i), tier: tiers[i%4], lead: Math.round(sSeed()*50+5), cost: +(sSeed()).toFixed(2),
+    cap: +(sSeed()*0.6+0.3).toFixed(2), region: regions[i%3], label: sSeed() < 0.14 ? 1 : 0,
+  }));
+  let page = 0, pageSize = 10, filtered = allRows;
+  function renderSample() {
+    const start = page*pageSize;
+    const rows = filtered.slice(start, start+pageSize);
+    document.getElementById('sampleBody').innerHTML = rows.map(r => `<tr><td class="font-mono">${r.id}</td><td>${r.tier}</td><td class="font-mono">${r.lead}</td>
+      <td class="font-mono">${r.cost}</td><td class="font-mono">${r.cap}</td><td>${r.region}</td>
+      <td>${r.label ? '<span class="badge badge-danger">1</span>' : '<span class="badge badge-success">0</span>'}</td></tr>`).join('');
+    document.getElementById('pageInfo').textContent = `Page ${page+1} of ${Math.max(1,Math.ceil(filtered.length/pageSize))} (${filtered.length} rows)`;
+  }
+  document.getElementById('sampleSearch').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    filtered = allRows.filter(r => r.id.toLowerCase().includes(q) || r.tier.toLowerCase().includes(q));
+    page = 0; renderSample();
+  });
+  document.getElementById('prevPage').addEventListener('click', () => { if (page>0) { page--; renderSample(); } });
+  document.getElementById('nextPage').addEventListener('click', () => { if ((page+1)*pageSize < filtered.length) { page++; renderSample(); } });
+  renderSample();
+
+  window.lucide.createIcons();
+</script>
+</body>
+</html>

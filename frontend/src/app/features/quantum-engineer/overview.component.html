@@ -1,0 +1,111 @@
+<div class="page-header">
+  <div><h1 class="page-title">Quantum Engineer Overview</h1>
+    <p class="page-subtitle">Status of quantum circuit research for the QGNN supplier-risk model.</p></div>
+  <div class="page-header-actions">
+    <a class="btn" routerLink="/quantum-engineer/embeddings"><i data-lucide="scatter-chart"></i>Explore embeddings</a>
+    <a class="btn btn-primary" routerLink="/quantum-engineer/circuit-designer"><i data-lucide="box-select"></i>Open Circuit Designer</a>
+  </div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">No live quantum execution anywhere</div>
+    CUDA-Q and qBraid were both evaluated and rejected (not installed; see
+    <code>docs/qbraid/FINAL_QBRAID_EVALUATION.md</code> and
+    <code>docs/results/PHASE_14_CUDAQ_TECHNOLOGY_ASSESSMENT.md</code>). Every
+    number below is a measured circuit property or a historical research
+    result already on disk — never a live hardware/cloud run.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else if (summary()) {
+
+  <div class="grid grid-cols-5" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Historical runs</div><div class="stat-value">{{ summary()!.total_runs_found }}</div></div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="activity"></i>Live execution jobs</div><div class="stat-value">0</div><div class="text-xs text-tertiary">none exist in this platform</div></div>
+    <div class="stat-card">
+      <div class="stat-label"><i data-lucide="trophy"></i>Best quantum PR-AUC</div>
+      <div class="stat-value">{{ bestQuantumPrAuc !== null ? (bestQuantumPrAuc | number:'1.3-3') : '—' }}</div>
+    </div>
+    <div class="stat-card"><div class="stat-label"><i data-lucide="octagon-x"></i>Failed executions</div><div class="stat-value">0</div><div class="text-xs text-tertiary">nothing runs to fail</div></div>
+    <div class="stat-card">
+      <div class="stat-label"><i data-lucide="cpu"></i>Quantum sim. GPU (lightning.gpu)</div>
+      <div class="stat-value" style="font-size:15px;">{{ quantumSimulatorGpuAvailable ? 'Available' : 'Not available' }}</div>
+      <div class="text-xs text-tertiary">{{ detectedGpuName ? ('detected GPU (classical-GNN check): ' + detectedGpuName) : '' }}</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-3" style="margin-bottom:var(--space-5); gap:var(--space-4);">
+    <div class="panel col-span-2">
+      <div class="panel-header"><div class="section-title">Recent historical runs</div><a class="btn btn-sm btn-ghost" routerLink="/quantum-engineer/execution">All runs <i data-lucide="arrow-right"></i></a></div>
+      <div class="panel-body-flush">
+        <table class="table">
+          <thead><tr><th>Run</th><th>Encoding</th><th>Qubits</th><th>Layers</th><th>Backend</th></tr></thead>
+          <tbody>
+            @for (run of recentRuns(); track run.run_id) {
+              <tr>
+                <td class="font-mono text-xs">{{ run.run_id }}</td>
+                <td class="text-xs">{{ run.encoding }}</td>
+                <td class="font-mono">{{ run.qubits }}</td>
+                <td class="font-mono">{{ run.variational_layers }}</td>
+                <td class="font-mono text-xs">{{ run.backend }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <app-chart-card
+      title="Encoding distribution"
+      subtitle="Run-count share per encoding"
+      [options]="encodingDonutOption()"
+      [isEmpty]="!encodingDistribution.length"
+      [height]="240"
+    ></app-chart-card>
+  </div>
+
+  <div class="grid grid-cols-3" style="gap:var(--space-4);">
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Backend availability</div></div>
+      <div class="panel-body-flush">
+        @if (capabilities(); as caps) {
+          <div class="metric-row"><span class="metric-label"><i data-lucide="cpu"></i>PennyLane default.qubit</span><span class="badge badge-success">available</span></div>
+          <div class="metric-row"><span class="metric-label"><i data-lucide="cpu"></i>PennyLane lightning.qubit</span><span class="badge badge-success">available</span></div>
+          <div class="metric-row"><span class="metric-label"><i data-lucide="cpu"></i>PennyLane lightning.gpu</span><span class="badge" [class.badge-success]="caps.devices.quantum_simulator.pennylane_lightning_gpu_available" [class.badge-neutral]="!caps.devices.quantum_simulator.pennylane_lightning_gpu_available">{{ caps.devices.quantum_simulator.pennylane_lightning_gpu_available ? 'available' : 'unavailable' }}</span></div>
+          <div class="metric-row"><span class="metric-label"><i data-lucide="server-cog"></i>Qiskit-Aer (CPU)</span><span class="badge badge-success">available</span></div>
+          <div class="metric-row"><span class="metric-label"><i data-lucide="server-cog"></i>CUDA-Q</span><span class="badge badge-neutral">not installed</span></div>
+        }
+      </div>
+    </div>
+    <app-chart-card
+      title="Quantum mean PR-AUC by arm"
+      subtitle="Mean, grouped by quantum_arm"
+      [options]="prAucByArmOption()"
+      [isEmpty]="!prAucByQuantumArm.length"
+      emptyMessage="Comparison report not available."
+      [height]="220"
+    ></app-chart-card>
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Data summary</div></div>
+      <div class="panel-body">
+        <div class="metric-row"><span class="metric-label"><i data-lucide="box-select"></i>Encodings used</span><span class="metric-value">{{ summary()!.groups.length }}</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="send"></i>Embeddings you've published</span><span class="metric-value">{{ embeddings().length }}</span></div>
+        <div class="metric-row"><span class="metric-label"><i data-lucide="triangle-alert"></i>Noise-model runs</span><span class="metric-value">0</span></div>
+        <p class="text-xs text-tertiary" style="margin-top:var(--space-2);">No "this week" activity panel: the historical runs above have real dates, but none are from this week — a time-windowed panel would misrepresent old research data as recent activity.</p>
+      </div>
+    </div>
+  </div>
+
+} @else {
+  <p class="text-sm text-tertiary">No research summary available.</p>
+}

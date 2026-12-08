@@ -1,0 +1,93 @@
+<div class="page-header">
+  <div><h1 class="page-title">Scenario Simulation</h1>
+    <p class="page-subtitle">Run a disruption-scenario dataset generation.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">What this does</div>
+    There is no engine to perturb your current supply-chain snapshot and
+    replay the impact. This page submits a
+    <code>black_swan.yaml</code>/<code>normal.yaml</code>/<code>base.yaml</code>
+    synthetic generation run — the same operation Data Engineer's
+    Synthetic Generator uses — as a new "scenario" dataset.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Run a scenario</div></div>
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Scenario config</label>
+        <select class="select" [(ngModel)]="configName">
+          <option value="black_swan.yaml">Black swan (severe disruption)</option>
+          <option value="normal.yaml">Normal operations</option>
+          <option value="base.yaml">Base</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Scenario label</label>
+        <input class="input" [(ngModel)]="versionLabel" />
+      </div>
+    </div>
+    <button class="btn btn-primary" [disabled]="submitting() || !selectedProjectId" (click)="runScenario()">
+      {{ submitting() ? 'Running…' : 'Run scenario' }}
+    </button>
+  </div>
+</div>
+
+@if (readyRuns.length > 1) {
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Node count by scenario run"
+      subtitle="Node count, ranked across completed runs"
+      [options]="readyRunsBarOption()"
+      [height]="readyRunsHeight()"
+    ></app-chart-card>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Scenario runs (this session)</div></div>
+  <div class="panel-body-flush">
+    @if (!runs().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No scenario runs yet.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Label</th><th>Status</th><th>Nodes</th><th>Edges</th><th>Created</th></tr></thead>
+        <tbody>
+          @for (r of runs(); track r.id) {
+            <tr>
+              <td>{{ r.versionLabel }}</td>
+              <td>
+                @switch (r.status) {
+                  @case ('ready') { <span class="badge badge-success">ready</span> }
+                  @case ('failed') { <span class="badge badge-danger">failed</span> }
+                  @default { <span class="badge badge-info">{{ r.status }}</span> }
+                }
+              </td>
+              <td class="font-mono">{{ r.nodeCount ?? '—' }}</td>
+              <td class="font-mono">{{ r.edgeCount ?? '—' }}</td>
+              <td class="text-xs">{{ r.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

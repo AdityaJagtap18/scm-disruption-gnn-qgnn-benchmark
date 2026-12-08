@@ -1,0 +1,653 @@
+[
+  {
+    "circuit": "angle",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 1,
+    "first_call_time_s": 0.050601641998582636,
+    "steady_state_times_s": [
+      0.0008649549999972805,
+      0.0009430879999854369,
+      0.0008373950004170183,
+      0.0008556459997635102,
+      0.0008431540009041782
+    ],
+    "mean_s": 0.0008688476002134849,
+    "std_s": 3.83418795277621e-05,
+    "median_s": 0.0008556459997635102,
+    "throughput_per_s": 1150.949832576265,
+    "peak_rss_kb": 714892,
+    "gpu_peak_memory_mib": 809.0,
+    "gpu_mean_utilization_pct": 4.0,
+    "gpu_peak_utilization_pct": 4.0,
+    "n_gpu_samples": 1,
+    "status": "OK"
+  },
+  {
+    "circuit": "angle",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 16,
+    "first_call_time_s": 0.014735468001163099,
+    "steady_state_times_s": [
+      0.0144610899988038,
+      0.014849822999167372,
+      0.015882419000263326,
+      0.01412193200121692,
+      0.01379412499954924
+    ],
+    "mean_s": 0.01462187779980013,
+    "std_s": 0.0007213731834180137,
+    "median_s": 0.0144610899988038,
+    "throughput_per_s": 1094.250698786356,
+    "peak_rss_kb": 714892,
+    "gpu_peak_memory_mib": 809.0,
+    "gpu_mean_utilization_pct": 4.0,
+    "gpu_peak_utilization_pct": 4.0,
+    "n_gpu_samples": 3,
+    "status": "OK"
+  },
+  {
+    "circuit": "angle",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 64,
+    "first_call_time_s": 0.06480687300063437,
+    "steady_state_times_s": [
+      0.062491538001268054,
+      0.05825252199974784,
+      0.058628138000131,
+      0.059420146000775276,
+      0.06174757500048145
+    ],
+    "mean_s": 0.06010798380048073,
+    "std_s": 0.0017014930418139235,
+    "median_s": 0.059420146000775276,
+    "throughput_per_s": 1064.7504034145984,
+    "peak_rss_kb": 714892,
+    "gpu_peak_memory_mib": 809.0,
+    "gpu_mean_utilization_pct": 4.0,
+    "gpu_peak_utilization_pct": 4.0,
+    "n_gpu_samples": 10,
+    "status": "OK"
+  },
+  {
+    "circuit": "angle",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 256,
+    "first_call_time_s": 0.24380473800010805,
+    "steady_state_times_s": [
+      0.23673362100089435,
+      0.24288426999919466,
+      0.2441293810006755,
+      0.23989437700038252,
+      0.23913981599980616
+    ],
+    "mean_s": 0.24055629300019063,
+    "std_s": 0.002654949937935732,
+    "median_s": 0.23989437700038252,
+    "throughput_per_s": 1064.1999708558742,
+    "peak_rss_kb": 715116,
+    "gpu_peak_memory_mib": 810.0,
+    "gpu_mean_utilization_pct": 10.4,
+    "gpu_peak_utilization_pct": 14.0,
+    "n_gpu_samples": 40,
+    "status": "OK"
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 1,
+    "first_call_time_s": 0.036291691998485476,
+    "steady_state_times_s": [
+      0.002207831999839982,
+      0.002607616999739548,
+      0.0021740699994552415,
+      0.0018653650004125666,
+      0.003185134999512229
+    ],
+    "mean_s": 0.0024080037997919134,
+    "std_s": 0.000454539100672293,
+    "median_s": 0.002207831999839982,
+    "throughput_per_s": 415.28173671753115,
+    "peak_rss_kb": 723908,
+    "gpu_peak_memory_mib": 817.0,
+    "gpu_mean_utilization_pct": 5.0,
+    "gpu_peak_utilization_pct": 5.0,
+    "n_gpu_samples": 1,
+    "status": "OK"
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 16,
+    "first_call_time_s": 0.028831416999310022,
+    "steady_state_times_s": [
+      0.032009635999202146,
+      0.03238173099998676,
+      0.03168793199984066,
+      0.02877935099968454,
+      0.03163792600025772
+    ],
+    "mean_s": 0.03129931519979436,
+    "std_s": 0.0012877949731134423,
+    "median_s": 0.03168793199984066,
+    "throughput_per_s": 511.1932928201931,
+    "peak_rss_kb": 723908,
+    "gpu_peak_memory_mib": 837.0,
+    "gpu_mean_utilization_pct": 5.0,
+    "gpu_peak_utilization_pct": 5.0,
+    "n_gpu_samples": 6,
+    "status": "OK"
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 64,
+    "first_call_time_s": 0.11679071899925475,
+    "steady_state_times_s": [
+      0.1243094569999812,
+      0.11896720299955632,
+      0.12304438600040157,
+      0.12061230099970999,
+      0.1210757549997652
+    ],
+    "mean_s": 0.12160182039988285,
+    "std_s": 0.0018766669264744236,
+    "median_s": 0.1210757549997652,
+    "throughput_per_s": 526.3079104370189,
+    "peak_rss_kb": 723908,
+    "gpu_peak_memory_mib": 837.0,
+    "gpu_mean_utilization_pct": 5.0,
+    "gpu_peak_utilization_pct": 5.0,
+    "n_gpu_samples": 20,
+    "status": "OK"
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 256,
+    "first_call_time_s": 0.4539453830002458,
+    "steady_state_times_s": [
+      0.4894379409997782,
+      0.49861410800076555,
+      0.48895097300010093,
+      0.48320221500034677,
+      0.48413342400090187
+    ],
+    "mean_s": 0.48886773220037866,
+    "std_s": 0.005474224467803796,
+    "median_s": 0.48895097300010093,
+    "throughput_per_s": 523.6590250040678,
+    "peak_rss_kb": 723908,
+    "gpu_peak_memory_mib": 822.0,
+    "gpu_mean_utilization_pct": 6.0,
+    "gpu_peak_utilization_pct": 6.0,
+    "n_gpu_samples": 79,
+    "status": "OK"
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 1,
+    "first_call_time_s": 0.03971048899984453,
+    "steady_state_times_s": [
+      0.0019152250006300164,
+      0.003151892000460066,
+      0.0025021309993462637,
+      0.002268994001497049,
+      0.004071966999617871
+    ],
+    "mean_s": 0.0027820418003102533,
+    "std_s": 0.0007607411721381876,
+    "median_s": 0.0025021309993462637,
+    "throughput_per_s": 359.4482296737885,
+    "peak_rss_kb": 727492,
+    "gpu_peak_memory_mib": 804.0,
+    "gpu_mean_utilization_pct": 6.0,
+    "gpu_peak_utilization_pct": 6.0,
+    "n_gpu_samples": 1,
+    "status": "OK"
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 16,
+    "first_call_time_s": 0.031575801000144565,
+    "steady_state_times_s": [
+      0.036905522998495144,
+      0.033474985999419005,
+      0.03295454100043571,
+      0.03303794400017068,
+      0.03284754500054987
+    ],
+    "mean_s": 0.03384410779981408,
+    "std_s": 0.001545501892430507,
+    "median_s": 0.03303794400017068,
+    "throughput_per_s": 472.75585146575776,
+    "peak_rss_kb": 727716,
+    "gpu_peak_memory_mib": 806.0,
+    "gpu_mean_utilization_pct": 6.0,
+    "gpu_peak_utilization_pct": 6.0,
+    "n_gpu_samples": 6,
+    "status": "OK"
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 64,
+    "first_call_time_s": 0.12903720100075589,
+    "steady_state_times_s": [
+      0.13201374699929147,
+      0.13279681600033655,
+      0.1321307150010398,
+      0.1333127610014344,
+      0.13096967999990738
+    ],
+    "mean_s": 0.1322447438004019,
+    "std_s": 0.0007921608725733344,
+    "median_s": 0.1321307150010398,
+    "throughput_per_s": 483.9511814291518,
+    "peak_rss_kb": 727716,
+    "gpu_peak_memory_mib": 806.0,
+    "gpu_mean_utilization_pct": 6.0,
+    "gpu_peak_utilization_pct": 6.0,
+    "n_gpu_samples": 21,
+    "status": "OK"
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "cudaq",
+    "target": "nvidia",
+    "batch_size": 256,
+    "first_call_time_s": 0.5085604720006813,
+    "steady_state_times_s": [
+      0.5461012289997598,
+      0.5454183769998053,
+      0.5391642109989334,
+      0.5377102960010234,
+      0.5344608049999806
+    ],
+    "mean_s": 0.5405709835999005,
+    "std_s": 0.004507275500082629,
+    "median_s": 0.5391642109989334,
+    "throughput_per_s": 473.57332851124033,
+    "peak_rss_kb": 728388,
+    "gpu_peak_memory_mib": 808.0,
+    "gpu_mean_utilization_pct": 6.0,
+    "gpu_peak_utilization_pct": 6.0,
+    "n_gpu_samples": 87,
+    "status": "OK"
+  },
+  {
+    "circuit": "angle",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "backprop",
+    "is_real_project_config": false,
+    "status": "DEVICE_CONSTRUCTION_ERROR",
+    "error": "QuantumFunctionError('Device <lightning.gpu device (wires=6) at 0x7b94a6147530> does not support backprop with requested circuit.')"
+  },
+  {
+    "circuit": "angle",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 1,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.10019281600034446,
+    "steady_state_times_s": [
+      0.012952120998306782,
+      0.011771948000387056,
+      0.011587685999984387,
+      0.01306749499963189,
+      0.011790647000452736
+    ],
+    "mean_s": 0.01223397939975257,
+    "std_s": 0.0006384649402541537,
+    "median_s": 0.011790647000452736,
+    "throughput_per_s": 81.73955238311295
+  },
+  {
+    "circuit": "angle",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 16,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.18648158900032286,
+    "steady_state_times_s": [
+      0.16945535400009248,
+      0.1733314180000889,
+      0.17161986499922932,
+      0.17565739699966798,
+      0.208836744999644
+    ],
+    "mean_s": 0.17978015579974455,
+    "std_s": 0.014670109838819216,
+    "median_s": 0.1733314180000889,
+    "throughput_per_s": 88.99758668482995
+  },
+  {
+    "circuit": "angle",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 64,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.7773622570002772,
+    "steady_state_times_s": [
+      0.7319252449997293,
+      0.786109699998633,
+      0.6880197880000196,
+      0.6876020710005832,
+      0.6760737360000348
+    ],
+    "mean_s": 0.7139461079998,
+    "std_s": 0.04081992722304138,
+    "median_s": 0.6880197880000196,
+    "throughput_per_s": 89.64262047635944
+  },
+  {
+    "circuit": "angle",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 256,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 3.0900455760001933,
+    "steady_state_times_s": [
+      2.7167927539994707,
+      2.7111463849996653,
+      2.8079159410008288,
+      2.7302446359990427,
+      2.720702828000867
+    ],
+    "mean_s": 2.737360508799975,
+    "std_s": 0.03582288601585561,
+    "median_s": 2.720702828000867,
+    "throughput_per_s": 93.52074714931402
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "backprop",
+    "is_real_project_config": false,
+    "status": "DEVICE_CONSTRUCTION_ERROR",
+    "error": "QuantumFunctionError('Device <lightning.gpu device (wires=3) at 0x7b94a63ac740> does not support backprop with requested circuit.')"
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 1,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.008483835999868461,
+    "steady_state_times_s": [
+      0.006546734999574255,
+      0.006597457999305334,
+      0.006532747000164818,
+      0.00655168999946909,
+      0.00663027799964766
+    ],
+    "mean_s": 0.0065717815996322315,
+    "std_s": 3.643023700746152e-05,
+    "median_s": 0.00655168999946909,
+    "throughput_per_s": 152.1657384438889
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 16,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.08913027800008422,
+    "steady_state_times_s": [
+      0.09060567800042918,
+      0.08875874300065334,
+      0.0894225030006055,
+      0.08945860000130779,
+      0.089675391000128
+    ],
+    "mean_s": 0.08958418300062476,
+    "std_s": 0.0005958244102880155,
+    "median_s": 0.08945860000130779,
+    "throughput_per_s": 178.60295717479966
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 64,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.3740782950007997,
+    "steady_state_times_s": [
+      0.3566585490007128,
+      0.4482550220000121,
+      0.35675694400015345,
+      0.35758317900035763,
+      0.3553403999994771
+    ],
+    "mean_s": 0.3749188188001426,
+    "std_s": 0.03667513800702907,
+    "median_s": 0.35675694400015345,
+    "throughput_per_s": 170.70362113275615
+  },
+  {
+    "circuit": "amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 256,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 1.511153232999277,
+    "steady_state_times_s": [
+      1.511229423000259,
+      1.4107696670016594,
+      1.5216529139997874,
+      1.509385105000547,
+      1.4067726510002103
+    ],
+    "mean_s": 1.4719619520004925,
+    "std_s": 0.05177983984502493,
+    "median_s": 1.509385105000547,
+    "throughput_per_s": 173.91753886850083
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "backprop",
+    "is_real_project_config": false,
+    "status": "DEVICE_CONSTRUCTION_ERROR",
+    "error": "QuantumFunctionError('Device <lightning.gpu device (wires=6) at 0x7b94a6f48fb0> does not support backprop with requested circuit.')"
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 1,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.016676505998475477,
+    "steady_state_times_s": [
+      0.011265275001278496,
+      0.011616433001108817,
+      0.0115001009999105,
+      0.011432261000663857,
+      0.011425194001276395
+    ],
+    "mean_s": 0.011447852800847614,
+    "std_s": 0.0001142281371220787,
+    "median_s": 0.011432261000663857,
+    "throughput_per_s": 87.35262563176552
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 16,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.16761429300095188,
+    "steady_state_times_s": [
+      0.16628331599895319,
+      0.16333068700078002,
+      0.16652111700022942,
+      0.16329496399885102,
+      0.16792436800096766
+    ],
+    "mean_s": 0.16547089039995627,
+    "std_s": 0.001849199280627367,
+    "median_s": 0.16628331599895319,
+    "throughput_per_s": 96.69374450893889
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 64,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 0.7551496959986252,
+    "steady_state_times_s": [
+      0.6541639719998784,
+      0.7505388280005718,
+      0.6528915779999807,
+      0.6636529970000993,
+      0.654385634999926
+    ],
+    "mean_s": 0.6751266020000912,
+    "std_s": 0.03790161817906106,
+    "median_s": 0.654385634999926,
+    "throughput_per_s": 94.79703482339058
+  },
+  {
+    "circuit": "controlled_amplitude",
+    "backend": "pennylane",
+    "target": "lightning.gpu",
+    "diff_method": "adjoint",
+    "is_real_project_config": false,
+    "batch_size": 256,
+    "status": "OK",
+    "subprocess_gpu_summary": {
+      "peak_memory_mib": 1115.0,
+      "mean_utilization_pct": 19.562822719449226,
+      "peak_utilization_pct": 36.0,
+      "n_samples": 581,
+      "note": "sampled across the ENTIRE pennylane_benchmark.py subprocess run (all circuits/batch sizes for lightning.gpu combined) -- coarser granularity than the per-batch CUDA-Q measurement above, documented explicitly, not presented as equally fine-grained."
+    },
+    "first_call_time_s": 2.831356913999116,
+    "steady_state_times_s": [
+      2.7178619670012267,
+      2.716177775999313,
+      2.712397528999645,
+      2.714011242000197,
+      2.7198386039999605
+    ],
+    "mean_s": 2.7160574236000685,
+    "std_s": 0.0026514099807104794,
+    "median_s": 2.716177775999313,
+    "throughput_per_s": 94.25426641410188
+  }
+]

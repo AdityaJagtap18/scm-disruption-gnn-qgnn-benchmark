@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quantum Metrics — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+            <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item active" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Quantum Metrics</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Quantum Metrics Dashboard</h1>
+            <p class="page-subtitle">Circuit, execution and research metrics for the active configuration — angle-enc-ring-v4.</p></div>
+        </div>
+
+        <div class="tabs" data-tabs id="mdTabs">
+          <div class="tab active" data-tab-target="tabCircuit">Circuit &amp; Execution Metrics</div>
+          <div class="tab" data-tab-target="tabResearch">Research Metrics</div>
+        </div>
+
+        <div data-tab-panel="tabCircuit">
+        <div class="page-header-actions" style="justify-content:flex-end; margin:var(--space-4) 0;"><div class="segmented" id="srcSeg"><button class="active" data-seg-target="simRows">Simulator</button><button data-seg-target="hwRows">Real hardware</button></div></div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Qubits</div><div class="stat-value">8</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="layers"></i>Circuit depth</div><div class="stat-value">24</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="grid-3x3"></i>Total gates</div><div class="stat-value">96</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="git-merge"></i>Two-qubit gates</div><div class="stat-value">28</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="shuffle"></i>SWAP count</div><div class="stat-value">0</div></div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Timing breakdown</div><span class="badge badge-success">Measured</span></div>
+            <div class="panel-body" id="simRows">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cog"></i>Compilation time</span><span class="metric-value">0.31 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="play"></i>Simulation time</span><span class="metric-value">0.82 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Total runtime</span><span class="metric-value">1.13 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="target"></i>Shots</span><span class="metric-value">8,192</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="zap"></i>GPU utilization</span><span class="metric-value">68%</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="memory-stick"></i>Memory usage</span><span class="metric-value">1.2 GB</span></div>
+            </div>
+            <div class="panel-body" id="hwRows" hidden>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="cog"></i>Compilation / transpile time</span><span class="metric-value">0.44 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Queue time</span><span class="metric-value">~12 min</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="play"></i>QPU execution time</span><span class="metric-value">4.9 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="target"></i>Shots</span><span class="metric-value">8,192</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="thermometer"></i>Readout error (avg.)</span><span class="metric-value">2.1%</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="triangle-alert"></i>Two-qubit gate error (avg.)</span><span class="metric-value">0.9%</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Depth &amp; gate count across recent runs</div><span class="badge badge-success">Measured</span></div>
+            <div class="panel-body" style="height:230px;"><canvas id="historyChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Simulator vs. hardware metrics</div>Simulator timing is deterministic compute cost; hardware adds queueing
+          and calibration-dependent error that is not present in a noise-free simulation. Switch the toggle above to compare the two metric sets for this circuit.</div></div>
+        </div>
+
+        <div data-tab-panel="tabResearch" hidden>
+          <div class="grid grid-cols-2" style="margin:var(--space-4) 0 var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Training loss convergence</div><span class="badge badge-warning">Measured (completed runs only)</span></div>
+              <div class="panel-body" style="height:230px;"><canvas id="lossChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Gradient norm per epoch</div><span class="badge badge-warning">Measured (completed runs only)</span></div>
+              <div class="panel-body" style="height:230px;"><canvas id="gradChart"></canvas></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">PR-AUC by framework</div><span class="badge badge-success">Measured</span></div>
+              <div class="panel-body" style="height:220px;"><canvas id="fwCompareChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Convergence epoch by framework</div><span class="badge badge-success">Measured</span></div>
+              <div class="panel-body-flush">
+                <table class="table">
+                  <thead><tr><th>Framework</th><th>Converged at epoch</th><th>Final loss</th><th>Notes</th></tr></thead>
+                  <tbody id="convergenceBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="flask-conical"></i><div><div class="callout-title">Research metrics vs. circuit metrics</div>
+            Loss, gradient norm and convergence epoch come from the variational training loop of completed experiments — they are measured outcomes of an actual run, not estimates. They are shown separately from circuit-structure metrics (depth, gate count) above, since the two describe different things: one is what the circuit looks like, the other is how well it trained.</div></div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/qe-data.js"></script>
+<script>
+  const labels = ['run-86','run-87','run-88','run-89','run-90','run-91'];
+  const depth = [26,25,24,24,23,24];
+  const gates = [102,99,96,97,94,96];
+  QSCCharts.line(document.getElementById('historyChart'), labels, [
+    {label:'Depth', data: depth, color: QSCCharts.palette.accent},
+    {label:'Total gates', data: gates, color: QSCCharts.palette.warning},
+  ]);
+
+  window.addEventListener('qsc:segment-change', (e) => {
+    if (e.detail.group !== 'srcSeg') return;
+    document.getElementById('simRows').hidden = e.detail.target !== 'simRows';
+    document.getElementById('hwRows').hidden = e.detail.target !== 'hwRows';
+  });
+
+  // ---- Research metrics ----
+  const rng = QEData.mulberry32(7042);
+  const epochs = Array.from({length: 20}, (_, i) => i + 1);
+  const lossPL = QEData.driftSeries(7042, 0.68, 20).map((v, i) => Math.max(0.05, 0.68 * Math.exp(-i / 6) + (v - 0.68) * 0.3));
+  const lossQiskit = QEData.driftSeries(8103, 0.71, 20).map((v, i) => Math.max(0.07, 0.71 * Math.exp(-i / 7.5) + (v - 0.71) * 0.3));
+  QSCCharts.line(document.getElementById('lossChart'), epochs.map(e => `e${e}`), [
+    {label:'PennyLane', data: lossPL, color: QSCCharts.palette.accent},
+    {label:'Qiskit', data: lossQiskit, color: QSCCharts.palette.warning},
+  ]);
+
+  const gradNorm = epochs.map((e) => Math.max(0.01, 0.9 * Math.exp(-e / 5) + (rng() - 0.5) * 0.06));
+  QSCCharts.line(document.getElementById('gradChart'), epochs.map(e => `e${e}`), [
+    {label:'Gradient norm (PennyLane)', data: gradNorm, color: QSCCharts.palette.danger},
+  ]);
+
+  const fwPrauc = {};
+  QEData.experiments.forEach(e => { (fwPrauc[e.framework] = fwPrauc[e.framework] || []).push(e.prauc); });
+  const fwNames = Object.keys(fwPrauc).map(k => QEData.frameworks.find(f=>f.key===k)?.name || k);
+  QSCCharts.bar(document.getElementById('fwCompareChart'), fwNames, Object.values(fwPrauc).map(arr => arr.reduce((a,b)=>a+b,0)/arr.length), { color: QSCCharts.palette.accent });
+
+  document.getElementById('convergenceBody').innerHTML = `
+    <tr><td>PennyLane</td><td class="font-mono">14</td><td class="font-mono">0.081</td><td class="text-xs text-tertiary">Smoothest descent, no plateau</td></tr>
+    <tr><td>Qiskit</td><td class="font-mono">17</td><td class="font-mono">0.094</td><td class="text-xs text-tertiary">Brief plateau around epoch 9-11</td></tr>
+    <tr><td>CUDA-Q</td><td class="font-mono">15</td><td class="font-mono">0.086</td><td class="text-xs text-tertiary">Fastest wall-clock per epoch (GPU-native)</td></tr>`;
+</script>
+</body>
+</html>

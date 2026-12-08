@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ML Overview — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item active" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">ML Overview</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">ML Overview</h1>
+            <p class="page-subtitle">Classical GraphSAGE/GAT/GCN research status — the comparison point for the Quantum Engineer's QGNN.</p></div>
+          <div class="page-header-actions"><a class="btn btn-primary" href="experiment-manager.html"><i data-lucide="flask-conical"></i>New experiment</a></div>
+        </div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="library"></i>Registered models</div><div class="stat-value" id="kRegistered">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="flask-conical"></i>Active experiments</div><div class="stat-value" id="kActive">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="trophy"></i>Best PR-AUC</div><div class="stat-value" id="kBest">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="octagon-x"></i>Failed runs (7d)</div><div class="stat-value">1</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="cpu"></i>GPU utilization</div><div class="stat-value">84%</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel col-span-2">
+            <div class="panel-header"><div class="section-title">Recent experiments</div><a class="btn btn-sm btn-ghost" href="model-comparison.html">Compare all <i data-lucide="arrow-right"></i></a></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Experiment</th><th>Architecture</th><th>Dataset</th><th>PR-AUC (mean)</th><th>Status</th></tr></thead>
+                <tbody id="recentBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Experiment queue</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Queued</th><th>ETA</th></tr></thead>
+                <tbody>
+                  <tr><td>gat-6h-3l-sweep</td><td>~8 min</td></tr>
+                  <tr><td>gcn-4l-regularized</td><td>~15 min</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Architecture usage</div></div>
+            <div class="panel-body" style="height:190px;"><canvas id="archDonut"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Best PR-AUC by architecture</div></div>
+            <div class="panel-body" style="height:190px;"><canvas id="prAucBar"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">This week</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="flask-conical"></i>Experiments launched</span><span class="metric-value">9</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="target"></i>HPO trials completed</span><span class="metric-value">40</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="library"></i>Models promoted</span><span class="metric-value">1</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="send"></i>Embeddings published</span><span class="metric-value">2</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative data</div>Metrics shown are example results for this prototype, not output from a trained model.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script>
+  const D = DSData;
+  document.getElementById('kRegistered').textContent = D.modelRegistry.length;
+  document.getElementById('kActive').textContent = D.experimentGroups.filter(g=>g.status==='running').length;
+  const best = Math.max(...D.experimentGroups.map(g => D.groupStats(g).mean));
+  document.getElementById('kBest').textContent = best.toFixed(3);
+
+  document.getElementById('recentBody').innerHTML = D.experimentGroups.map(g => {
+    const s = D.groupStats(g);
+    return `<tr class="clickable" onclick="location.href='model-comparison.html'">
+      <td class="font-medium font-mono">${g.name}</td><td>${D.architectures[g.architecture].name}</td><td class="font-mono">${g.datasetVersion}</td>
+      <td class="font-mono">${g.status==='running' ? '—' : s.mean.toFixed(3)+' ± '+s.std.toFixed(3)}</td>
+      <td><span class="badge ${g.status==='completed'?'badge-success':'badge-info'}">${g.status}</span></td></tr>`;
+  }).join('');
+
+  const archCounts = {};
+  D.experimentGroups.forEach(g => archCounts[g.architecture] = (archCounts[g.architecture]||0)+1);
+  QSCCharts.doughnut(document.getElementById('archDonut'), ['GraphSAGE','GAT','GCN'], [archCounts.sage||0, archCounts.gat||0, archCounts.gcn||0], ['#2f71b0','#5a4fc4','#c17a3b']);
+
+  const byArch = { sage: [], gat: [], gcn: [] };
+  D.experimentGroups.forEach(g => byArch[g.architecture].push(D.groupStats(g).mean));
+  QSCCharts.bar(document.getElementById('prAucBar'), ['GraphSAGE','GAT','GCN'], [Math.max(...byArch.sage,0), Math.max(...byArch.gat,0), Math.max(...byArch.gcn,0)], {color:['#2f71b0','#5a4fc4','#c17a3b']});
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quantum Overview — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item active" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Quantum Overview</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Quantum Overview</h1>
+            <p class="page-subtitle">Status of quantum circuit experimentation for the QGNN supplier-risk model.</p></div>
+          <div class="page-header-actions"><a class="btn" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>New from embeddings</a><a class="btn btn-primary" href="circuit-designer.html"><i data-lucide="box-select"></i>Open Circuit Designer</a></div>
+        </div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Registered circuits</div><div class="stat-value" id="kCircuits">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="activity"></i>Active jobs</div><div class="stat-value">1</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="trophy"></i>Best PR-AUC</div><div class="stat-value" id="kBest">—</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="octagon-x"></i>Failed executions (7d)</div><div class="stat-value">1</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="cpu"></i>GPU utilization</div><div class="stat-value">68%</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel col-span-2">
+            <div class="panel-header"><div class="section-title">Recent experiments</div><a class="btn btn-sm btn-ghost" href="experiment-comparison.html">Compare all <i data-lucide="arrow-right"></i></a></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Experiment</th><th>Framework</th><th>Qubits</th><th>Depth</th><th>PR-AUC</th><th>Status</th></tr></thead>
+                <tbody id="recentBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Framework distribution</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="frameworkDonut"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Backend availability</div></div>
+            <div class="panel-body-flush" id="backendList"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">PR-AUC by backend type</div></div>
+            <div class="panel-body" style="height:200px;"><canvas id="backendBar"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">This week</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label"><i data-lucide="play"></i>Circuits executed</span><span class="metric-value">47</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Avg. simulation time</span><span class="metric-value">1.9 s</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="send"></i>Embeddings consumed</span><span class="metric-value">2</span></div>
+              <div class="metric-row"><span class="metric-label"><i data-lucide="triangle-alert"></i>Noise-model runs</span><span class="metric-value">9</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative data</div>Metrics and experiment rows on this page are mock values for prototyping purposes and are not produced by a real quantum backend.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/qe-data.js"></script>
+<script>
+  const D = QEData;
+  document.getElementById('kCircuits').textContent = D.circuitVersions.length;
+  document.getElementById('kBest').textContent = Math.max(...D.experiments.map(e=>e.prauc)).toFixed(3);
+
+  document.getElementById('recentBody').innerHTML = D.experiments.map(e => `
+    <tr class="clickable" onclick="location.href='experiment-comparison.html'">
+      <td class="font-medium font-mono">${e.id}</td><td>${D.frameworks.find(f=>f.key===e.framework).name}</td><td class="font-mono">${e.qubits}</td>
+      <td class="font-mono">${e.depth}</td><td class="font-mono">${e.prauc.toFixed(3)}</td>
+      <td><span class="badge badge-success">${e.status}</span></td></tr>`).join('');
+
+  const fwCounts = {};
+  D.experiments.forEach(e => fwCounts[e.framework] = (fwCounts[e.framework]||0)+1);
+  QSCCharts.doughnut(document.getElementById('frameworkDonut'), D.frameworks.map(f=>f.name), D.frameworks.map(f=>fwCounts[f.key]||0), ['#2f71b0','#5a4fc4','#c17a3b']);
+
+  document.getElementById('backendList').innerHTML = D.backends.map(b => `
+    <div class="metric-row"><span class="metric-label"><i data-lucide="${b.type==='hardware'?'server-cog':'cpu'}"></i>${b.name}</span>
+    <span class="badge ${b.status==='available'?'badge-success':'badge-neutral'}">${b.status}</span></div>`).join('');
+
+  const byBackend = {};
+  D.experiments.forEach(e => { (byBackend[e.backend] = byBackend[e.backend]||[]).push(e.prauc); });
+  const backendLabels = Object.keys(byBackend).map(k => D.backends.find(b=>b.key===k)?.name || k);
+  QSCCharts.bar(document.getElementById('backendBar'), backendLabels, Object.values(byBackend).map(arr=>arr.reduce((a,b)=>a+b,0)/arr.length), { color: QSCCharts.palette.accent });
+
+  window.lucide.createIcons();
+</script>
+</body>
+</html>

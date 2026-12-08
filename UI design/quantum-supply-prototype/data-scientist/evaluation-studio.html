@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Evaluation Studio — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .cm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-width: 320px; }
+  .cm-cell { border-radius: var(--radius-sm); padding: var(--space-4); text-align: center; }
+  .cm-cell .cm-val { font-size: 22px; font-weight: 700; font-family: var(--font-mono); }
+  .cm-cell .cm-label { font-size: 11px; color: var(--text-secondary); margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item active" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Evaluation Studio</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Evaluation Studio</h1>
+            <p class="page-subtitle">sage-3l-h128-v12 — evaluated on the held-out test split (15%, 401 nodes). Class imbalance-aware: PR-AUC is primary.</p></div>
+        </div>
+
+        <div class="grid grid-cols-5" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="target"></i>PR-AUC</div><div class="stat-value">0.812</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="activity"></i>ROC-AUC</div><div class="stat-value">0.934</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="crosshair"></i>Precision</div><div class="stat-value" id="kPrec">0.764</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="locate-fixed"></i>Recall</div><div class="stat-value" id="kRec">0.701</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="scale"></i>F1-score</div><div class="stat-value" id="kF1">0.731</div></div>
+        </div>
+
+        <div class="tabs" data-tabs id="evalTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabCurves"><i data-lucide="chart-line"></i>Metrics &amp; Curves</div>
+          <div class="tab" data-tab-target="tabThresh"><i data-lucide="sliders-horizontal"></i>Threshold &amp; Calibration</div>
+          <div class="tab" data-tab-target="tabError"><i data-lucide="search-x"></i>Error Analysis</div>
+        </div>
+
+        <div data-tab-panel="tabCurves">
+          <div class="grid grid-cols-3">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Confusion matrix</div></div>
+              <div class="panel-body">
+                <div class="cm-grid">
+                  <div class="cm-cell" style="background:var(--status-success-bg);"><div class="cm-val">338</div><div class="cm-label">True Negative</div></div>
+                  <div class="cm-cell" style="background:var(--status-danger-bg);"><div class="cm-val">16</div><div class="cm-label">False Positive</div></div>
+                  <div class="cm-cell" style="background:var(--status-danger-bg);"><div class="cm-val">14</div><div class="cm-label">False Negative</div></div>
+                  <div class="cm-cell" style="background:var(--status-success-bg);"><div class="cm-val">33</div><div class="cm-label">True Positive</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Precision–Recall curve</div></div>
+              <div class="panel-body" style="height:220px;"><canvas id="prChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">ROC curve</div></div>
+              <div class="panel-body" style="height:220px;"><canvas id="rocChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabThresh" hidden>
+          <div class="grid" style="grid-template-columns: 300px 1fr; gap:var(--space-4);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Classification threshold</div></div>
+              <div class="panel-body">
+                <div class="field"><label class="field-label">Threshold — <span class="slider-value" id="threshLbl">0.50</span></label><input type="range" id="threshSlider" min="5" max="95" value="50"></div>
+                <div class="cm-grid" style="margin-top:var(--space-4);max-width:none;">
+                  <div class="cm-cell" style="background:var(--status-success-bg);"><div class="cm-val" id="tnVal">—</div><div class="cm-label">TN</div></div>
+                  <div class="cm-cell" style="background:var(--status-danger-bg);"><div class="cm-val" id="fpVal">—</div><div class="cm-label">FP</div></div>
+                  <div class="cm-cell" style="background:var(--status-danger-bg);"><div class="cm-val" id="fnVal">—</div><div class="cm-label">FN</div></div>
+                  <div class="cm-cell" style="background:var(--status-success-bg);"><div class="cm-val" id="tpVal">—</div><div class="cm-label">TP</div></div>
+                </div>
+                <div class="metric-row"><span class="metric-label">Precision</span><span class="metric-value" id="threshPrec">—</span></div>
+                <div class="metric-row"><span class="metric-label">Recall</span><span class="metric-value" id="threshRec">—</span></div>
+                <div class="metric-row"><span class="metric-label">F1</span><span class="metric-value" id="threshF1">—</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Calibration curve</div></div>
+              <div class="panel-body" style="height:280px;"><canvas id="calChart"></canvas></div>
+              <div class="panel-body" style="padding-top:0;"><p class="text-xs text-tertiary">A well-calibrated model's points sit close to the diagonal — this model is slightly overconfident in the high-probability bins.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabError" hidden>
+          <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">False positives (top 6 by confidence)</div></div>
+              <div class="panel-body-flush"><table class="table"><thead><tr><th>Node</th><th>Tier</th><th>Score</th><th>True label</th></tr></thead><tbody id="fpBody"></tbody></table></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">False negatives (top 6 by confidence)</div></div>
+              <div class="panel-body-flush"><table class="table"><thead><tr><th>Node</th><th>Tier</th><th>Score</th><th>True label</th></tr></thead><tbody id="fnBody"></tbody></table></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Error rate by supplier tier</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="errByTierChart"></canvas></div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script>
+  const rec = Array.from({length:11}, (_,i)=>i/10);
+  const prec = rec.map(r => +(0.95 - 0.5*r*r).toFixed(3));
+  QSCCharts.line(document.getElementById('prChart'), rec, [{label:'Precision', data: prec, color: QSCCharts.palette.accent, fill:true}], { options:{ scales:{ x:{title:{display:true,text:'Recall'}}, y:{title:{display:true,text:'Precision'}} } } });
+  const fpr = Array.from({length:11}, (_,i)=>i/10);
+  const tpr = fpr.map(f => +(Math.sqrt(f) * 0.9 + f*0.1).toFixed(3));
+  QSCCharts.line(document.getElementById('rocChart'), fpr, [
+    {label:'Model', data: tpr, color: QSCCharts.palette.accent, fill:true},
+    {label:'Random', data: fpr, color: QSCCharts.palette.neutral},
+  ], { options:{ scales:{ x:{title:{display:true,text:'False Positive Rate'}}, y:{title:{display:true,text:'True Positive Rate'}} } } });
+
+  // ---- Mock per-sample scores for threshold interactivity ----
+  const seed = QSCCharts.mulberry32(77);
+  const N = 401, posRate = 0.117;
+  const samples = Array.from({length:N}, (_,i) => {
+    const label = seed() < posRate ? 1 : 0;
+    const base = label ? 0.72 : 0.22;
+    const score = Math.max(0, Math.min(1, base + (seed()-0.5)*0.5));
+    return { id: 'N'+(2000+i), tier: ['Supplier','Manufacturer','Distributor','Retailer'][i%4], label, score: +score.toFixed(3) };
+  });
+
+  function computeAt(threshold) {
+    let tp=0,fp=0,tn=0,fn=0;
+    samples.forEach(s => {
+      const pred = s.score >= threshold ? 1 : 0;
+      if (pred===1 && s.label===1) tp++; else if (pred===1 && s.label===0) fp++;
+      else if (pred===0 && s.label===0) tn++; else fn++;
+    });
+    const precision = tp/(tp+fp||1), recall = tp/(tp+fn||1), f1 = 2*precision*recall/((precision+recall)||1);
+    return { tp,fp,tn,fn,precision,recall,f1 };
+  }
+  function updateThreshold(t) {
+    const r = computeAt(t);
+    document.getElementById('threshLbl').textContent = t.toFixed(2);
+    document.getElementById('tnVal').textContent = r.tn; document.getElementById('fpVal').textContent = r.fp;
+    document.getElementById('fnVal').textContent = r.fn; document.getElementById('tpVal').textContent = r.tp;
+    document.getElementById('threshPrec').textContent = r.precision.toFixed(3);
+    document.getElementById('threshRec').textContent = r.recall.toFixed(3);
+    document.getElementById('threshF1').textContent = r.f1.toFixed(3);
+  }
+  document.getElementById('threshSlider').addEventListener('input', (e) => updateThreshold(+e.target.value/100));
+  updateThreshold(0.5);
+
+  // ---- Calibration curve ----
+  const bins = Array.from({length:10}, (_,i)=>i);
+  const calX = [], calY = [];
+  bins.forEach((b) => {
+    const lo=b/10, hi=(b+1)/10;
+    const inBin = samples.filter(s=>s.score>=lo && s.score<hi);
+    if (!inBin.length) return;
+    calX.push(+((lo+hi)/2).toFixed(2));
+    calY.push(+(inBin.filter(s=>s.label===1).length/inBin.length).toFixed(3));
+  });
+  QSCCharts.line(document.getElementById('calChart'), calX, [
+    { label:'Observed', data: calY, color: QSCCharts.palette.accent },
+    { label:'Perfectly calibrated', data: calX, color: QSCCharts.palette.neutral },
+  ], { options:{ scales:{ x:{title:{display:true,text:'Predicted probability (bin center)'}}, y:{title:{display:true,text:'Observed positive rate'}} } } });
+
+  // ---- Error analysis ----
+  const fps = samples.filter(s=>s.label===0).sort((a,b)=>b.score-a.score).slice(0,6);
+  const fns = samples.filter(s=>s.label===1).sort((a,b)=>a.score-b.score).slice(0,6);
+  document.getElementById('fpBody').innerHTML = fps.map(s=>`<tr><td class="font-mono">${s.id}</td><td>${s.tier}</td><td class="font-mono">${s.score}</td><td><span class="badge badge-success">0</span></td></tr>`).join('');
+  document.getElementById('fnBody').innerHTML = fns.map(s=>`<tr><td class="font-mono">${s.id}</td><td>${s.tier}</td><td class="font-mono">${s.score}</td><td><span class="badge badge-danger">1</span></td></tr>`).join('');
+
+  const tiers = ['Supplier','Manufacturer','Distributor','Retailer'];
+  const errByTier = tiers.map(t => {
+    const sub = samples.filter(s=>s.tier===t);
+    const errs = sub.filter(s=>(s.score>=0.5?1:0) !== s.label).length;
+    return +(errs/sub.length*100).toFixed(1);
+  });
+  QSCCharts.bar(document.getElementById('errByTierChart'), tiers, errByTier, { color: QSCCharts.palette.danger });
+</script>
+</body>
+</html>

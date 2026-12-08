@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Experiment Manager — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .log-console { background: var(--n-900); color: #d8d3cb; border-radius: var(--radius-md); padding: var(--space-4); font-family: var(--font-mono); font-size: 12px; line-height: 1.8; height: 220px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item active" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">Experiment Manager</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Experiment Manager</h1>
+            <p class="page-subtitle">Create, queue, monitor and reproduce training experiments.</p></div>
+        </div>
+
+        <div class="tabs" data-tabs id="emTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabNew"><i data-lucide="plus"></i>New Experiment</div>
+          <div class="tab" data-tab-target="tabQueue"><i data-lucide="list"></i>Queue &amp; History</div>
+          <div class="tab" data-tab-target="tabLogs"><i data-lucide="terminal"></i>Execution Logs</div>
+        </div>
+
+        <!-- ===== New Experiment ===== -->
+        <div data-tab-panel="tabNew">
+          <div class="grid grid-cols-3">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Data &amp; architecture</div></div>
+              <div class="panel-body stack" style="gap:var(--space-4);">
+                <div class="field"><label class="field-label">Dataset version</label><select class="select"><option selected>SupplierRisk-QGNN v1.4</option><option>v1.3</option><option>v1.2</option></select></div>
+                <div class="field"><label class="field-label">Architecture</label><select class="select" id="archSel"><option selected>GraphSAGE</option><option>GAT</option><option>GCN</option></select></div>
+                <div class="field"><label class="field-label">Hidden dimensions</label><select class="select"><option>64</option><option selected>128</option><option>256</option></select></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Number of layers</label>
+                  <div class="stepper" data-stepper data-min="1" data-max="6" data-value="3" data-step="1"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Training</div></div>
+              <div class="panel-body stack" style="gap:var(--space-4);">
+                <div class="field"><label class="field-label">Learning rate</label><select class="select"><option>1e-2</option><option selected>1e-3</option><option>5e-4</option></select></div>
+                <div class="field"><label class="field-label">Batch size</label><select class="select"><option>32</option><option selected>64</option><option>128</option></select></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Epochs</label>
+                  <div class="stepper" data-stepper data-min="10" data-max="500" data-value="100" data-step="10"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+                <div class="field"><label class="field-label">Scheduling</label><select class="select"><option selected>Run immediately</option><option>Queue after current run</option><option>Schedule for off-peak hours</option></select></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Reproducibility</div></div>
+              <div class="panel-body stack" style="gap:var(--space-4);">
+                <div class="field"><label class="field-label">Random seed</label><input class="input font-mono" type="number" value="42"></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Run multiple seeds</label><label class="toggle"><input type="checkbox" id="multiSeedChk" checked><span class="track"></span></label></div>
+                <div class="field" id="seedCountRow"><label class="field-label">Number of seeds</label><select class="select"><option>3</option><option selected>5</option><option>10</option></select></div>
+                <div class="callout"><i data-lucide="info"></i><div>Multiple seeds enable Statistical Analysis to report confidence intervals, not just a point estimate.</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:var(--space-5);gap:var(--space-2);">
+            <button class="btn" id="saveTemplateBtn"><i data-lucide="save"></i>Save as template</button>
+            <button class="btn btn-primary" id="launchBtn"><i data-lucide="play"></i>Launch experiment</button>
+          </div>
+        </div>
+
+        <!-- ===== Queue & History ===== -->
+        <div data-tab-panel="tabQueue" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Experiments</div></div>
+            <div class="panel-body-flush">
+              <table class="table" id="expTable">
+                <thead><tr><th></th><th>Experiment</th><th>Architecture</th><th>Dataset</th><th>Seeds</th><th>Status</th><th></th></tr></thead>
+                <tbody id="expBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel" id="comparePanel" style="margin-top:var(--space-5);display:none;">
+            <div class="panel-header"><div class="section-title">Configuration comparison</div></div>
+            <div class="panel-body-flush"><table class="table" id="compareTable"></table></div>
+          </div>
+        </div>
+
+        <!-- ===== Logs ===== -->
+        <div data-tab-panel="tabLogs" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Execution log — <span id="logExpName">—</span></div></div>
+            <div class="panel-body"><div class="log-console" id="logConsole"></div></div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script>
+  const D = DSData;
+  document.getElementById('multiSeedChk').addEventListener('change', (e) => { document.getElementById('seedCountRow').style.display = e.target.checked ? 'flex' : 'none'; });
+
+  let selectedForCompare = [];
+  function renderExpTable() {
+    document.getElementById('expBody').innerHTML = D.experimentGroups.map((g,i) => `
+      <tr data-i="${i}">
+        <td><input type="checkbox" class="checkbox cmp-chk" data-i="${i}"></td>
+        <td class="font-mono font-medium">${g.name}</td><td>${D.architectures[g.architecture].name}</td><td class="font-mono">${g.datasetVersion}</td>
+        <td>${g.seeds.length}</td>
+        <td><span class="badge ${g.status==='completed'?'badge-success':'badge-info'}">${g.status}</span></td>
+        <td><div class="row gap-2">
+          <button class="btn btn-sm logs-btn" data-i="${i}"><i data-lucide="terminal"></i>Logs</button>
+          <button class="btn btn-sm reproduce-btn" data-i="${i}"><i data-lucide="repeat"></i>Reproduce</button>
+          ${g.status==='running' ? `<button class="btn btn-sm btn-ghost cancel-btn" data-i="${i}"><i data-lucide="x"></i>Cancel</button>` : ''}
+        </div></td></tr>`).join('');
+    window.lucide.createIcons();
+  }
+  renderExpTable();
+
+  document.getElementById('expBody').addEventListener('click', (e) => {
+    const logsBtn = e.target.closest('.logs-btn');
+    const reproBtn = e.target.closest('.reproduce-btn');
+    const cancelBtn = e.target.closest('.cancel-btn');
+    if (logsBtn) { showLogs(parseInt(logsBtn.getAttribute('data-i'),10)); document.querySelector('[data-tab-target="tabLogs"]').click(); }
+    if (reproBtn) {
+      document.querySelector('[data-tab-target="tabNew"]').click();
+    }
+    if (cancelBtn) {
+      const row = cancelBtn.closest('tr');
+      row.querySelector('td:nth-last-child(1) .cancel-btn')?.remove();
+      row.querySelectorAll('.badge')[0].outerHTML = '<span class="badge badge-neutral">Cancelled</span>';
+    }
+  });
+
+  function showLogs(i) {
+    const g = D.experimentGroups[i];
+    document.getElementById('logExpName').textContent = g.name;
+    const lines = [
+      `Loading dataset ${g.datasetVersion}…`,
+      `Building ${D.architectures[g.architecture].name} (${JSON.stringify(g.hyperparams)})`,
+      `Seeds: ${g.seeds.map(s=>s.seed).join(', ')}`,
+      g.status === 'running' ? 'Training seed 3/3 — epoch 64/100…' : `Completed ${g.seeds.length} seed runs.`,
+      g.status === 'running' ? null : `Mean PR-AUC: ${D.groupStats(g).mean.toFixed(3)} ± ${D.groupStats(g).std.toFixed(3)}`,
+    ].filter(Boolean);
+    document.getElementById('logConsole').innerHTML = lines.map((l,idx) => `<div><span style="color:#948c7e;margin-right:8px;">12:4${idx}:0${idx} PM</span>${l}</div>`).join('');
+  }
+  showLogs(0);
+
+  document.getElementById('launchBtn').addEventListener('click', function () {
+    const original = this.innerHTML;
+    this.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Launching…';
+    window.lucide.createIcons();
+    setTimeout(() => {
+      this.innerHTML = '<i data-lucide="check-circle-2"></i>Launched';
+      window.lucide.createIcons();
+      document.querySelector('[data-tab-target="tabQueue"]').click();
+      setTimeout(() => { this.innerHTML = original; window.lucide.createIcons(); }, 1500);
+    }, 700);
+  });
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+</body>
+</html>

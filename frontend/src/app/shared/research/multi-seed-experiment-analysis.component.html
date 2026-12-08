@@ -1,0 +1,145 @@
+<div class="page-header" style="margin-top:var(--space-6);">
+  <div><h1 class="page-title">Multi-Seed Experiment Analysis</h1>
+    <p class="page-subtitle">30-seed comparison across real historical GNN vs. QGNN research artifacts (experiments/) — showing all 5 metrics at once.</p></div>
+</div>
+
+@if (researchError()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ researchError() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:160px;">
+        <label class="field-label">Seed distribution: architecture</label>
+        <select class="select" [(ngModel)]="selectedDistributionArch" (ngModelChange)="onDistributionArchChange()">
+          @for (a of architectures; track a) { <option [value]="a">{{ architectureLabels[a] }}</option> }
+        </select>
+      </div>
+      <div class="field" style="align-self:flex-end;">
+        <button class="btn btn-secondary" (click)="exportSummaryCsv()">Export summary CSV</button>
+      </div>
+      <div class="field" style="align-self:flex-end;">
+        <button class="btn btn-secondary" (click)="exportSummaryJson()">Export summary JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">30-seed coverage matrix</div></div>
+  <div class="panel-body-flush">
+    <table class="table">
+      <thead><tr><th>Architecture</th>@for (c of configurations; track c) { <th>{{ configurationLabels[c] }}</th> }</tr></thead>
+      <tbody>
+        @for (a of architectures; track a) {
+          <tr>
+            <td>{{ architectureLabels[a] }}</td>
+            @for (c of configurations; track c) {
+              <td>
+                @switch (coverageStatusFor(a, c)) {
+                  @case ('complete_30_seed') { <span class="badge badge-success">complete (n=30)</span> }
+                  @case ('partial') { <span class="badge badge-warning">partial</span> }
+                  @default { <span class="badge badge-danger">missing</span> }
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="text-xs text-tertiary" style="padding:var(--space-3);">"Quantum (tanh encoding)" reflects run_qgnn_v4_experiment.py's actual default encoding_type ("tanh"), not a literal PennyLane angle embedding — labeled this way per audit finding on 2026-12-07.</p>
+  </div>
+</div>
+
+@for (metric of metrics; track metric) {
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Mean {{ metricLabels[metric] }} by architecture × configuration"
+      subtitle="Error whiskers show ± 1 std dev across real per-seed results — hover a bar for n / min / max / 95% CI"
+      [options]="multiSeedBarOption(metric)"
+      [height]="360"
+    ></app-chart-card>
+  </div>
+}
+
+@for (metric of metrics; track metric) {
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Seed distribution — {{ architectureLabels[selectedDistributionArch] }} ({{ metricLabels[metric] }})"
+      subtitle="Box plot of real per-seed {{ metricLabels[metric] }} values across all 4 configurations"
+      [options]="distributionBoxplotOption(metric)"
+      [height]="320"
+    ></app-chart-card>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Experiment stability analysis (PR-AUC)</div></div>
+  <div class="panel-body-flush">
+    <table class="table">
+      <thead><tr><th>Architecture</th><th>Configuration</th><th>Std dev</th><th>Coefficient of variation</th><th>Best seed value</th><th>Worst seed value</th></tr></thead>
+      <tbody>
+        @for (row of stabilityRows(); track row.architecture + row.configuration) {
+          <tr>
+            <td>{{ architectureLabels[row.architecture] }}</td>
+            <td>{{ configurationLabels[row.configuration] }}</td>
+            <td class="font-mono">{{ row.std | number:'1.3-3' }}</td>
+            <td class="font-mono">{{ row.cv | number:'1.3-3' }}</td>
+            <td class="font-mono">{{ row.bestSeedValue | number:'1.3-3' }}</td>
+            <td class="font-mono">{{ row.worstSeedValue | number:'1.3-3' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="text-xs text-tertiary" style="padding:var(--space-3);">Lower std/CV means more consistent across seeds — it does not by itself mean better overall performance; compare against the mean above. Kept to PR-AUC only, since combining metrics with different meanings into one score would be arbitrary.</p>
+  </div>
+</div>
+
+@if (significanceHeatmapOption(); as heatmapOpt) {
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Significance matrix — Holm-adjusted p-values"
+      subtitle="Darker = smaller adjusted p-value (more significant). Capped at p=0.1 for contrast."
+      [options]="heatmapOpt"
+      [height]="420"
+    ></app-chart-card>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header">
+    <div class="section-title">Statistical significance (Holm / Bonferroni corrected)</div>
+    <button class="btn btn-secondary" (click)="exportSignificanceCsv()">Export CSV</button>
+  </div>
+  <div class="panel-body-flush">
+    @if (significanceTable() && significanceTable()!.rows.length) {
+      <table class="table">
+        <thead><tr><th>Comparison</th><th>Metric</th><th>n</th><th>Pairing</th><th>Mean diff</th><th>Raw p (t-test)</th><th>Holm-adjusted p</th><th>Significant (α=0.05)</th></tr></thead>
+        <tbody>
+          @for (row of significanceTable()!.rows; track row.comparison) {
+            <tr>
+              <td>{{ row.comparison }}</td>
+              <td>{{ row.metric }}</td>
+              <td class="font-mono">{{ row.n }}</td>
+              <td>{{ row.pairing }}</td>
+              <td class="font-mono">{{ row.mean_diff_b_minus_a }}</td>
+              <td class="font-mono">{{ row.raw_p_ttest }}</td>
+              <td class="font-mono">{{ row.holm_adjusted_p_ttest }}</td>
+              <td>
+                @if (+row.holm_adjusted_p_ttest! < 0.05) { <span class="badge badge-success">yes</span> }
+                @else { <span class="badge badge-neutral">no</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="text-xs text-tertiary" style="padding:var(--space-3);">Reusing the research's own pre-computed {{ significanceTable()!.source }} — paired t-test / Wilcoxon only where seeds are genuinely matched, Holm-corrected for multiple comparisons. Significance here does not by itself prove practical importance.</p>
+    } @else {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No significance results found on disk.</p>
+    }
+  </div>
+</div>

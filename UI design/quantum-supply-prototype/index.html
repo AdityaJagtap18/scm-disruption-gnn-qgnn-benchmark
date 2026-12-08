@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quantum Supply Chain Intelligence — Workspace Selector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/design-system.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  body { background: var(--surface-page); }
+  .entry-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--space-5) var(--space-8);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface-shell);
+  }
+  .entry-hero { padding: var(--space-12) var(--space-8) var(--space-8); max-width: 920px; }
+  .entry-hero .eyebrow { margin-bottom: var(--space-3); }
+  .entry-hero h1 { font-size: 38px; letter-spacing: -0.02em; line-height: 1.15; color: var(--n-900); }
+  .entry-hero p { margin-top: var(--space-4); font-size: var(--text-lg); color: var(--text-secondary); max-width: 680px; line-height: var(--leading-relaxed); }
+  .entry-body { padding: 0 var(--space-8) var(--space-16); }
+  .persona-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); max-width: 1120px; }
+  .persona-card {
+    background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4);
+    transition: border-color var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard);
+    text-decoration: none; color: inherit;
+  }
+  .persona-card:hover { border-color: var(--accent-300); box-shadow: var(--shadow-md); transform: translateY(-2px); text-decoration: none; }
+  .persona-card .pc-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+  }
+  .persona-card .pc-icon svg { width: 22px; height: 22px; }
+  .pc-icon.eng { background: var(--accent-50); color: var(--accent-600); }
+  .pc-icon.sci { background: #eef2fc; color: #3f4fa8; }
+  .pc-icon.qeng { background: #f1eefc; color: #5a4fc4; }
+  .pc-icon.sme { background: #eef6f0; color: #1e7a46; }
+  .persona-card h3 { font-size: var(--text-xl); color: var(--n-900); }
+  .persona-card .pc-desc { font-size: var(--text-sm); color: var(--text-secondary); line-height: var(--leading-relaxed); }
+  .pc-screens { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pc-screens span {
+    font-size: 10.5px; font-weight: 600; color: var(--text-tertiary); background: var(--n-75);
+    padding: 3px 8px; border-radius: var(--radius-full);
+  }
+  .pc-enter { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--accent-600); margin-top: auto; }
+  .pc-enter svg { width: 15px; height: 15px; }
+  .platform-footnote {
+    max-width: 1120px; margin-top: var(--space-10); padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md); border: 1px dashed var(--border-strong); font-size: var(--text-sm); color: var(--text-tertiary);
+  }
+</style>
+</head>
+<body>
+  <header class="entry-header">
+    <div class="shell-brand">
+      <div class="brand-mark"><i data-lucide="atom"></i></div>
+      <div>
+        <div class="brand-name">Quantum Supply Chain<br/>Intelligence</div>
+      </div>
+    </div>
+    <div class="row items-center gap-3">
+      <span class="badge badge-neutral">UI/UX Prototype</span>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+
+  <section class="entry-hero">
+    <div class="eyebrow">Platform entry</div>
+    <h1>One platform, four workspaces for hybrid quantum–classical supply chain intelligence.</h1>
+    <p>Select the workspace that matches your role. Each is tailored to a distinct responsibility — from synthetic
+      data generation to classical GNN research, quantum circuit experimentation, and operational decision support —
+      while sharing one consistent design system and artifact model.</p>
+  </section>
+
+  <section class="entry-body">
+    <div class="persona-grid">
+      <a class="persona-card" href="data-engineer/index.html">
+        <div class="pc-icon eng"><i data-lucide="database"></i></div>
+        <h3>Data Engineer</h3>
+        <p class="pc-desc">Owns the complete data lifecycle: synthetic supply chain generation, graph construction,
+          feature engineering, validation and lineage.</p>
+        <div class="pc-screens">
+          <span>Synthetic Generator</span><span>Graph Studio</span><span>Data Quality</span><span>Lineage</span>
+        </div>
+        <div class="pc-enter">Enter workspace <i data-lucide="arrow-right"></i></div>
+      </a>
+
+      <a class="persona-card" href="data-scientist/index.html">
+        <div class="pc-icon sci"><i data-lucide="flask-conical"></i></div>
+        <h3>Data Scientist</h3>
+        <p class="pc-desc">Classical GNN research workspace — architecture selection, experiment configuration,
+          training diagnostics and statistical comparison.</p>
+        <div class="pc-screens">
+          <span>GraphSAGE / GAT / GCN</span><span>Hyperparameter Search</span><span>Ablation Studies</span>
+        </div>
+        <div class="pc-enter">Enter workspace <i data-lucide="arrow-right"></i></div>
+      </a>
+
+      <a class="persona-card" href="quantum-engineer/index.html">
+        <div class="pc-icon qeng"><i data-lucide="orbit"></i></div>
+        <h3>Quantum Engineer</h3>
+        <p class="pc-desc">Design and inspect quantum circuits for the QGNN — interactive circuit builder, a
+          rotatable 3D Bloch sphere, noise analysis and resource estimation.</p>
+        <div class="pc-screens">
+          <span>Circuit Designer</span><span>Bloch Sphere</span><span>Noise Analysis</span><span>Resource Estimator</span>
+        </div>
+        <div class="pc-enter">Enter workspace <i data-lucide="arrow-right"></i></div>
+      </a>
+
+      <a class="persona-card" href="supply-chain-sme/index.html">
+        <div class="pc-icon sme"><i data-lucide="network"></i></div>
+        <h3>Supply Chain SME</h3>
+        <p class="pc-desc">Operational control tower — supplier risk, network graph, scenario planning and
+          explainable predictions, with technical detail available on demand.</p>
+        <div class="pc-screens">
+          <span>Control Tower</span><span>Supplier Risk</span><span>Scenario Planner</span><span>Action Center</span>
+        </div>
+        <div class="pc-enter">Enter workspace <i data-lucide="arrow-right"></i></div>
+      </a>
+    </div>
+
+    <div class="platform-footnote">
+      This is a static, high-fidelity UI/UX prototype for visual and interaction reference. All data shown across
+      workspaces — supply chain networks, experiment metrics, circuit executions and predictions — is illustrative
+      mock data generated for demonstration and is not the output of a real pipeline, trained model or quantum
+      execution engine.
+    </div>
+  </section>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<div class="page-header">
+  <div><h1 class="page-title">Noise Analysis</h1>
+    <p class="page-subtitle">Noise modeling is not available in this platform yet.</p></div>
+</div>
+
+<div class="callout" style="border-color:var(--status-warning-border, var(--border-default));">
+  <i data-lucide="alert-circle"></i>
+  <div>
+    <div class="callout-title">No noise model or error-mitigation code exists</div>
+    Every circuit on this platform runs on a noiseless classical
+    simulator (PennyLane's <code>default.qubit</code>). No decoherence
+    model, gate-error rates, or error-mitigation technique is
+    implemented anywhere in <code>src/scm_dataset</code> — this isn't an
+    integration gap on top of real capability, it's a genuine absence of
+    the underlying research capability. Fidelity decay curves or noise
+    estimates shown here would have to be fabricated, so none are shown.
+  </div>
+</div>

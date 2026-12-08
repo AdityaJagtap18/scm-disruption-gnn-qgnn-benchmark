@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Circuit Designer — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<style>
+  .cd-grid { display: grid; grid-template-columns: 272px 1fr 360px; gap: var(--space-4); align-items: start; }
+  .stat-chip { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); background: var(--n-75); padding: 4px 10px; border-radius: var(--radius-full); }
+  .stat-chip svg { width: 12px; height: 12px; }
+  .stat-chip-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .gate-legend-row { display: flex; gap: 6px; flex-wrap: wrap; padding: var(--space-3) var(--space-4) 0; }
+  .gate-inspector { margin: var(--space-3) var(--space-4) var(--space-4); }
+  .bloch-gate-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .adv-options { margin-top: var(--space-2); }
+  .adv-options summary { cursor: pointer; font-size: var(--text-xs); font-weight: 600; color: var(--accent-600); list-style: none; display: flex; align-items: center; gap: 4px; }
+  .adv-options summary::-webkit-details-marker { display: none; }
+  .adv-options[open] summary svg { transform: rotate(90deg); }
+  .explain-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+  .explain-step { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-4); background: var(--n-25); }
+  .explain-step .es-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-500); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-2); }
+  .explain-step h4 { font-size: var(--text-sm); margin-bottom: 4px; }
+  .explain-step p { font-size: var(--text-xs); color: var(--text-secondary); line-height: var(--leading-relaxed); }
+  .embed-flow { display: flex; align-items: stretch; gap: var(--space-2); overflow-x: auto; padding-bottom: 4px; }
+  .embed-step { flex: 1; min-width: 160px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3); background: var(--n-0); }
+  .embed-step .es-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); font-weight: 700; }
+  .embed-arrow { display: flex; align-items: center; color: var(--text-tertiary); }
+  @media (max-width: 1180px) { .cd-grid { grid-template-columns: 1fr; } .explain-steps { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand">
+      <div class="brand-mark"><i data-lucide="atom"></i></div>
+      <div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div>
+    </div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div>
+      <span class="ws-label">Quantum Engineer</span>
+      <i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div>
+      <a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary">
+      <a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a>
+    </nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item active" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-project-card">
+          <div class="spc-label">Current Project</div>
+          <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+          <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Circuit Designer</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Circuit Designer</h1>
+            <p class="page-subtitle">Design, configure and inspect the quantum circuit for the SupplierRisk-QGNN model.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn"><i data-lucide="save"></i>Save as Version</button>
+            <button class="btn btn-primary" id="runSimBtn"><i data-lucide="play"></i>Run Simulation</button>
+          </div>
+        </div>
+
+        <div class="tabs" data-tabs id="cdTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabDesign"><i data-lucide="box-select"></i>Circuit Design</div>
+          <div class="tab" data-tab-target="tabEmbedding"><i data-lucide="layers-3"></i>Embedding</div>
+          <div class="tab" data-tab-target="tabExec"><i data-lucide="activity"></i>Execution &amp; Results</div>
+          <div class="tab" data-tab-target="tabOpt"><i data-lucide="wand-2"></i>Optimization</div>
+          <div class="tab" data-tab-target="tabVersions"><i data-lucide="history"></i>Versions</div>
+        </div>
+
+        <!-- ============ TAB: Circuit Design ============ -->
+        <div data-tab-panel="tabDesign">
+          <div class="cd-grid" style="margin-bottom:var(--space-5);">
+
+            <!-- Config column -->
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Circuit Configuration</div></div>
+              <div class="panel-body stack" style="gap:var(--space-4);">
+                <div class="field">
+                  <label class="field-label">Framework</label>
+                  <select class="select" id="selFramework">
+                    <option>PennyLane</option><option>Qiskit</option><option>CUDA-Q</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label">Backend</label>
+                  <select class="select" id="selBackend">
+                    <option>GPU Simulator (CUDA)</option><option>CPU Simulator</option><option>Shot-based Simulator</option><option>Real Quantum Hardware</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label">Ansatz</label>
+                  <select class="select" id="selAnsatz">
+                    <option>Hardware Efficient</option><option>Strongly Entangling</option><option>QAOA-style</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label">Entanglement topology</label>
+                  <select class="select" id="selEntangle">
+                    <option value="ring">Ring</option><option value="linear">Linear</option><option value="all">All-to-all</option>
+                  </select>
+                </div>
+                <div class="row justify-between items-center">
+                  <label class="field-label" style="margin:0;">Qubits</label>
+                  <div class="stepper" id="stepQubits" data-stepper data-min="2" data-max="10" data-value="6" data-step="1">
+                    <button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button>
+                  </div>
+                </div>
+                <div class="row justify-between items-center">
+                  <label class="field-label" style="margin:0;">Variational layers</label>
+                  <div class="stepper" id="stepLayers" data-stepper data-min="1" data-max="3" data-value="2" data-step="1">
+                    <button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">Data encoding</label>
+                  <select class="select" id="selEncoding">
+                    <option value="RY">Angle Encoding (RY)</option><option value="RX">Angle Encoding (RX)</option><option value="RZ">Phase Encoding (RZ)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label">Shots</label>
+                  <select class="select" id="selShots">
+                    <option>1,024</option><option selected>8,192</option><option>10,000</option><option>65,536</option>
+                  </select>
+                </div>
+
+                <details class="adv-options">
+                  <summary><i data-lucide="chevron-right"></i>Advanced options</summary>
+                  <div class="stack" style="gap:var(--space-3); margin-top:var(--space-3);">
+                    <div class="field">
+                      <label class="field-label">Noise model</label>
+                      <select class="select"><option>None (ideal)</option><option>Depolarizing</option><option>Amplitude damping</option><option>Device calibration (IBM)</option></select>
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Parameter initialization</label>
+                      <select class="select"><option>Uniform [0, 2π)</option><option>Normal (μ=0, σ=0.1)</option><option>Zero init</option></select>
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Optimization strategy</label>
+                      <select class="select"><option>Adam (parameter-shift)</option><option>SPSA</option><option>COBYLA</option></select>
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Measurement basis</label>
+                      <select class="select"><option>Computational (Z)</option><option>X basis</option><option>Y basis</option></select>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Circuit column -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="section-title">Quantum Circuit</div>
+                <div class="stat-chip-row">
+                  <span class="stat-chip" id="chipQubits"><i data-lucide="box-select"></i>6 qubits</span>
+                  <span class="stat-chip" id="chipDepth"><i data-lucide="layers"></i>Depth: 5</span>
+                  <span class="stat-chip" id="chipGates"><i data-lucide="grid-3x3"></i>Gates: 0</span>
+                </div>
+              </div>
+              <div class="panel-body-flush">
+                <div class="circuit-canvas-wrap">
+                  <svg class="circuit-svg" id="circuitSvg"></svg>
+                </div>
+                <div class="gate-legend-row">
+                  <span class="text-xs text-tertiary" style="align-self:center;margin-right:4px;">Gate reference:</span>
+                  <button class="gate-chip" data-gate="H">H</button>
+                  <button class="gate-chip" data-gate="X">X</button>
+                  <button class="gate-chip" data-gate="Y">Y</button>
+                  <button class="gate-chip" data-gate="Z">Z</button>
+                  <button class="gate-chip" data-gate="RX">RX</button>
+                  <button class="gate-chip" data-gate="RY">RY</button>
+                  <button class="gate-chip" data-gate="RZ">RZ</button>
+                  <button class="gate-chip" data-gate="CNOT">CNOT</button>
+                  <button class="gate-chip" data-gate="CZ">CZ</button>
+                  <button class="gate-chip" data-gate="SWAP">SWAP</button>
+                  <button class="gate-chip" data-gate="MEASURE">Measure</button>
+                </div>
+                <div class="gate-inspector callout" id="gateInspector" style="display:none;">
+                  <i data-lucide="atom"></i>
+                  <div>
+                    <div class="callout-title" id="giTitle">—</div>
+                    <div id="giDesc" class="text-sm text-secondary"></div>
+                    <div class="font-mono text-xs text-tertiary" id="giMatrix" style="margin-top:4px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloch sphere column -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="section-title">Bloch Sphere (q0)</div>
+                <div class="tooltip-wrap"><i data-lucide="info" style="width:15px;height:15px;color:var(--text-tertiary);"></i>
+                  <span class="tooltip-bubble">Drag to orbit. Shows the single-qubit state after the gates applied below — not the full multi-qubit entangled state.</span>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="bloch-canvas" id="blochCanvas"></div>
+                <div class="bloch-state-box" id="blochState" style="margin-top:var(--space-3);"></div>
+                <div class="bloch-gate-row" style="margin-top:var(--space-3);">
+                  <button class="gate-chip" data-bloch-gate="H">H</button>
+                  <button class="gate-chip" data-bloch-gate="X">X</button>
+                  <button class="gate-chip" data-bloch-gate="Y">Y</button>
+                  <button class="gate-chip" data-bloch-gate="Z">Z</button>
+                  <button class="gate-chip active" data-bloch-gate="RY">RY</button>
+                  <button class="gate-chip" data-bloch-gate="RZ">RZ</button>
+                </div>
+                <div class="field" style="margin-top:var(--space-3);">
+                  <label class="field-label">Rotation (θ) — <span id="thetaLabel">π/4</span></label>
+                  <input type="range" id="thetaSlider" min="0" max="100" value="25">
+                </div>
+                <div class="row gap-2" style="margin-top:var(--space-2);">
+                  <button class="btn btn-sm flex-1" id="blochApply"><i data-lucide="play"></i>Apply gate</button>
+                  <button class="btn btn-sm btn-ghost" id="blochReset"><i data-lucide="rotate-ccw"></i>Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Measurement Results</div></div>
+              <div class="panel-body" style="height:220px;"><canvas id="measureChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Execution Metrics</div></div>
+              <div class="panel-body" id="execMetrics"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Circuit Resources</div></div>
+              <div class="panel-body" id="resMetrics"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">How this circuit works</div>
+              <div class="segmented" id="explainSeg">
+                <button class="active" data-seg-target="opView">Operational View</button>
+                <button data-seg-target="techView">Technical Details</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div data-explain-panel="opView" class="explain-steps">
+                <div class="explain-step"><div class="es-num">1</div><h4>Encode data</h4><p>Converts the GraphSAGE embedding into qubit rotations (RY) — one rotation angle per qubit.</p></div>
+                <div class="explain-step"><div class="es-num">2</div><h4>Create relationships</h4><p>Entangles qubits (CNOT in a ring) so the circuit can represent correlations the classical embedding alone cannot.</p></div>
+                <div class="explain-step"><div class="es-num">3</div><h4>Transform</h4><p>Trainable rotation layers (RZ, RY) learn patterns relevant to supplier disruption risk.</p></div>
+                <div class="explain-step"><div class="es-num">4</div><h4>Measure</h4><p>Converts the final quantum state into classical probabilities used for the prediction.</p></div>
+              </div>
+              <div data-explain-panel="techView" hidden class="stack" style="gap:var(--space-3);">
+                <p class="text-sm text-secondary">The circuit applies <span class="font-mono">U(θ) = L<sub>var</sub> · E<sub>ent</sub> · … · R<sub>y</sub>(x)</span> to the initial state
+                  |0⟩<sup>⊗n</sup>, where <span class="font-mono">R<sub>y</sub>(x)</span> angle-encodes the projected GraphSAGE embedding, and
+                  <span class="font-mono">E<sub>ent</sub></span> is a layer of CNOTs over the selected topology. Trainable layers apply
+                  <span class="font-mono">R<sub>z</sub>(φ)</span> / <span class="font-mono">R<sub>y</sub>(λ)</span> with parameters optimized via the parameter-shift rule.
+                  Measurement in the computational basis yields a bitstring distribution; the probability of specific outcomes is mapped to a risk score.</p>
+                <p class="text-sm text-secondary">Expressibility and entangling capability scale with circuit depth and topology — <span class="font-mono">all-to-all</span> entanglement
+                  maximizes correlations captured per layer at the cost of additional two-qubit gates and noise sensitivity on real hardware.</p>
+              </div>
+              <div class="callout" style="margin-top:var(--space-4);">
+                <i data-lucide="briefcase"></i>
+                <div><div class="callout-title">In supply chain terms</div>This circuit helps the QGNN reason about interconnected suppliers,
+                  disruptions and how risk propagates across the network — the same role the classical GraphSAGE baseline plays, computed instead on a quantum state.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ TAB: Embedding ============ -->
+        <div data-tab-panel="tabEmbedding" hidden>
+          <div class="panel" style="margin-bottom:var(--space-5);">
+            <div class="panel-header">
+              <div class="section-title">GraphSAGE embedding → quantum input</div>
+              <a class="btn btn-sm" href="embedding-studio.html">Open full Embedding Studio <i data-lucide="arrow-right"></i></a>
+            </div>
+            <div class="panel-body">
+              <div class="embed-flow">
+                <div class="embed-step"><div class="es-tag">Step 1</div><div class="font-semibold text-sm" style="margin:4px 0;">128-dim embedding</div><p class="text-xs text-secondary">Raw GraphSAGE node representation for the selected supplier.</p></div>
+                <div class="embed-arrow"><i data-lucide="arrow-right"></i></div>
+                <div class="embed-step"><div class="es-tag">Step 2</div><div class="font-semibold text-sm" style="margin:4px 0;">PCA projection → n qubits</div><p class="text-xs text-secondary">Dimensionality reduction to match the qubit count (6–10 features).</p></div>
+                <div class="embed-arrow"><i data-lucide="arrow-right"></i></div>
+                <div class="embed-step"><div class="es-tag">Step 3</div><div class="font-semibold text-sm" style="margin:4px 0;">Min–max normalization</div><p class="text-xs text-secondary">Rescale projected features to [0, π] so they map to valid rotation angles.</p></div>
+                <div class="embed-arrow"><i data-lucide="arrow-right"></i></div>
+                <div class="embed-step"><div class="es-tag">Step 4</div><div class="font-semibold text-sm" style="margin:4px 0;">Angle encoding (RY)</div><p class="text-xs text-secondary">Each normalized feature becomes an RY rotation angle on one qubit.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Projected feature values (this supplier)</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="embedBar"></canvas></div>
+          </div>
+        </div>
+
+        <!-- ============ TAB: Execution & Results ============ -->
+        <div data-tab-panel="tabExec" hidden>
+          <div class="panel" style="margin-bottom:var(--space-5);">
+            <div class="panel-header">
+              <div class="section-title">Measurement distribution — full shot set</div>
+              <a class="btn btn-sm" href="execution-manager.html">Open Execution Manager <i data-lucide="arrow-right"></i></a>
+            </div>
+            <div class="panel-body" style="height:260px;"><canvas id="measureChartBig"></canvas></div>
+          </div>
+          <div class="panel" style="margin-bottom:var(--space-5);">
+            <div class="panel-header"><div class="section-title">Per-qubit reduced state</div></div>
+            <div class="panel-body" id="reducedStatesWrap"></div>
+            <div class="panel-body" style="padding-top:0;"><p class="text-xs text-tertiary">For an entangled multi-qubit circuit, no single Bloch sphere can represent the joint state — these bars show each qubit's own marginal P(1), derived from the measurement distribution, not a per-qubit pure-state claim.</p></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Recent executions of this circuit</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Run</th><th>Backend</th><th>Shots</th><th>Sim. time</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-mono">run_0091</td><td>GPU Simulator</td><td>8,192</td><td>0.82s</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr><td class="font-mono">run_0090</td><td>CPU Simulator</td><td>8,192</td><td>4.17s</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr><td class="font-mono">run_0089</td><td>Shot-based Sim.</td><td>65,536</td><td>11.3s</td><td><span class="badge badge-success">Completed</span></td></tr>
+                  <tr><td class="font-mono">run_0088</td><td>GPU Simulator</td><td>1,024</td><td>0.31s</td><td><span class="badge badge-danger">Failed — OOM</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ TAB: Optimization ============ -->
+        <div data-tab-panel="tabOpt" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">Optimization opportunities</div>
+              <a class="btn btn-sm btn-primary" href="circuit-optimization.html">Open Circuit Optimization <i data-lucide="arrow-right"></i></a>
+            </div>
+            <div class="panel-body">
+              <div class="grid grid-cols-2">
+                <div class="stat-card">
+                  <div class="stat-label"><i data-lucide="minus-circle"></i>Redundant gate pairs found</div>
+                  <div class="stat-value">3</div>
+                  <div class="stat-delta up"><i data-lucide="arrow-down"></i>−6 gates if cancelled</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label"><i data-lucide="layers"></i>Depth after transpilation</div>
+                  <div class="stat-value">19 <span class="text-tertiary" style="font-size:13px;">from 24</span></div>
+                  <div class="stat-delta up"><i data-lucide="arrow-down"></i>21% shallower</div>
+                </div>
+              </div>
+              <p class="text-sm text-secondary" style="margin-top:var(--space-4);">Gate cancellation and commutation-based transpilation can reduce this circuit's
+                depth before execution on noisy hardware. See Circuit Optimization for a before/after comparison and transpiler settings.</p>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabVersions" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Circuit versions</div><button class="btn btn-sm btn-primary" id="saveVersionBtn"><i data-lucide="save"></i>Save current as new version</button></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Version</th><th>Qubits</th><th>Depth</th><th>Entanglement</th><th>Encoding</th><th>Created</th><th>Note</th><th></th></tr></thead>
+                <tbody id="versionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/quantum-visualization.js"></script>
+<script src="../assets/js/qe-data.js"></script>
+<script src="../assets/js/qe-viz.js"></script>
+<script>
+(function () {
+  const state = { qubits: 6, blocks: 2, entanglement: 'ring', encoding: 'RY', shots: 8192 };
+  const svg = document.getElementById('circuitSvg');
+  const gi = document.getElementById('gateInspector');
+
+  function showGateInfo(e) {
+    const info = QSCQuantum.gateInfo(e.gate);
+    if (!info) return;
+    gi.style.display = 'flex';
+    document.getElementById('giTitle').textContent = `${info.title} · qubit ${e.qubit}`;
+    document.getElementById('giDesc').textContent = info.desc;
+    document.getElementById('giMatrix').textContent = `Axis/angle: ${info.axis}   ·   ${info.matrix}`;
+    QSCQuantum.gateInfo && window.lucide && window.lucide.createIcons();
+  }
+
+  function depthOf() { return 1 + state.blocks * 2; } // encoding + (entangle+rotation) per block
+  function gatesOf() {
+    const pairs = QSCQuantum.entanglePairs(state.qubits, state.entanglement).length;
+    return state.qubits * (1 + state.blocks) + pairs * state.blocks;
+  }
+  function twoQubitGatesOf() { return QSCQuantum.entanglePairs(state.qubits, state.entanglement).length * state.blocks; }
+
+  function rebuildCircuit() {
+    const cfg = QSCQuantum.buildCircuitConfig({ qubits: state.qubits, variationalBlocks: state.blocks, entanglement: state.entanglement, encoding: state.encoding });
+    QSCQuantum.renderCircuit(svg, cfg, showGateInfo);
+    document.getElementById('chipQubits').innerHTML = `<i data-lucide="box-select"></i>${state.qubits} qubits`;
+    document.getElementById('chipDepth').innerHTML = `<i data-lucide="layers"></i>Depth: ${depthOf()}`;
+    document.getElementById('chipGates').innerHTML = `<i data-lucide="grid-3x3"></i>Gates: ${gatesOf()}`;
+    window.lucide.createIcons();
+    renderResourcePanels();
+  }
+
+  function renderResourcePanels() {
+    const exec = document.getElementById('execMetrics');
+    const seed = state.qubits * 97 + state.blocks * 13;
+    const rand = QSCCharts.mulberry32(seed);
+    const simTime = (0.4 + rand() * 1.8).toFixed(2);
+    exec.innerHTML = `
+      <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Total runtime</span><span class="metric-value">${(parseFloat(simTime)+0.3).toFixed(2)} s</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="cog"></i>Compilation time</span><span class="metric-value">0.31 s</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="play"></i>Simulation time</span><span class="metric-value">${simTime} s</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="target"></i>Shots</span><span class="metric-value">${state.shots.toLocaleString()}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="check-circle-2"></i>Status</span><span class="badge badge-success">Completed</span></div>`;
+    const res = document.getElementById('resMetrics');
+    res.innerHTML = `
+      <div class="metric-row"><span class="metric-label"><i data-lucide="box-select"></i>Qubits</span><span class="metric-value">${state.qubits}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="layers"></i>Circuit depth</span><span class="metric-value">${depthOf()}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="grid-3x3"></i>Total gates</span><span class="metric-value">${gatesOf()}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="git-merge"></i>Two-qubit gates</span><span class="metric-value">${twoQubitGatesOf()}</span></div>`;
+    window.lucide.createIcons();
+  }
+
+  // ---- Measurement histogram ----
+  let measureChart, measureChartBig;
+  function outcomeLabels(q) {
+    const n = Math.min(q, 6); // cap displayed bitstrings for readability
+    const count = Math.pow(2, Math.min(n, 5));
+    const labels = [];
+    for (let i = 0; i < count; i++) labels.push(i.toString(2).padStart(q, '0').slice(0, q));
+    return labels;
+  }
+  function measurementData() {
+    const rand = QSCCharts.mulberry32(state.qubits * 31 + state.blocks * 7 + state.shots);
+    const labels = outcomeLabels(state.qubits).slice(0, 6);
+    let raw = labels.map(() => Math.pow(rand(), 2.2));
+    const sum = raw.reduce((a, b) => a + b, 0);
+    raw = raw.map((v) => v / sum).sort((a, b) => b - a);
+    return { labels, data: raw };
+  }
+  function reducedStateProbs(labels, data) {
+    const nShown = labels[0] ? labels[0].length : 0;
+    const probs = Array.from({ length: nShown }, () => 0);
+    labels.forEach((bitstring, i) => {
+      for (let q = 0; q < nShown; q++) if (bitstring[q] === '1') probs[q] += data[i];
+    });
+    const shownMass = data.reduce((a, b) => a + b, 0);
+    return probs.map(p => shownMass > 0 ? +(p / shownMass).toFixed(3) : 0);
+  }
+  function renderMeasurement() {
+    const { labels, data } = measurementData();
+    if (measureChart) measureChart.destroy();
+    if (measureChartBig) measureChartBig.destroy();
+    measureChart = QSCCharts.bar(document.getElementById('measureChart'), labels, data);
+    measureChartBig = QSCCharts.bar(document.getElementById('measureChartBig'), labels, data);
+    QEViz.renderReducedStates(document.getElementById('reducedStatesWrap'), reducedStateProbs(labels, data));
+  }
+
+  // ---- Embedding tab chart (static illustrative) ----
+  const embedSeed = QSCCharts.mulberry32(42);
+  const embedLabels = Array.from({ length: 8 }, (_, i) => `f${i}`);
+  const embedValues = embedLabels.map(() => +(embedSeed() * Math.PI).toFixed(2));
+  QSCCharts.bar(document.getElementById('embedBar'), embedLabels, embedValues, { color: QSCCharts.palette.accent });
+
+  // ---- Config wiring ----
+  document.getElementById('selEntangle').addEventListener('change', (e) => { state.entanglement = e.target.value; rebuildCircuit(); });
+  document.getElementById('selEncoding').addEventListener('change', (e) => { state.encoding = e.target.value; rebuildCircuit(); });
+  window.addEventListener('qsc:stepper-change', (e) => {
+    if (e.detail.id === 'stepQubits') { state.qubits = e.detail.value; rebuildCircuit(); renderMeasurement(); }
+    if (e.detail.id === 'stepLayers') { state.blocks = e.detail.value; rebuildCircuit(); }
+  });
+
+  document.getElementById('runSimBtn').addEventListener('click', function () {
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Running…';
+    window.lucide.createIcons();
+    setTimeout(() => {
+      renderMeasurement();
+      renderResourcePanels();
+      btn.innerHTML = '<i data-lucide="play"></i>Run Simulation';
+      btn.disabled = false;
+      window.lucide.createIcons();
+    }, 650);
+  });
+
+  document.querySelectorAll('.gate-legend-row .gate-chip').forEach((chip) => {
+    chip.addEventListener('click', () => showGateInfo({ gate: chip.getAttribute('data-gate'), qubit: 'reference', layer: 'Legend' }));
+  });
+
+  // ---- Bloch sphere ----
+  const blochState = document.getElementById('blochState');
+  function renderState(s) {
+    const p0 = (s.alpha * s.alpha).toFixed(3), p1 = (s.beta * s.beta).toFixed(3);
+    blochState.innerHTML = `α = ${s.alpha.toFixed(3)}&nbsp;&nbsp;β = ${s.beta.toFixed(3)} e<sup>iφ</sup><br>φ = ${s.phi.toFixed(2)} rad<br>P(|0⟩) = ${p0}&nbsp;&nbsp;P(|1⟩) = ${p1}`;
+  }
+  const bloch = QSCQuantum.createBlochSphere(document.getElementById('blochCanvas'), { onStateChange: renderState });
+
+  let selectedGate = 'RY';
+  document.querySelectorAll('[data-bloch-gate]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-bloch-gate]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedGate = btn.getAttribute('data-bloch-gate');
+    });
+  });
+  const thetaSlider = document.getElementById('thetaSlider');
+  const thetaLabel = document.getElementById('thetaLabel');
+  function sliderTheta() {
+    const frac = thetaSlider.value / 100;
+    return frac * Math.PI * 2;
+  }
+  function updateThetaLabel() {
+    const frac = thetaSlider.value / 100;
+    thetaLabel.textContent = (frac * 2).toFixed(2) + 'π';
+  }
+  thetaSlider.addEventListener('input', updateThetaLabel);
+  updateThetaLabel();
+
+  document.getElementById('blochApply').addEventListener('click', () => {
+    bloch.applyGate(selectedGate, sliderTheta());
+  });
+  document.getElementById('blochReset').addEventListener('click', () => bloch.reset());
+
+  window.addEventListener('qsc:segment-change', (e) => {
+    if (e.detail.group !== 'explainSeg') return;
+    document.querySelectorAll('[data-explain-panel]').forEach((p) => {
+      p.hidden = p.getAttribute('data-explain-panel') !== e.detail.target;
+    });
+  });
+
+  // ---- Circuit versions ----
+  function renderVersions() {
+    document.getElementById('versionsBody').innerHTML = QEData.circuitVersions.map((v,i) => `
+      <tr${i===0?' class="selected"':''}><td class="font-mono font-medium">${v.version}</td><td class="font-mono">${v.qubits}</td><td class="font-mono">${v.depth}</td>
+      <td>${v.entanglement}</td><td>${v.encoding}</td><td>${v.createdAt}</td><td class="text-xs text-tertiary">${v.note}</td>
+      <td><button class="btn btn-sm load-version-btn" data-v="${v.version}">Load</button></td></tr>`).join('');
+  }
+  renderVersions();
+  document.getElementById('versionsBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('.load-version-btn');
+    if (!btn) return;
+    const v = QEData.circuitVersions.find(x => x.version === btn.getAttribute('data-v'));
+    state.qubits = v.qubits;
+    state.entanglement = v.entanglement;
+    state.encoding = v.encoding;
+    const stepQ = document.getElementById('stepQubits');
+    stepQ.setAttribute('data-value', v.qubits);
+    stepQ.querySelector('.stepper-value').textContent = v.qubits;
+    document.getElementById('selEntangle').value = v.entanglement;
+    document.getElementById('selEncoding').value = v.encoding;
+    rebuildCircuit();
+    renderMeasurement();
+    document.querySelector('[data-tab-target="tabDesign"]').click();
+  });
+
+  document.getElementById('saveVersionBtn').addEventListener('click', function () {
+    const nextNum = QEData.circuitVersions.length + 1;
+    QEData.circuitVersions.unshift({ version: `v1.${6+nextNum-1}`, qubits: state.qubits, depth: depthOf(), entanglement: state.entanglement, encoding: state.encoding, createdAt: 'just now', note: 'Saved from Circuit Designer' });
+    renderVersions();
+  });
+
+  rebuildCircuit();
+  renderMeasurement();
+})();
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GNN Architecture Studio — Data Scientist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .arch-grid { display: grid; grid-template-columns: 260px 1fr; gap: var(--space-4); align-items: start; }
+  .arch-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; margin-bottom: var(--space-3); }
+  .arch-card:hover { border-color: var(--accent-300); }
+  .arch-card.selected { border-color: var(--accent-400); box-shadow: 0 0 0 3px var(--accent-100); }
+  .arch-card h4 { font-size: var(--text-md); }
+  .arch-card p { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+  .layer-flow { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: var(--space-4); }
+  .layer-box { min-width: 150px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); padding: var(--space-3); background: var(--accent-50); cursor: pointer; transition: border-color 120ms ease; }
+  .layer-box:hover, .layer-box.active { border-color: var(--accent-500); box-shadow: 0 0 0 3px var(--accent-100); }
+  .layer-box.io { background: var(--n-75); border-style: dashed; }
+  .layer-box .lb-title { font-size: var(--text-sm); font-weight: 700; color: var(--accent-700); }
+  .layer-box.io .lb-title { color: var(--text-primary); }
+  .layer-box .lb-dims { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .layer-arrow { display: flex; align-items: center; justify-content: center; width: 36px; flex-shrink: 0; color: var(--text-tertiary); }
+  .dyn-field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  @media (max-width: 1180px) { .dyn-field-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="flask-conical"></i></div><span class="ws-label">Data Scientist</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search experiments, models…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>ML Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Data</div>
+        <a class="sidebar-item" href="dataset-selection.html"><i data-lucide="table-2"></i>Dataset &amp; Graph Selection</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Modeling</div>
+        <a class="sidebar-item active" href="architecture-studio.html"><i data-lucide="git-fork"></i>GNN Architecture Studio</a>
+        <a class="sidebar-item" href="architecture-visualization.html"><i data-lucide="scan-search"></i>Architecture Visualization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Experiments</div>
+        <a class="sidebar-item" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Experiment Manager</a>
+        <a class="sidebar-item" href="hyperparameter-optimization.html"><i data-lucide="target"></i>Hyperparameter Optimization</a>
+        <a class="sidebar-item" href="training-monitor.html"><i data-lucide="activity"></i>Training Monitor</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="evaluation-studio.html"><i data-lucide="gauge"></i>Evaluation Studio</a>
+        <a class="sidebar-item" href="model-comparison.html"><i data-lucide="git-compare"></i>Model Comparison</a>
+        <a class="sidebar-item" href="statistical-analysis.html"><i data-lucide="sigma"></i>Statistical Analysis</a>
+        <a class="sidebar-item" href="explainability.html"><i data-lucide="search-code"></i>Explainability</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Governance</div>
+        <a class="sidebar-item" href="model-registry.html"><i data-lucide="library"></i>Model Registry</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Scientist</a><i data-lucide="chevron-right"></i><span class="current">GNN Architecture Studio</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">GNN Architecture Studio</h1>
+            <p class="page-subtitle">Pick an architecture and configure it — each architecture exposes its own relevant parameters.</p></div>
+          <div class="page-header-actions"><a class="btn btn-primary" id="useBtn" href="experiment-manager.html"><i data-lucide="flask-conical"></i>Use in new experiment</a></div>
+        </div>
+
+        <div class="arch-grid">
+          <div>
+            <div class="arch-card selected" data-arch="sage">
+              <h4>GraphSAGE</h4>
+              <p>Samples and aggregates a fixed-size neighborhood per node. Scales well to large, evolving graphs.</p>
+            </div>
+            <div class="arch-card" data-arch="gat">
+              <h4>GAT</h4>
+              <p>Graph Attention Network — learns per-neighbor attention weights instead of fixed aggregation.</p>
+            </div>
+            <div class="arch-card" data-arch="gcn">
+              <h4>GCN</h4>
+              <p>Graph Convolutional Network — spectral-motivated neighborhood averaging, simplest baseline.</p>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:var(--space-4);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title" id="diagTitle">GraphSAGE — layer diagram</div></div>
+              <div class="panel-body-flush"><div class="layer-flow" id="layerFlow"></div></div>
+            </div>
+
+            <div class="tabs" data-tabs id="cfgTabs">
+              <div class="tab active" data-tab-target="tabArchCfg"><i data-lucide="git-fork"></i>Architecture config</div>
+              <div class="tab" data-tab-target="tabTrainCfg"><i data-lucide="sliders-horizontal"></i>Training config</div>
+              <div class="tab" data-tab-target="tabLayerInspect"><i data-lucide="layers"></i>Layer inspector</div>
+            </div>
+
+            <div data-tab-panel="tabArchCfg">
+              <div class="panel"><div class="panel-body dyn-field-grid" id="archFieldGrid"></div></div>
+            </div>
+            <div data-tab-panel="tabTrainCfg" hidden>
+              <div class="panel"><div class="panel-body dyn-field-grid">
+                <div class="field"><label class="field-label">Learning rate</label><select class="select" id="tLr"><option>1e-2</option><option selected>1e-3</option><option>5e-4</option><option>1e-4</option></select></div>
+                <div class="field"><label class="field-label">Optimizer</label><select class="select" id="tOpt"><option selected>Adam</option><option>AdamW</option><option>SGD + momentum</option></select></div>
+                <div class="field"><label class="field-label">Weight decay</label><select class="select" id="tWd"><option>0</option><option selected>1e-4</option><option>1e-3</option></select></div>
+                <div class="field"><label class="field-label">Batch size</label><select class="select" id="tBatch"><option>32</option><option selected>64</option><option>128</option><option>256</option></select></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Epochs</label>
+                  <div class="stepper" id="tEpochs" data-stepper data-min="10" data-max="500" data-value="100" data-step="10"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+                <div class="field"><label class="field-label">Loss function</label><select class="select" id="tLoss"><option selected>Weighted BCE</option><option>Focal loss</option><option>MSE</option></select></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Class weighting</label><label class="toggle"><input type="checkbox" id="tClassW" checked><span class="track"></span></label></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Early stopping</label><label class="toggle"><input type="checkbox" id="tEarlyStop" checked><span class="track"></span></label></div>
+                <div class="field"><label class="field-label">LR scheduler</label><select class="select" id="tSched"><option selected>ReduceLROnPlateau</option><option>CosineAnnealing</option><option>StepLR</option><option>None</option></select></div>
+                <div class="field"><label class="field-label">Random seed</label><input class="input font-mono" id="tSeed" type="number" value="42"></div>
+              </div></div>
+            </div>
+            <div data-tab-panel="tabLayerInspect" hidden>
+              <div class="panel"><div class="panel-body" id="layerInspector"></div></div>
+            </div>
+
+            <div class="grid grid-cols-2">
+              <div class="panel">
+                <div class="panel-header"><div class="section-title">Architecture summary</div></div>
+                <div class="panel-body" id="archSummary"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-header"><div class="section-title">Configuration preview (JSON)</div></div>
+                <div class="panel-body"><pre class="config-json" id="cfgJson" style="background:var(--n-900);color:#d8d3cb;border-radius:var(--radius-md);padding:var(--space-4);font-family:var(--font-mono);font-size:11px;line-height:1.6;max-height:220px;overflow:auto;"></pre></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/ds-data.js"></script>
+<script>
+  const D = DSData;
+  let current = 'sage';
+  let cfg = {};
+
+  function defaultCfg(archKey) {
+    const a = D.architectures[archKey];
+    const c = {};
+    a.archFields.forEach(f => c[f.key] = f.default);
+    return c;
+  }
+  cfg = defaultCfg('sage');
+
+  function renderFieldInput(f) {
+    const val = cfg[f.key];
+    if (f.type === 'stepper') {
+      return `<div class="field"><label class="field-label">${f.label}</label>
+        <div class="stepper" data-stepper data-field="${f.key}" data-min="${f.min}" data-max="${f.max}" data-value="${val}" data-step="1"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>`;
+    }
+    if (f.type === 'select') {
+      return `<div class="field"><label class="field-label">${f.label}</label><select class="select" data-field="${f.key}">${f.options.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select></div>`;
+    }
+    if (f.type === 'slider') {
+      return `<div class="field"><label class="field-label">${f.label} — <span class="slider-value" data-lbl="${f.key}">${(val/100).toFixed(2)}</span></label><input type="range" data-field="${f.key}" min="${f.min}" max="${f.max}" value="${val}"></div>`;
+    }
+    if (f.type === 'toggle') {
+      return `<div class="row justify-between items-center"><label class="field-label" style="margin:0;">${f.label}</label><label class="toggle"><input type="checkbox" data-field="${f.key}" ${val?'checked':''}><span class="track"></span></label></div>`;
+    }
+    return '';
+  }
+
+  function renderArchFields() {
+    const a = D.architectures[current];
+    document.getElementById('archFieldGrid').innerHTML = a.archFields.map(renderFieldInput).join('');
+    document.querySelectorAll('#archFieldGrid [data-stepper]').forEach((el) => {
+      // re-init stepper behavior (shared.js only wires on DOMContentLoaded, so wire manually for dynamically inserted ones)
+      wireStepper(el);
+    });
+    document.querySelectorAll('#archFieldGrid select[data-field]').forEach(sel => sel.addEventListener('change', (e) => { cfg[e.target.getAttribute('data-field')] = isNaN(+e.target.value) ? e.target.value : +e.target.value; renderJson(); }));
+    document.querySelectorAll('#archFieldGrid input[type="range"][data-field]').forEach(sl => sl.addEventListener('input', (e) => {
+      const key = e.target.getAttribute('data-field'); cfg[key] = +e.target.value;
+      document.querySelector(`[data-lbl="${key}"]`).textContent = (cfg[key]/100).toFixed(2);
+      renderJson();
+    }));
+    document.querySelectorAll('#archFieldGrid input[type="checkbox"][data-field]').forEach(chk => chk.addEventListener('change', (e) => { cfg[e.target.getAttribute('data-field')] = e.target.checked; renderJson(); }));
+    window.lucide.createIcons();
+  }
+  function wireStepper(el) {
+    const min = +el.getAttribute('data-min'), max = +el.getAttribute('data-max');
+    let value = +el.getAttribute('data-value');
+    const valueEl = el.querySelector('.stepper-value');
+    const field = el.getAttribute('data-field');
+    const render = () => { valueEl.textContent = value; el.setAttribute('data-value', value); if (field) { cfg[field] = value; renderJson(); } };
+    el.querySelector('[data-step-down]').addEventListener('click', () => { value = Math.max(min, value-1); render(); });
+    el.querySelector('[data-step-up]').addEventListener('click', () => { value = Math.min(max, value+1); render(); });
+    render();
+  }
+
+  function render() {
+    const a = D.architectures[current];
+    document.getElementById('diagTitle').textContent = `${a.name} — layer diagram`;
+    document.getElementById('layerFlow').innerHTML = a.layers.map((l, i) => `
+      ${i>0 ? '<div class="layer-arrow"><i data-lucide="arrow-right"></i></div>' : ''}
+      <div class="layer-box${l.io?' io':''}" data-idx="${i}"><div class="lb-title">${l.title}</div><div class="lb-dims">${l.dims}</div></div>`).join('');
+    document.getElementById('archSummary').innerHTML = `
+      <div class="metric-row"><span class="metric-label"><i data-lucide="box"></i>Parameters (approx.)</span><span class="metric-value">${a.params}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="layers"></i>Layers</span><span class="metric-value">${cfg.layers}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="box-select"></i>Hidden dim.</span><span class="metric-value">${cfg.hidden}</span></div>
+      <a class="btn btn-sm" style="margin-top:8px;" href="architecture-visualization.html">Open interactive visualization <i data-lucide="arrow-right"></i></a>`;
+    renderArchFields();
+    renderJson();
+    showLayer(0);
+    window.lucide.createIcons();
+  }
+
+  function showLayer(i) {
+    const a = D.architectures[current];
+    document.querySelectorAll('.layer-box').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.layer-box[data-idx="${i}"]`)?.classList.add('active');
+    const l = a.layers[i];
+    document.getElementById('layerInspector').innerHTML = `<div class="font-semibold" style="margin-bottom:2px;">${l.title}</div>
+      <div class="font-mono text-xs text-tertiary" style="margin-bottom:8px;">${l.dims}</div><p class="text-sm text-secondary">${l.desc}</p>`;
+  }
+
+  function renderJson() {
+    document.getElementById('cfgJson').textContent = JSON.stringify({
+      architecture: D.architectures[current].name, architectureConfig: cfg,
+      trainingConfig: {
+        learningRate: document.getElementById('tLr')?.value, optimizer: document.getElementById('tOpt')?.value,
+        weightDecay: document.getElementById('tWd')?.value, batchSize: document.getElementById('tBatch')?.value,
+        epochs: document.getElementById('tEpochs')?.getAttribute('data-value'), loss: document.getElementById('tLoss')?.value,
+        classWeighting: document.getElementById('tClassW')?.checked, earlyStopping: document.getElementById('tEarlyStop')?.checked,
+        lrScheduler: document.getElementById('tSched')?.value, seed: document.getElementById('tSeed')?.value,
+      },
+    }, null, 2);
+  }
+
+  document.querySelectorAll('.arch-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.arch-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      current = card.getAttribute('data-arch');
+      cfg = defaultCfg(current);
+      render();
+    });
+  });
+  document.getElementById('layerFlow').addEventListener('click', (e) => {
+    const box = e.target.closest('.layer-box');
+    if (box) { showLayer(parseInt(box.getAttribute('data-idx'), 10)); document.querySelector('[data-tab-target="tabLayerInspect"]').click(); }
+  });
+  ['tLr','tOpt','tWd','tBatch','tLoss','tSched','tSeed'].forEach(id => document.getElementById(id).addEventListener('change', renderJson));
+  ['tClassW','tEarlyStop'].forEach(id => document.getElementById(id).addEventListener('change', renderJson));
+  window.addEventListener('qsc:stepper-change', (e) => { if (e.detail.id === 'tEpochs') renderJson(); });
+
+  render();
+</script>
+</body>
+</html>

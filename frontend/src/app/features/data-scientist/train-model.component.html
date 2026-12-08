@@ -1,0 +1,150 @@
+<div class="page-header">
+  <div><h1 class="page-title">Architecture Studio</h1>
+    <p class="page-subtitle">Launch GNN training through the project's training pipeline.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div><strong>Benchmark, not a generated dataset</strong> — training runs against one of the 4 benchmark datasets
+    already built on disk, not a dataset produced by the Data Engineer workspace's Synthetic Generator yet. See
+    <code>docs/platform-audit/BLOCKERS_AND_DEPENDENCIES.md</code> for why.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Project</div></div>
+  <div class="panel-body">
+    @if (loadingProjects()) {
+      <p class="text-sm text-tertiary">Loading projects…</p>
+    } @else if (!projects().length) {
+      <p class="text-sm text-tertiary">No projects yet — create one from the Data Engineer workspace first.</p>
+    } @else {
+      <div class="field" style="max-width:320px;">
+        <label class="field-label">Active project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadModels()">
+          @for (p of projects(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Training configuration</div></div>
+  <div class="panel-body">
+    <div class="row gap-3 items-end" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Benchmark dataset</label>
+        @if (!benchmarkIds().length) {
+          <p class="text-sm text-tertiary">No benchmarks available yet.</p>
+        } @else {
+          <select class="select" [(ngModel)]="benchmarkDatasetId">
+            @for (id of benchmarkIds(); track id) {
+              <option [value]="id">{{ id }}</option>
+            }
+          </select>
+        }
+      </div>
+      <div class="field" style="min-width:160px;">
+        <label class="field-label">Architecture</label>
+        <select class="select" [(ngModel)]="architecture">
+          <option value="graphsage">GraphSAGE</option>
+          <option value="gat">GAT</option>
+          <option value="gcn">GCN</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:100px;">
+        <label class="field-label">Seed</label>
+        <input class="input" type="number" [(ngModel)]="seed" />
+      </div>
+      <div class="field" style="min-width:120px;">
+        <label class="field-label">Hidden dim</label>
+        <input class="input" type="number" [(ngModel)]="hiddenDim" />
+      </div>
+      <div class="field" style="min-width:100px;">
+        <label class="field-label">Layers</label>
+        <input class="input" type="number" [(ngModel)]="numLayers" />
+      </div>
+      <div class="field" style="min-width:100px;">
+        <label class="field-label">Epochs</label>
+        <input class="input" type="number" [(ngModel)]="epochs" />
+      </div>
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Model label</label>
+        <input class="input" [(ngModel)]="modelLabel" placeholder="e.g. graphsage-dev-1" />
+      </div>
+      <button class="btn btn-primary" (click)="train()" [disabled]="submitting() || !selectedProjectId || !modelLabel.trim() || !benchmarkDatasetId">
+        {{ submitting() ? 'Submitting…' : 'Launch training' }}
+      </button>
+    </div>
+
+    <div style="margin-top:var(--space-4);">
+      <div class="text-xs text-tertiary" style="margin-bottom:6px;">Architecture diagram for the configuration above ({{ architecture }}, hidden_dim={{ hiddenDim }}, layers={{ numLayers }})</div>
+      <div class="row items-center gap-2" style="overflow-x:auto; padding:var(--space-2) 0;">
+        <div class="panel" style="margin:0; padding:var(--space-2) var(--space-3); flex-shrink:0;"><div class="text-xs">Input<br/><span class="font-mono">128</span></div></div>
+        <i data-lucide="arrow-right" style="color:var(--text-tertiary); flex-shrink:0;"></i>
+        @for (i of layerIndices; track i) {
+          <div class="panel" style="margin:0; padding:var(--space-2) var(--space-3); flex-shrink:0; border-color:var(--accent-400, #60a5fa);">
+            <div class="text-xs">{{ architecture }} layer {{ i + 1 }}<br/><span class="font-mono">{{ hiddenDim }}</span></div>
+          </div>
+          <i data-lucide="arrow-right" style="color:var(--text-tertiary); flex-shrink:0;"></i>
+        }
+        <div class="panel" style="margin:0; padding:var(--space-2) var(--space-3); flex-shrink:0;"><div class="text-xs">Output<br/><span class="font-mono">1</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (modelsWithPrAuc.length) {
+  <div style="margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Model ranking by test PR-AUC"
+      subtitle="Test PR-AUC by model, this project"
+      [options]="prAucRankingOption()"
+      [height]="rankingHeight()"
+    ></app-chart-card>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Models</div></div>
+  <div class="panel-body-flush">
+    @if (loadingModels()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading models…</p>
+    } @else if (!models().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No models trained yet for this project.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Label</th><th>Architecture</th><th>Status</th><th>Metrics</th><th>Checkpoint</th><th>Created</th></tr></thead>
+        <tbody>
+          @for (m of models(); track m.id) {
+            <tr>
+              <td class="font-mono">{{ m.benchmarkDatasetId }}</td>
+              <td>{{ m.architecture }}</td>
+              <td>
+                @if (m.status === 'completed') { <span class="badge badge-success">completed</span> }
+                @else if (m.status === 'failed') { <span class="badge badge-danger">failed</span> }
+                @else { <span class="badge badge-neutral">{{ m.status }}</span> }
+              </td>
+              <td class="text-xs">
+                @for (entry of metricEntries(m.metrics); track entry[0]) {
+                  <div><strong>{{ entry[0] }}</strong>: {{ entry[1] | json }}</div>
+                }
+              </td>
+              <td class="text-xs">{{ m.checkpointPath ?? '—' }}</td>
+              <td class="text-xs text-tertiary">{{ m.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

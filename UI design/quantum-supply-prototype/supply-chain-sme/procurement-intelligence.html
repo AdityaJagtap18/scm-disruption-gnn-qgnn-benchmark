@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Procurement &amp; Order Intelligence — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item active" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Procurement &amp; Order Intelligence</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Procurement &amp; Order Intelligence</h1>
+            <p class="page-subtitle">Open orders, their supplier risk linkage, and status breakdown.</p></div>
+          <div class="page-header-actions"><a class="btn" href="network-explorer.html#order"><i data-lucide="share-2"></i>Order Dependency Graph</a><button class="btn btn-primary"><i data-lucide="plus"></i>New order</button></div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="file-text"></i>Open orders</div><div class="stat-value">286</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Delayed</div><div class="stat-value">19</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="dollar-sign"></i>Open order value</div><div class="stat-value">$4.2M</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="triangle-alert"></i>At risk (supplier flagged)</div><div class="stat-value">27</div></div>
+        </div>
+
+        <div class="grid grid-cols-3" style="margin-bottom:var(--space-5);">
+          <div class="panel col-span-2">
+            <div class="panel-header"><div class="section-title">Orders (tracked set)</div></div>
+            <div class="panel-body-flush">
+              <table class="table" id="ordersTable">
+                <thead><tr><th>PO Number</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Due</th><th>Status</th><th></th></tr></thead>
+                <tbody id="ordersBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Order status breakdown</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="statusChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Cross-view tip</div>Click a supplier name to jump straight to its full risk explainability — the same entity, carried across views via the URL.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script>
+  const D = SMEData;
+  const body = document.getElementById('ordersBody');
+  body.innerHTML = D.orders.map((o) => {
+    const supplier = D.supplierById[o.supplierId];
+    const dest = D.plantById[o.destination] || D.supplierById[o.destination];
+    const atRisk = supplier.risk >= 0.7;
+    return `<tr>
+      <td class="font-mono">${o.id}</td>
+      <td><a href="${D.linkToSupplier('supplier-intelligence.html', supplier.id)}">${supplier.name}</a>${atRisk ? ' <span class="badge badge-danger" style="font-size:9px;">supplier at risk</span>' : ''}</td>
+      <td class="font-mono">${o.code}${o.internal ? ' <span class="text-tertiary">(internal)</span>' : ''}</td>
+      <td class="font-mono">${o.qty.toLocaleString()}</td>
+      <td>${o.due}</td>
+      <td><span class="badge ${o.status==='at-risk'?'badge-danger':o.status==='delayed'?'badge-warning':o.status==='delivered'?'badge-neutral':'badge-success'}">${o.status}</span></td>
+      <td><a class="btn btn-sm" href="${D.linkToSupplier('network-explorer.html', supplier.id)}">Trace</a></td>
+    </tr>`;
+  }).join('');
+
+  const statusCounts = {};
+  D.orders.forEach(o => statusCounts[o.status] = (statusCounts[o.status]||0)+1);
+  QSCCharts.doughnut(document.getElementById('statusChart'), Object.keys(statusCounts), Object.values(statusCounts), ['#ad2e26','#93620b','#1e7a46','#948c7e']);
+</script>
+</body>
+</html>

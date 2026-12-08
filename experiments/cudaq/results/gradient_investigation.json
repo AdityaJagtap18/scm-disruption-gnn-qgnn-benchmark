@@ -1,0 +1,19 @@
+{
+  "cudaq_top_level_gradient_related_api": [
+    "OptimizationResult",
+    "gradients",
+    "optimizers",
+    "vqe"
+  ],
+  "cudaq_gradients_module_members": [
+    "CentralDifference",
+    "ForwardDifference",
+    "ParameterShift",
+    "gradient"
+  ],
+  "n_params": 42,
+  "gradient_length": 42,
+  "gradient_computation_time_s": 5.631331954999041,
+  "n_circuit_evaluations_for_one_gradient": 84,
+  "evaluations_per_parameter": 2.0
+}

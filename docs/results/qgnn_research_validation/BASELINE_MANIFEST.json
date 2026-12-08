@@ -1,0 +1,1628 @@
+{
+  "generated_from_repo_root": "/home/aditya/Desktop/MtechProjectWork",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "groups": {
+    "classical_full": {
+      "gat": {
+        "42": {
+          "run_dir": "experiments/classical_gnn/20261030T035302Z_gat_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "525a98edf655b92a282aedff987d56bced69372271b0f1fd83ce80e4c6532abf",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "244291795999a113df4266021a17fa14de28103e60285943b00ce41282e5de3e",
+              "size_bytes": 2086
+            },
+            "model.pt": {
+              "sha256": "01e44a5cf51aa8a664388d0a15cd9ec2fc68356c26f88a6b1901fbe8cd119188",
+              "size_bytes": 12177379
+            },
+            "predictions.csv": {
+              "sha256": "f23dc76ca7ca400c5f477243d3699238e949681cf18c4d119f8da1687e53710c",
+              "size_bytes": 1291269
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/classical_gnn/20261030T035625Z_gat_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "525a98edf655b92a282aedff987d56bced69372271b0f1fd83ce80e4c6532abf",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "404c3b629b4003716f6a759b4291b97c772ed6c261942cc320d0da6043a77ac7",
+              "size_bytes": 2089
+            },
+            "model.pt": {
+              "sha256": "9c9a057e86590650b0a5b9a5bfa0e45fb029ad8ccbbb16390b985702a050fe53",
+              "size_bytes": 12177379
+            },
+            "predictions.csv": {
+              "sha256": "2dfeb10eea4ddedd709d7537102627c0581d7914a27476334e91f35986992424",
+              "size_bytes": 1287411
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/classical_gnn/20261030T040004Z_gat_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "525a98edf655b92a282aedff987d56bced69372271b0f1fd83ce80e4c6532abf",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "e557a5637a9773a8b112f38558e118adec244cdd30253693a5f60eb30ff077d4",
+              "size_bytes": 2079
+            },
+            "model.pt": {
+              "sha256": "6c9de90dabd4d7c2db472130cedee9993d9c08b36929cab3d623b4adcacec787",
+              "size_bytes": 12177379
+            },
+            "predictions.csv": {
+              "sha256": "02d4a1eabd7f9f1685085e5e271600e98a7b8806a2959716f3a23d122e0cfc25",
+              "size_bytes": 1289431
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/classical_gnn/20261030T040310Z_gat_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "525a98edf655b92a282aedff987d56bced69372271b0f1fd83ce80e4c6532abf",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "f74a2622ce02a24c85bb80f6d9dc7a503a031cc8a423b041ad5f4967a54b949c",
+              "size_bytes": 2089
+            },
+            "model.pt": {
+              "sha256": "b6b5083c615a58e1c0979ebf7753ffee3a8140faede7ef22c15a6266703fd6b9",
+              "size_bytes": 12177379
+            },
+            "predictions.csv": {
+              "sha256": "1317e15d55732757f438b13916cc0cafbc10ce33f34e4d301ba7724d3ade0c69",
+              "size_bytes": 1286962
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/classical_gnn/20261030T040559Z_gat_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "525a98edf655b92a282aedff987d56bced69372271b0f1fd83ce80e4c6532abf",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "dc0642f1da65f77cefd9f5f44105eb25eeae9fec0316eaacceb63722990d167a",
+              "size_bytes": 2105
+            },
+            "model.pt": {
+              "sha256": "7e6da4cbf4b621140fe7efd89b0953496c80cd466f39f95c12de93b9f99bb30f",
+              "size_bytes": 12177379
+            },
+            "predictions.csv": {
+              "sha256": "42b83dca20ab2b6ff32f29d3a520ddfca6dbc59ef026b0f51b263c8b1c01768a",
+              "size_bytes": 1290062
+            }
+          }
+        }
+      },
+      "gcn": {
+        "42": {
+          "run_dir": "experiments/classical_gnn/20261030T040720Z_gcn_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "fdbca0fc363e0e2161a70c0afb931cc43977180387193b0252d7d603696ce981",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "32bb16386a4d15fec9b5c95c72061ac5a217bbd0f207f044e80db7a706599b94",
+              "size_bytes": 2088
+            },
+            "model.pt": {
+              "sha256": "1db85bcf75df235b0e7d7c613e40317c937262aa4f68d7e6b1877702df54712e",
+              "size_bytes": 4932227
+            },
+            "predictions.csv": {
+              "sha256": "d69744e3ed10b1459f5ddb2335cad112aae246a08652aae7679c2b96a0e604ff",
+              "size_bytes": 1289148
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/classical_gnn/20261030T040831Z_gcn_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "fdbca0fc363e0e2161a70c0afb931cc43977180387193b0252d7d603696ce981",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "502030acce427314e1f773f722efa98d949b1469568ea2e77b0180ddcb32dfd2",
+              "size_bytes": 2090
+            },
+            "model.pt": {
+              "sha256": "5209d7135590460cc50d68e9b0b9606994ac80425a8dbdf2daf984465d3df7f7",
+              "size_bytes": 4932227
+            },
+            "predictions.csv": {
+              "sha256": "66f5f5444fd99e4af43d928733335445206a744d6aea0d21caad733ede843a72",
+              "size_bytes": 1287913
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/classical_gnn/20261030T040927Z_gcn_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "fdbca0fc363e0e2161a70c0afb931cc43977180387193b0252d7d603696ce981",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "7b5e54b505699bb0b8f5568cc47c10cea1fae95d4d5cede298684e34318e1eec",
+              "size_bytes": 2103
+            },
+            "model.pt": {
+              "sha256": "85a4017d9f310504a64bdaba363c0e36c568db3d4c7667709ae3ae8b77047e36",
+              "size_bytes": 4932227
+            },
+            "predictions.csv": {
+              "sha256": "e45593fc9f5f686b5039cec1e28653d337ce01c1866f9cd257e4f932340ba06f",
+              "size_bytes": 1286222
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/classical_gnn/20261030T041026Z_gcn_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "fdbca0fc363e0e2161a70c0afb931cc43977180387193b0252d7d603696ce981",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "1f4f3e0b836894e08ca9436d22a49a62eaf7c497d0ec34e8d2ecbaa90a1c4c5e",
+              "size_bytes": 2065
+            },
+            "model.pt": {
+              "sha256": "bd8240ee4e830f8929e3417f68b06450718e51813de01eedb04153c11b2c4340",
+              "size_bytes": 4932227
+            },
+            "predictions.csv": {
+              "sha256": "b029c80cd15fd2555ba5f654765830bd041371f73cd3ee2dfba79cb3d7f0d791",
+              "size_bytes": 1282042
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/classical_gnn/20261030T041128Z_gcn_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "fdbca0fc363e0e2161a70c0afb931cc43977180387193b0252d7d603696ce981",
+              "size_bytes": 729
+            },
+            "metrics.json": {
+              "sha256": "13f2a62a7215ca54756b1ddc3aef248e5cc5fd7be6c139eca925270e95dfd0e1",
+              "size_bytes": 2090
+            },
+            "model.pt": {
+              "sha256": "ae607894bb51545307e5f947d5725356c83452b345ef40e24e1c521155cbb6fd",
+              "size_bytes": 4932227
+            },
+            "predictions.csv": {
+              "sha256": "a30adbb8b8382af657cdf9857b402f279a85d9ca1cb5128dc499b7236c9d61ab",
+              "size_bytes": 1280738
+            }
+          }
+        }
+      },
+      "hetero_graphsage": {
+        "42": {
+          "run_dir": "experiments/classical_gnn/20261107T035936Z_hetero_graphsage_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "57118a9aa8416861ca6ac96a1b9c83956e5d4084395cde56a152cc8015370eda",
+              "size_bytes": 742
+            },
+            "metrics.json": {
+              "sha256": "b728269b3af4647b1187e05df4289f7ed3df2adedebcc74c3d0ee779d0b27359",
+              "size_bytes": 2104
+            },
+            "model.pt": {
+              "sha256": "090651145818e832c414fd80f7f6ed478d6e458ec5d2237a29a2541cb93411a8",
+              "size_bytes": 4932355
+            },
+            "predictions.csv": {
+              "sha256": "feebe4741c2b38038ec9b8a81714f505113e927ab1ca1214bfefc1b26fdd2428",
+              "size_bytes": 1289059
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/classical_gnn/20261107T040035Z_hetero_graphsage_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "57118a9aa8416861ca6ac96a1b9c83956e5d4084395cde56a152cc8015370eda",
+              "size_bytes": 742
+            },
+            "metrics.json": {
+              "sha256": "569a885c7433d33e6e868fb4a1d18ca69b2fd33e4684831cbae7d2d23813f94f",
+              "size_bytes": 2091
+            },
+            "model.pt": {
+              "sha256": "fd4da38babac79ed637ee2f6aebbf70c43f11a80cf6f7fc7dfafe3f71f004fbc",
+              "size_bytes": 4932355
+            },
+            "predictions.csv": {
+              "sha256": "2a059f243c3ce181bd8b1c4ca78cba2b26de54721212532ee4c8944e2ef68dc4",
+              "size_bytes": 1284383
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/classical_gnn/20261107T040133Z_hetero_graphsage_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "57118a9aa8416861ca6ac96a1b9c83956e5d4084395cde56a152cc8015370eda",
+              "size_bytes": 742
+            },
+            "metrics.json": {
+              "sha256": "67490229672c67789dd22dc474923e857df5b0ff7f067cac4437f87067543213",
+              "size_bytes": 2091
+            },
+            "model.pt": {
+              "sha256": "b80589f1f0585151992046a6d8ad61d4191c238371fc9c2aa1cc3c5b092df363",
+              "size_bytes": 4932355
+            },
+            "predictions.csv": {
+              "sha256": "4207254e85b7660ecc8acef81f12ddcb2779fc1a9c0f2b0204eb6a76ed6730fa",
+              "size_bytes": 1289269
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/classical_gnn/20261107T040221Z_hetero_graphsage_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "57118a9aa8416861ca6ac96a1b9c83956e5d4084395cde56a152cc8015370eda",
+              "size_bytes": 742
+            },
+            "metrics.json": {
+              "sha256": "ff3719b37ed4720ee4ac192f1998119e5d718bb9ea9dd800fd16b849c26afa57",
+              "size_bytes": 2092
+            },
+            "model.pt": {
+              "sha256": "7726bee0739a382e87c3fa5891ba5483657e5f2e9f23091ee20523e2aabba5d4",
+              "size_bytes": 4932355
+            },
+            "predictions.csv": {
+              "sha256": "dfe0c6ed4a6577fdb41ec19f19ebcdfe3b4e31e540b71353b2de790d368b8baa",
+              "size_bytes": 1284506
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/classical_gnn/20261107T040310Z_hetero_graphsage_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "57118a9aa8416861ca6ac96a1b9c83956e5d4084395cde56a152cc8015370eda",
+              "size_bytes": 742
+            },
+            "metrics.json": {
+              "sha256": "c7ae9dc593f0033f41de11c5ccdb50d110fbf85cc35d2dc04afa2bd1d2afcc55",
+              "size_bytes": 2092
+            },
+            "model.pt": {
+              "sha256": "567760853c076a0a1b6245ec0c8fc3ac7031f5972c3840fae775202e40b0f81b",
+              "size_bytes": 4932355
+            },
+            "predictions.csv": {
+              "sha256": "14cd82c6f2429d3155aee3ca6d5d76d67afbf1251d2425139087613a81e37a1d",
+              "size_bytes": 1281861
+            }
+          }
+        }
+      }
+    },
+    "matched_classical": {
+      "gat": {
+        "42": {
+          "run_dir": "experiments/qgnn_v4/20261030T041138Z_gat_primary_gat_matched_classical_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "994d90441eea85b9ec02a1ab3678db8042f234ac0a718d5f5909e16cb3d76adb",
+              "size_bytes": 1979
+            },
+            "model.pt": {
+              "sha256": "80bbb35d89c785f0f26e0272033e08e31d915fba456bfde5364f2c5d1ae38756",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "942598f525d8107b6ecff613304a841c26c6331fbf2c28ae0d11de84be0a6100",
+              "size_bytes": 1040853
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/qgnn_v4/20261030T041151Z_gat_primary_gat_matched_classical_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "b3125ca3caa2dc381ba7812ec2b91efd7e71d18cb0055dcc259b11e15ec81e9c",
+              "size_bytes": 1982
+            },
+            "model.pt": {
+              "sha256": "72ea6e8af12468161081ab71405f5bb858cefbda0231dc238643be8bf46c1548",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "cf4cf83bcab0a3d4dda69d94f8f3518faad05014398426789446bfdb064ac50b",
+              "size_bytes": 1079193
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/qgnn_v4/20261030T041204Z_gat_primary_gat_matched_classical_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "80117757ad72cb5ff5748bf3ab236c5ad976056eea285715edeecc399ab64789",
+              "size_bytes": 1979
+            },
+            "model.pt": {
+              "sha256": "af9729865457739092441c7669d587a18a6085a24bb12d752ff9fd7af254083d",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "045c9719ec05c46579d754d44b3afd85147afc7eef074d271352319d7b30f555",
+              "size_bytes": 1067719
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/qgnn_v4/20261030T041232Z_gat_primary_gat_matched_classical_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "fdf140f933c8b02a945a4c8655416fbb7905b6691b4e6d66b974c1fb2ffd8b62",
+              "size_bytes": 1981
+            },
+            "model.pt": {
+              "sha256": "adee6eba2d1546f3b1dedf6bc9209f39e4651e80db4f5a830f78b88b5e92672d",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "591afacda6ab3ce353b8b431888fa49c3d22a8ad999a19378080bc755a2e05a7",
+              "size_bytes": 1108952
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/qgnn_v4/20261030T041255Z_gat_primary_gat_matched_classical_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "09ec394ef3ca034c75fed5a6f3ee26c4300dd9f9ff52302140da15bb22a12d37",
+              "size_bytes": 2009
+            },
+            "model.pt": {
+              "sha256": "321298d4800f28d991013e3c4b4e5bf34718c5d20aade687db666bcc8db93860",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "b863030331571592e437b157019e22601ce12d22437dcd6987b384767ba99c0c",
+              "size_bytes": 1055786
+            }
+          }
+        }
+      },
+      "gcn": {
+        "42": {
+          "run_dir": "experiments/qgnn_v4/20261030T041309Z_gcn_primary_gcn_matched_classical_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "f9e1194e571a598f8ef3d44a629d6906f422b20d3610ce242b506197cbb8faa8",
+              "size_bytes": 1994
+            },
+            "model.pt": {
+              "sha256": "bb5569ac2997d415a31bc110a92e9947896125c2f82955b6e064438f6f4cdd34",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "0f6d4d918c14c872c43fc8bed62f1b4674989d715db1bbc43770d610efbdc95f",
+              "size_bytes": 1074481
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/qgnn_v4/20261030T041323Z_gcn_primary_gcn_matched_classical_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "e04f58634607d66f9a3b700fa9d1c5e2765a7b59b6970f9f86b682cb8a2670b4",
+              "size_bytes": 1996
+            },
+            "model.pt": {
+              "sha256": "3079c6e5f27db2b6c8174328739b3c7fee6bd64ba66ede74b12f8335c87344ea",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "cb92dfc8acda4a6182a6786e0fb9b42babf0f15f001b1f23e1b6d024af540441",
+              "size_bytes": 1042307
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/qgnn_v4/20261030T041338Z_gcn_primary_gcn_matched_classical_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "a306ced6e88bf5bb8c6156bf204ca6de767318d04c94cac2fb1057d3de63d017",
+              "size_bytes": 1884
+            },
+            "model.pt": {
+              "sha256": "b65c77d56298f9b9226bdf4260c9f319ad3d0d89b9800f6edb1ca2ba4498bfb0",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "f0403824eb2a63c2546d68a1c80bac560cba419e18d85426a912409b16a04fe8",
+              "size_bytes": 1049882
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/qgnn_v4/20261030T041409Z_gcn_primary_gcn_matched_classical_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "2f7a41d9aaff06d07dda97b0f4866f42919917eba9a0a132af77402d1ca53db2",
+              "size_bytes": 1995
+            },
+            "model.pt": {
+              "sha256": "665c3c80fcea950da41b654cc8f7b0cf71bc9218103190e2209a6611cd88798a",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "7a3d892e3431e907417efe521474f0ae427a4cf746112309c9d61153c6a8cf52",
+              "size_bytes": 1047903
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/qgnn_v4/20261030T041420Z_gcn_primary_gcn_matched_classical_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "39ca9a1afbc8419d171414d2a0ef18a8905f136a8c1aace5d7b6518edf5b58f6",
+              "size_bytes": 1994
+            },
+            "model.pt": {
+              "sha256": "ccf27f67f7ccc040d3f8e2898e0d050070cc3e6a67e6763f093dfeea5ffd6172",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "b8952333e5917d4fec6d27c5ff68f9670f40b3d04d01ce5d54f0aab9fc2afb2e",
+              "size_bytes": 1057230
+            }
+          }
+        }
+      },
+      "hetero_graphsage": {
+        "42": {
+          "run_dir": "experiments/qgnn_v4/20261116T145517Z_primary_phase08_rerun_matched_classical_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "1ec4afd3afb5ed49d9519e04ea558598177e457b3f6227c0552523abc2164c7d",
+              "size_bytes": 1977
+            },
+            "model.pt": {
+              "sha256": "1c9d3239e034d12e13dfe31a481fe31b6f9e179a5f7e50bbd575a72282c2aa97",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "44c421df7352fefda38f7a3dc97c4f12cac10f3418f7cfd5b3395836cfa004a5",
+              "size_bytes": 1041029
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/qgnn_v4/20261116T145545Z_primary_phase08_rerun_matched_classical_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "e8789b57a420fd8a3f4a3b94c3b87f684ba7b08621fbeca7dc3ff66940209935",
+              "size_bytes": 1995
+            },
+            "model.pt": {
+              "sha256": "069c5e72c582da4eafa4408f0ecaf7ef50dc540bb6f008fba429cfb5044cddce",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "4057941fd47e54c101ed2ca6e8f8efcedb10c5126b22c2803c8876ed7030aa13",
+              "size_bytes": 1077973
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/qgnn_v4/20261116T145612Z_primary_phase08_rerun_matched_classical_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "6d4dafdd85df80b11d21eb72c358d28e1d3191f31f27f858625d5c1251e32dcc",
+              "size_bytes": 2012
+            },
+            "model.pt": {
+              "sha256": "d53ccf576cc469e100c1bac9e9d0527082c333c04dbad6f32ae974b5616e34dc",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "5c9f38b090d53634a7a737b97a2443d525015e0af7232a723fce88b00da16243",
+              "size_bytes": 1088724
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/qgnn_v4/20261116T145734Z_primary_phase08_rerun_matched_classical_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "4d225947574940668bec244dcb1fda4f394a8c452cbc5e8a26b798f1204e5395",
+              "size_bytes": 1986
+            },
+            "model.pt": {
+              "sha256": "6784445bcde61223a133b389cf2bef251dc62c99fb7c815c0b2bcbc3b18d0456",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "16d057b395e2e72565c12d7028dd4f86003c776582b0b1ececd6417f71dc9b07",
+              "size_bytes": 1071449
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/qgnn_v4/20261116T150059Z_primary_phase08_rerun_matched_classical_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "b1c52411b9a6d977e7c0b5f4c07e59fcfefb7125ad4b2d4e9c918de29a4a4d9f",
+              "size_bytes": 1984
+            },
+            "model.pt": {
+              "sha256": "7dbfa4cbf3ac58fb1fb8ab95fd4db6060e1b9173be8c2ed97f810ebe2ddbdebe",
+              "size_bytes": 5449
+            },
+            "predictions.csv": {
+              "sha256": "408f2b8a4e05ae1c7b03698438deba799978eda54c4a1e8f07b17837ebe47d98",
+              "size_bytes": 1102398
+            }
+          }
+        }
+      }
+    },
+    "angle_quantum": {
+      "gat": {
+        "42": {
+          "run_dir": "experiments/qgnn_v4/20261030T041146Z_gat_primary_gat_quantum_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "5f82c49e88a0e446a4f04b8a66bf27537151f11b0f543bbaac939c0c7b2f0b75",
+              "size_bytes": 1915
+            },
+            "model.pt": {
+              "sha256": "a59d31ade3ab99971154963e38977ab2a44e9b8937759ff097d6fbb4a0a4dd38",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "6e76145ffb8d755ecd47a175ec7f018f7d1cea406aa9b31e32e1433c9a5d45d9",
+              "size_bytes": 1032914
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/qgnn_v4/20261030T041159Z_gat_primary_gat_quantum_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "6399cd74ed8d4d7b7b5edd34b97d8c91dd4aba85691079b97a3fae9f2669688b",
+              "size_bytes": 1819
+            },
+            "model.pt": {
+              "sha256": "931354a3fb69d9d7ef0bd83418f807d33da4c2cf2f8c81e1c1dbdb7fd2922519",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "f80ce3d6bbc49e69c3830c3f51d58acf6f25ab53c04c51c4438c79ecd8367b6c",
+              "size_bytes": 1041570
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/qgnn_v4/20261030T041225Z_gat_primary_gat_quantum_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "00837e597c4d27365dedfbf6f9b827b2533a3ee18923b5c5d3d56bc84fbe5713",
+              "size_bytes": 1978
+            },
+            "model.pt": {
+              "sha256": "a1f7adde37a7daa30d6dc5cd2cc5c10167c56289f136a4c485dd0f1eb783e52a",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "a82203c6caf3b5230386834c4f101cdbba6801ea65d6718907058e5f0a82b862",
+              "size_bytes": 1041055
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/qgnn_v4/20261030T041249Z_gat_primary_gat_quantum_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "13bf67f261f4bd42a4dd1027012996db38ee129a7fd619d7c726c39154c2ebfc",
+              "size_bytes": 1976
+            },
+            "model.pt": {
+              "sha256": "641150a526a639af7c148821493fa7945a626d6d8577418fdc18d0faab17ad25",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "d7bd7b90c601b1d0ff01c8bacdb1e723cf4adc6019e49fa49c909b8cac9b14ff",
+              "size_bytes": 1040910
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/qgnn_v4/20261030T041302Z_gat_primary_gat_quantum_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "40a10186a98b8ee98b58a9f4a888d5d1d8c25c1e4580d25870f881fc530dc61c",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "5e7ec882306ed1d599182d784fe4840d65d1c989599c82ebe11d7b8da43d0c68",
+              "size_bytes": 2009
+            },
+            "model.pt": {
+              "sha256": "1fed28980b0fa3d1dd3ed9f531cfcfe1669e2d04f1284875e8a5b4ebce4dd11e",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "269149fc2a75e1e8952acfdeeafe2008e68120e87d6d6b6e3d044c3bbbd1beb2",
+              "size_bytes": 1041328
+            }
+          }
+        }
+      },
+      "gcn": {
+        "42": {
+          "run_dir": "experiments/qgnn_v4/20261030T041319Z_gcn_primary_gcn_quantum_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "a981f4b1e833a1610ba768975554b798162d3c2dd5a7e910d03e4630d20c428d",
+              "size_bytes": 1983
+            },
+            "model.pt": {
+              "sha256": "14ed1d6b6c30f804dbc831c79b0118929fb79f2905eaca7ab2ae9c1611a31503",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "355c4868ad0828d8adeda58c2f5d81d8418f809ab8b46fff3389bc4d39f7ff62",
+              "size_bytes": 1038631
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/qgnn_v4/20261030T041334Z_gcn_primary_gcn_quantum_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "9ab5e249bd7c15d4073e5358f2cc39db8d00b793134d6648ccc9ef425fd37465",
+              "size_bytes": 2006
+            },
+            "model.pt": {
+              "sha256": "d3c6a1f082e5021c9a0844b7a7db1947a072796b15cd27efce099c51ea89556d",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "527c137c1e85e13cfe418efb30ba7766c42d89b58af8cd5f03b1df2db65343de",
+              "size_bytes": 1041138
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/qgnn_v4/20261030T041405Z_gcn_primary_gcn_quantum_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "7a8571551633b0363cbb3602a4e8a30a601ab2e83d7cd0fd1ab141edb059aed0",
+              "size_bytes": 1994
+            },
+            "model.pt": {
+              "sha256": "ff7ec5c8740c249a576f4b6e883180d5b86a278de2f0b0ed687d437d496cad2c",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "2946491211cfb6462e7f632d35c73abcacdafb87cd853ee0a06a11cdc5ccce63",
+              "size_bytes": 1044639
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/qgnn_v4/20261030T041416Z_gcn_primary_gcn_quantum_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "a9ab09b25c0c1a9e3c60a3eed4251938b06493299bd8dbb5a140e29bd7289eb5",
+              "size_bytes": 1918
+            },
+            "model.pt": {
+              "sha256": "cb0aa3e59fd0cf1f1de31fd44b6e40aaf396acdbb6480ee8f7ffb749f3cfb8eb",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "e6df8c105fed89705df49238c57652775ffe707fccbdcce997a09002d8f8bfcd",
+              "size_bytes": 1032985
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/qgnn_v4/20261030T041434Z_gcn_primary_gcn_quantum_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "8fc352f3f98360c149996d59f9703505aeccef80c889b462a37f510bb7436259",
+              "size_bytes": 723
+            },
+            "metrics.json": {
+              "sha256": "8f04e38e603937fc5bd54fa428d3469c4543d414532490db3f05797e4d873803",
+              "size_bytes": 1993
+            },
+            "model.pt": {
+              "sha256": "ba0951ef16cf8628d781b6f67156ba88d2ff682846992dcac274ea83558308e8",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "af79a3313d0fe12db2a103df709fa5c0f6465a04d9c5f1e99739708e1d6f3a4e",
+              "size_bytes": 1043526
+            }
+          }
+        }
+      },
+      "hetero_graphsage": {
+        "42": {
+          "run_dir": "experiments/qgnn_v4/20261116T145541Z_primary_phase08_rerun_quantum_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "32c614165a649f5008b8dfa37994607668e857c78281b16ac30613d5d047e70f",
+              "size_bytes": 1995
+            },
+            "model.pt": {
+              "sha256": "4881f1bd6b2d36d192cd884d3ba69474926b35af165120e1266768c6333dd6ff",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "d977667bdc679214885eba1387e628693df54b9a73a12ef29f28f39e414c57e0",
+              "size_bytes": 1044791
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/qgnn_v4/20261116T145608Z_primary_phase08_rerun_quantum_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "0879d4f43b4c45ecd4cb2bc90ee31cdbde83808624a8163e0606702bb9e1777a",
+              "size_bytes": 1980
+            },
+            "model.pt": {
+              "sha256": "2c8a4708e4098079b2150a05c94e28bb2d19ccd495c7c2a74ba0eb5f2f6888be",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "fb92503a4ad93e7694b353ef50f939ad4058b7414aabc2031f907a992be212b3",
+              "size_bytes": 1044671
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/qgnn_v4/20261116T145714Z_primary_phase08_rerun_quantum_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "ca0883d5247d364342885049968ac7dd3863f999f26accc90382c77202339b47",
+              "size_bytes": 2008
+            },
+            "model.pt": {
+              "sha256": "df838c72504fe761ec176381cf4d2ec47e253601a8faa96e655b985a36bb95fd",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "d3eaa4f67339168a346f83d06654b56cdbc68918ca01d45a368eb3a0726bdca3",
+              "size_bytes": 1040849
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/qgnn_v4/20261116T150000Z_primary_phase08_rerun_quantum_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "b0cd2e53c0218e8e353d1478e68a0ceafa1feb0ee4f53e22f3e52cd79f53d86b",
+              "size_bytes": 1918
+            },
+            "model.pt": {
+              "sha256": "cd28429d7b4459adcb3d195a50abf6fda22978111b039048edbafd0f44314a3f",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "5e18469a50053fff090ce8f2727c34d600b21cca80a5acfe413db21d199525fc",
+              "size_bytes": 1032751
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/qgnn_v4/20261116T150429Z_primary_phase08_rerun_quantum_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "96f4380ded6e8530b79644c5b84f46c4a23d2febc95db8b75cd252cd5d82f248",
+              "size_bytes": 736
+            },
+            "metrics.json": {
+              "sha256": "a137362315ef5f5a455e5234e52a5cac5003c5b2355b4682d0315073d7c2a2ac",
+              "size_bytes": 1979
+            },
+            "model.pt": {
+              "sha256": "58483f2a879ac1b8ba0f8f39dbbe1bbd864459f5bfec6f35711dda2302660316",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "c633d615e13c131c6c58691bbaac516449d1eb91d7eebea4197087f3a4ad0899",
+              "size_bytes": 1040548
+            }
+          }
+        }
+      }
+    },
+    "amplitude_quantum": {
+      "gat": {
+        "42": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120017Z_primary_gat_amplitude_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "d12fca9f4d8d4d400c156acce370d275197bcdb4fdacca652c49b175dea8c20e",
+              "size_bytes": 1991
+            },
+            "model.pt": {
+              "sha256": "da62062fe3857bbbb76dc7e7af5e953ac1b480bfe542e3fa2951ec48ce4edbe4",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "f1ea96cdfcc04411f8ae1a8137c6ad4817c12693391183b57862ab6686f1ca82",
+              "size_bytes": 1041033
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120024Z_primary_gat_amplitude_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "cce75c3566797dadd1518c60ab1eb69a53d3dead110d44a4c19856866a87f9ca",
+              "size_bytes": 1992
+            },
+            "model.pt": {
+              "sha256": "8b1eb14c7097991f4487589b245e07de4008134baa490ee3e216169f6f0015cb",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "e1ec569771e3472cc5826cfab0971904deadf3e4b56c0a36e6fdac8269dfc81d",
+              "size_bytes": 1041208
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120031Z_primary_gat_amplitude_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "3daa162aba64712c57cbceba8bed23969385d1603281e6cf56c7e82033794bc2",
+              "size_bytes": 1869
+            },
+            "model.pt": {
+              "sha256": "cc5889d459a80f927b9e437baf214f2d0b665b9f00353dd2ab5666e234081029",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "05ec0134b243b8169c390257158f9fd6ed15bacd31fa57a8d50232dd5dfe0e10",
+              "size_bytes": 1041746
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120039Z_primary_gat_amplitude_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "1aedc144057acf72cf6da701bf428dc1c4ec72f0043fa3c5008714add58fba45",
+              "size_bytes": 1963
+            },
+            "model.pt": {
+              "sha256": "5bd96e1e4205582cebdff0a5a6c3cd68a79c9cf2ff34f82502e73efc9fd2181c",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "956880116535a31cf5012bf6d9a123fb029d65a3bd92ad16e23ad4f74af02a38",
+              "size_bytes": 1044859
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120045Z_primary_gat_amplitude_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "f88b5136872d3cbf0240d7aaba1a25f2c00a1503c3905f654b6eba7191c512fd",
+              "size_bytes": 1990
+            },
+            "model.pt": {
+              "sha256": "61313c487a6ca24af9f1428c592ba6106f6ab2a80e6c6ece723805ae83288a60",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "e32ec675068e41e3396d2517f9e2b3ca68533d235f039b6fe219c9df6b510711",
+              "size_bytes": 1041129
+            }
+          }
+        }
+      },
+      "gcn": {
+        "42": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120251Z_primary_gcn_amplitude_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "73d5d88ec1000edd638e88986f0a7f001437739c42a650623a8b366cc85e63e6",
+              "size_bytes": 2006
+            },
+            "model.pt": {
+              "sha256": "d9e33fd4c29245f29c838e3397aefeccc32a3ea9aaa9068c9fb7127d0eae84a4",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "5a1c6aa82c83d057919806a886fe773fa340ee8e1ca5a5f412ef3f50d9f4a5f2",
+              "size_bytes": 1045031
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120256Z_primary_gcn_amplitude_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "5351757fd3ebd1b11f6538095554518506300a4be5c2a9d3cd987f084e55a488",
+              "size_bytes": 1987
+            },
+            "model.pt": {
+              "sha256": "d88f96cb2718fe0d9080c38af4088f7b00cf8da72f7b3048b10c7d7e76f641c3",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "c90a6ae1af54dee79026470f70e89fa7a643090028a525821f85ab33c7dfc3a2",
+              "size_bytes": 1041053
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120302Z_primary_gcn_amplitude_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "3c31405725ceafc4bfb79f62e5905f1b9446637d143c0bb756bbcfdecec8b78d",
+              "size_bytes": 2008
+            },
+            "model.pt": {
+              "sha256": "768a28b3cbed51b65b50bcff5e6d6acde48f59fa2ccb93b834f79285ff9fe045",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "e756eddc76f825580dc248387203cc5e80a403019e4d5ee3a5dc55b0571dd1ef",
+              "size_bytes": 1044509
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120310Z_primary_gcn_amplitude_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "898d44bc45855d5b0b8a633c08139fa514e6da67b2131edd8b4148d6fbb932c6",
+              "size_bytes": 1978
+            },
+            "model.pt": {
+              "sha256": "8e568251f1ae38b877e8af1ab1c70e07d7e85c78ad774349484ebe36cf9c6a18",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "59600c700f75d27abad99f358c35419a23407cfcf26c44b653cfe5a88b4f2323",
+              "size_bytes": 1044998
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120317Z_primary_gcn_amplitude_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "6425703e3d4811be77b6acad3d6a4479c1f48f1f032c5a497424b479164ac3aa",
+              "size_bytes": 2001
+            },
+            "model.pt": {
+              "sha256": "8061352e82abba8e282586a51056872a069d705ca446c77b18f1721f56ef4b8e",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "155f3662801dd2f55c8e14bfe32853ae43b869c8ea665c8d0244312b4ac490db",
+              "size_bytes": 1040811
+            }
+          }
+        }
+      },
+      "hetero_graphsage": {
+        "42": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T113943Z_primary_amplitude_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "8216531659f466c527b1b8c4a4c7bcdc51891f977ce929f98b5aec3c090766b7",
+              "size_bytes": 2008
+            },
+            "model.pt": {
+              "sha256": "e6c04963a58a3a45a662289807e99cdf712b769300f9be998cecd26de4217cd3",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "c776887dd3a346e80549cdd14f2d0e8934db75f7be7e45707c2accac9b1a98b2",
+              "size_bytes": 1044927
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T113950Z_primary_amplitude_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "ac99866f5244c9013a192ef9e5123c39795cadac6fa0faa890b9377e37e09254",
+              "size_bytes": 2010
+            },
+            "model.pt": {
+              "sha256": "d90c83a290d14f36f8ac64e5cb81fb73aa9f661c564c048d7dce01dab51a19b0",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "77e3f625b19da318a055438587df837d8bfca61eea13a0c34fb86fa2db5259e3",
+              "size_bytes": 1044769
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T113955Z_primary_amplitude_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "b752a844ca50d62a967da7fe30676ab7a620917267b51447e92112e479ec5dc5",
+              "size_bytes": 1996
+            },
+            "model.pt": {
+              "sha256": "01653fcd1a493c2d86e935cdc12ffd4fc2bb9144cedb817edd2497e8ec0be76c",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "ff5160de587fc28774d976d4dec01e41b833abe251214d55a9c669775ee451c7",
+              "size_bytes": 1041196
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T114000Z_primary_amplitude_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "24624ce812551bb00a509673ccf7a2c65a9d74b5f7945e48f25a4022e1b0dbda",
+              "size_bytes": 2007
+            },
+            "model.pt": {
+              "sha256": "ba9e3a935f8c018894024da6e690841a33b8cc1bde5fb22e7824a4967f27b73f",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "c7bf4b4295ce04178a6e6fc91b2e9a5999d790e938037f5c6bdfa49d420e4eff",
+              "size_bytes": 1041190
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T114005Z_primary_amplitude_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "64087ae2d6a1be021f1fb0fbc4889738a53e86d3a669d75817ad346dd8072459",
+              "size_bytes": 1994
+            },
+            "model.pt": {
+              "sha256": "6a8f9362e30a7498dbff884c0b5e358bac7c4e3ab2d1ab24066231160401b2e3",
+              "size_bytes": 5827
+            },
+            "predictions.csv": {
+              "sha256": "1a626c4ecb8d8601027561d30d3c8bd6b98768e2f82f6a9ccd8fb890fd19ccd9",
+              "size_bytes": 1041630
+            }
+          }
+        }
+      }
+    },
+    "basis_quantum": {
+      "gat": {
+        "42": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120110Z_primary_gat_basis_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "436e4612d8036f45b3cba0b3160260a1d452db905c522c980a5bb4553cd7a6da",
+              "size_bytes": 1913
+            },
+            "model.pt": {
+              "sha256": "a275e3e80e0cdd06e665b7250d0d75294beec8da6ecb1040a8af23dc870a30bf",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "1c967d87dadfe685c4dfcd7cb4e63adb70300f4c76e850bbc673a184e3bfa3d3",
+              "size_bytes": 1025028
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120141Z_primary_gat_basis_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "82459f3e87fccafeeecf3d3e5713fca8fea3db6ba82741e49b33b834a11e7838",
+              "size_bytes": 1997
+            },
+            "model.pt": {
+              "sha256": "61d401f84661e273d171d85e2145a94f6ef2118e2daea2e068e3469dee66ac76",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "a132a8f4f1828f0a4a85f53fc3ac251ede7d269fba64324b585ec995cdb29950",
+              "size_bytes": 1043719
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120206Z_primary_gat_basis_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "566c4ca8e72f89f672523925fdfd68ad694243a556e55aa83e909420b6a69699",
+              "size_bytes": 2011
+            },
+            "model.pt": {
+              "sha256": "83bdf744ea2aa1c468c0df9016a565520556f62c436ef852666aec52ecdbd563",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "b6270b115384b45563adc714a2ade30135628155a651e5996b464201b15d7c12",
+              "size_bytes": 1049264
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120218Z_primary_gat_basis_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "e6511c8d0c477d87395f9adb345eb39848ee137495bd78623920e94cf8980f36",
+              "size_bytes": 1915
+            },
+            "model.pt": {
+              "sha256": "90cce35d2d3ff9cc8d7c68123864c394d2b83caa309bbef3db4bb4666315b4e1",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "ed72cfa237ce75302fa5be1aaf289c8f2fdf52a866c8212abec7781fb5220dec",
+              "size_bytes": 1046253
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120239Z_primary_gat_basis_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "222bc62dc1663e0be65525508593f9b7b694112ce11ea4afbd55c7289470d64e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "d41353cbf83133166f761444cfc1d40eabf6c19285682f76f9b06321e9bb4faf",
+              "size_bytes": 2000
+            },
+            "model.pt": {
+              "sha256": "eb43b93948f337e98543eb6bdf51796ba2c2497536975d2810503887779d956f",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "44dced26965587cad4371779ec64df2fa80fd4f227d67f3da090e18e4369edc4",
+              "size_bytes": 1024497
+            }
+          }
+        }
+      },
+      "gcn": {
+        "42": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120335Z_primary_gcn_basis_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "a47834bfc4ad49245325523d009f10c22de8e023a92c132ff910dd51696ac5ae",
+              "size_bytes": 1913
+            },
+            "model.pt": {
+              "sha256": "0c6fb689d448105be16d4c09eb4104910238e631e6c559b33c73cb1dddcf84fe",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "05389807d42179af1628abaaa532bf2a315a439cc05e69578b178a215a8650d2",
+              "size_bytes": 1046634
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120345Z_primary_gcn_basis_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "5b9f11867ebdeaca1804fbacab1e04dab1a821598e90fa9a06c087272f0cd790",
+              "size_bytes": 1822
+            },
+            "model.pt": {
+              "sha256": "f8fbe337785c47076be2545efbc50c37561a3072691d3220e7ce21563c9eca75",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "90940af7609c819d5706fde4645fb282135efafe867f2ef60d50c337a7426271",
+              "size_bytes": 1007345
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120359Z_primary_gcn_basis_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "083332b063792b0c3a698d8827e031102993be8d17f7bfd2d315e71532caf20a",
+              "size_bytes": 2012
+            },
+            "model.pt": {
+              "sha256": "e7e3317148f2f2420b6bf5f3907ae502a7f7872c55bbf72faaa6ede5f8e6a1f3",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "f8d1445489f40a188d6913f124186785a011902dbcb8f0186e7796e857ea9f1e",
+              "size_bytes": 1028247
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120411Z_primary_gcn_basis_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "a489c5f0ddefdf1a109f3087439d1187ce98edd52d99aad3cf83295cbee13d28",
+              "size_bytes": 1916
+            },
+            "model.pt": {
+              "sha256": "7b37ec07662b055d3c916340634a446174376d2d28ba3f243b8df86cb1a7f9c9",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "365409fb69b470bc8e0ccd2e6299a339254f74b12680bf0734ad01e59be7f661",
+              "size_bytes": 1047867
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T120442Z_primary_gcn_basis_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "ed731b3ecb0b3257838ec5ee3aef0c8e4e640e46431c60761339cc3b4f2e786e",
+              "size_bytes": 740
+            },
+            "metrics.json": {
+              "sha256": "2159e5360a2e884207f14cad60f5581256cb687ad2d14be3eb0048285c7d5ea0",
+              "size_bytes": 2013
+            },
+            "model.pt": {
+              "sha256": "8250c672ca622b46e2e5313df3c6232b1334dd99cb16a58d3a98e11c7daf8dc9",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "10f5dc96d16237d523a8c704307e8f696a38b812b3e369d40d8b4fe08707ad96",
+              "size_bytes": 1027664
+            }
+          }
+        }
+      },
+      "hetero_graphsage": {
+        "42": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T114031Z_primary_basis_seed42",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "f7f35663f04586d5cb0d6daa58de813e3b43e38113e1dd2d7b9f0570f8c785c3",
+              "size_bytes": 2014
+            },
+            "model.pt": {
+              "sha256": "4511b2747e61b094c288be5fc2da113b5d41d4185e12b76b4792b796a5cef76f",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "3c64484cd154c2c26848a541aeefdeb656d94b556c0073b7a2f9e6b29f1d5265",
+              "size_bytes": 1042309
+            }
+          }
+        },
+        "43": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T114100Z_primary_basis_seed43",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "0c671b836599e4abec78e1e89a0214678b33d11f5865b2a09d53dc5076790578",
+              "size_bytes": 2010
+            },
+            "model.pt": {
+              "sha256": "06aae0293d7262493fff06efc98f42c35f7e0d90ac5a8d48b2168f5b7ac66a2c",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "e32a03eaa322ac03e858a52c60030d7b977c900adadbca0c54866e828a07f79a",
+              "size_bytes": 995678
+            }
+          }
+        },
+        "44": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T114137Z_primary_basis_seed44",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "f5b9ce9db5a9cf5cc44166f0754b68c3afebe5204cdd8bfdc4ceb2c3ac1eca52",
+              "size_bytes": 1998
+            },
+            "model.pt": {
+              "sha256": "fe3707231a1d691d15fd19f797b78ee35ad2792f4b946918c70948c0de222790",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "d0b5f5559a8494ab05b1603772ad4c4692b1d13c54d87e2255d20808eb8644b8",
+              "size_bytes": 1041175
+            }
+          }
+        },
+        "45": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T114146Z_primary_basis_seed45",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "e9c4c4b2a002089cb19d8e8b582ae3082e58871d2c2bb157cddb8d6c77d4d398",
+              "size_bytes": 1916
+            },
+            "model.pt": {
+              "sha256": "36a552699d509f0a6d4207693ce20b7fc74299bdb26fb1572c7ffa2bf645e2df",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "f42bef4118045a4ace59db25172b15055917695a9b546cd752333d29741b20a7",
+              "size_bytes": 1020698
+            }
+          }
+        },
+        "46": {
+          "run_dir": "experiments/quantum_encoding/results/20261122T114158Z_primary_basis_seed46",
+          "files": {
+            "config.yaml": {
+              "sha256": "018dfa3b501ca915b253c9e49db5f2bc507c7de6ff0b7ad465ac067e8e3b6cc6",
+              "size_bytes": 753
+            },
+            "metrics.json": {
+              "sha256": "1659fa21f9f36a3c7052451a60d2d788450232c014a09e93f099f00d3dd6c5b7",
+              "size_bytes": 1821
+            },
+            "model.pt": {
+              "sha256": "4e06a1c2072804a66868263d70788397464abd173a84821d4c6df2272e670092",
+              "size_bytes": 5891
+            },
+            "predictions.csv": {
+              "sha256": "84f8334372e1702c431aea8aee148520e8eeed84f2f1de9288995363259854e1",
+              "size_bytes": 1027049
+            }
+          }
+        }
+      }
+    }
+  },
+  "missing": []
+}

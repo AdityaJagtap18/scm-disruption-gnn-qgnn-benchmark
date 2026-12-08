@@ -1,0 +1,112 @@
+<div class="page-header">
+  <div><h1 class="page-title">Dataset Selection</h1>
+    <p class="page-subtitle">Browse datasets generated through the Data Engineer workspace and promote one into a trainable benchmark.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Search</label>
+        <input class="input" placeholder="Filter by version label or status…" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (datasets().length) {
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <div class="grid grid-cols-2" style="gap:var(--space-4);">
+      <div class="stat-card"><div class="stat-label">Total datasets</div><div class="stat-value">{{ datasets().length }}</div></div>
+      <div class="stat-card"><div class="stat-label">Promoted to benchmark</div><div class="stat-value">{{ promotedCount }}</div></div>
+    </div>
+    <app-chart-card
+      title="Status breakdown"
+      subtitle="Dataset status share, this project"
+      [options]="statusDonutOption()"
+      [isEmpty]="!statusBreakdown.length"
+      [height]="220"
+    ></app-chart-card>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Datasets</div></div>
+  <div class="panel-body-flush">
+    @if (loadingDatasets()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
+    } @else if (!filteredDatasets.length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No datasets match.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Version</th><th>Status</th><th>Nodes</th><th>Edges</th><th>Quality</th><th>Benchmark</th><th></th></tr></thead>
+        <tbody>
+          @for (d of filteredDatasets; track d.id) {
+            <tr style="cursor:pointer;" (click)="toggleExpanded(d.id)">
+              <td>{{ d.versionLabel }}</td>
+              <td>
+                @switch (d.status) {
+                  @case ('ready') { <span class="badge badge-success">ready</span> }
+                  @case ('failed') { <span class="badge badge-danger">failed</span> }
+                  @default { <span class="badge badge-info">{{ d.status }}</span> }
+                }
+              </td>
+              <td class="font-mono">{{ d.nodeCount ?? '—' }}</td>
+              <td class="font-mono">{{ d.edgeCount ?? '—' }}</td>
+              <td>
+                @for (c of qualityChecks(d); track c.label) {
+                  <span class="badge" [class.badge-success]="c.passed" [class.badge-danger]="!c.passed" [title]="c.label" style="margin-right:4px;">{{ c.passed ? '✓' : '✗' }}</span>
+                }
+              </td>
+              <td class="font-mono text-xs">{{ d.benchmarkId ?? '—' }}</td>
+              <td (click)="$event.stopPropagation()">
+                @if (d.status === 'ready' && !d.benchmarkId) {
+                  <button class="btn btn-sm btn-primary" [disabled]="promotingId() === d.id" (click)="promote(d)">
+                    {{ promotingId() === d.id ? 'Promoting…' : 'Promote to training benchmark' }}
+                  </button>
+                } @else if (d.benchmarkId) {
+                  <button class="btn btn-sm" (click)="useInArchitectureStudio(d)">Use in Architecture Studio</button>
+                }
+              </td>
+            </tr>
+            @if (expandedId() === d.id) {
+              <tr>
+                <td colspan="7" style="background:var(--surface-sunken); padding:var(--space-4);">
+                  <div class="metric-row"><span class="metric-label">Generator config</span><span class="metric-value font-mono text-xs">{{ d.generatorConfig | json }}</span></div>
+                  <div class="metric-row"><span class="metric-label">Storage path</span><span class="metric-value font-mono text-xs">{{ d.storagePath }}</span></div>
+                  <div class="metric-row"><span class="metric-label">Created</span><span class="metric-value">{{ d.createdAt | date:'medium' }}</span></div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<div class="callout" style="margin-top:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">What "promote" does</div>
+    Copies the dataset's on-disk files into a
+    <code>data/benchmark/&lt;id&gt;/</code> directory and computes
+    train/validation/test splits (via <code>scm_dataset.benchmark.splits</code>)
+    — the same structure <code>scripts/build_benchmark.py</code> produces.
+    This makes it immediately usable as a training input in Architecture
+    Studio.
+  </div>
+</div>

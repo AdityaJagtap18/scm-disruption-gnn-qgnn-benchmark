@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Graph Construction Studio — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .studio-grid { display: grid; grid-template-columns: 1fr 320px; gap: var(--space-4); align-items: start; }
+  .legend-row { display: flex; gap: var(--space-4); padding: var(--space-3) var(--space-4) 0; font-size: var(--text-xs); color: var(--text-secondary); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  @media (max-width: 1180px) { .studio-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item active" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Graph Construction Studio</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Graph Construction Studio</h1>
+            <p class="page-subtitle">Configure and inspect how tabular supply-chain data becomes the graph consumed by GNN/QGNN models.</p></div>
+        </div>
+
+        <div class="tabs" data-tabs id="gsTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabPreview"><i data-lucide="share-2"></i>Graph Preview</div>
+          <div class="tab" data-tab-target="tabRules"><i data-lucide="list-tree"></i>Schema &amp; Construction Rules</div>
+          <div class="tab" data-tab-target="tabConn"><i data-lucide="activity"></i>Connectivity Analysis</div>
+        </div>
+
+        <!-- ===== Graph Preview ===== -->
+        <div data-tab-panel="tabPreview">
+          <div class="page-header" style="padding:0 0 var(--space-4);">
+            <div></div>
+            <div class="page-header-actions"><div class="segmented" id="colorSeg"><button class="active" data-seg-target="tier">By tier</button><button data-seg-target="risk">By risk</button></div></div>
+          </div>
+          <div class="studio-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div class="section-title">Dataset: SupplierRisk-QGNN v1.4</div>
+                <div class="stat-chip-row" style="display:flex;gap:6px;">
+                  <span class="stat-chip" id="chipNodes"><i data-lucide="box-select"></i>0 nodes</span>
+                  <span class="stat-chip" id="chipEdges"><i data-lucide="share-2"></i>0 edges</span>
+                </div>
+              </div>
+              <div class="legend-row" id="legendRow"></div>
+              <div class="panel-body-flush"><div class="graph-canvas-wrap"><svg class="graph-svg" id="graphSvg"></svg></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Node inspector</div></div>
+              <div class="panel-body" id="inspector"><p class="text-sm text-tertiary">Click a node in the graph to inspect its attributes and relationships.</p></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3" style="margin-top:var(--space-5);">
+            <div class="stat-card"><div class="stat-label"><i data-lucide="box-select"></i>Total nodes</div><div class="stat-value">2,670</div></div>
+            <div class="stat-card"><div class="stat-label"><i data-lucide="share-2"></i>Total edges</div><div class="stat-value">7,675</div></div>
+            <div class="stat-card"><div class="stat-label"><i data-lucide="percent"></i>Avg. degree</div><div class="stat-value">5.75</div></div>
+          </div>
+        </div>
+
+        <!-- ===== Schema & construction rules ===== -->
+        <div data-tab-panel="tabRules" hidden>
+          <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Node types</div></div>
+              <div class="panel-body-flush">
+                <table class="table">
+                  <thead><tr><th>Type</th><th>Count</th><th>Node features selected</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="badge badge-neutral">Supplier</span></td><td class="font-mono">1,120</td><td>lead_time, cost_index, capacity_util., cert_status</td></tr>
+                    <tr><td><span class="badge badge-neutral">Manufacturer</span></td><td class="font-mono">420</td><td>capacity_util., cert_status, contract_value</td></tr>
+                    <tr><td><span class="badge badge-neutral">Distributor</span></td><td class="font-mono">560</td><td>lead_time, demand_history_7d</td></tr>
+                    <tr><td><span class="badge badge-neutral">Retailer</span></td><td class="font-mono">570</td><td>demand_history_7d, geo_region</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Edge types</div></div>
+              <div class="panel-body-flush">
+                <table class="table">
+                  <thead><tr><th>Type</th><th>Relationship</th><th>Edge features selected</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="badge badge-neutral">supplies</span></td><td>Supplier → Manufacturer</td><td>lead_time, order_volume</td></tr>
+                    <tr><td><span class="badge badge-neutral">distributes</span></td><td>Manufacturer → Distributor</td><td>transit_time</td></tr>
+                    <tr><td><span class="badge badge-neutral">fulfills</span></td><td>Distributor → Retailer</td><td>order_volume</td></tr>
+                    <tr><td><span class="badge badge-neutral">backup_supplies</span></td><td>Supplier → Distributor (skip-tier)</td><td>— (structural only)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Graph construction rules</div></div>
+              <div class="panel-body stack" style="gap:var(--space-4);">
+                <div class="field"><label class="field-label">Directionality</label><select class="select"><option>Directed (flow-of-goods)</option><option>Undirected</option><option>Bidirectional (add reverse edges)</option></select></div>
+                <div class="field"><label class="field-label">Temporal graph configuration</label><select class="select"><option>Static snapshot (latest period)</option><option>Temporal — one graph per period</option><option>Temporal — sliding window (7 periods)</option></select></div>
+                <div class="field"><label class="field-label">Edge construction rule</label><select class="select"><option>Explicit transaction records</option><option>k-nearest neighbors by similarity</option><option>Threshold on historical order volume</option></select></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Allow skip-tier (backup) edges</label><label class="toggle"><input type="checkbox" checked><span class="track"></span></label></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Self-loops</label><label class="toggle"><input type="checkbox"><span class="track"></span></label></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Missing relationship detection</div></div>
+              <div class="panel-body">
+                <div class="metric-row"><span class="metric-label">Suppliers with no manufacturer link</span><span class="metric-value">0</span></div>
+                <div class="metric-row"><span class="metric-label">Manufacturers with no distributor link</span><span class="metric-value">2 <span class="badge badge-warning" style="margin-left:4px;">warn</span></span></div>
+                <div class="metric-row"><span class="metric-label">Retailers with no distributor link</span><span class="metric-value">0</span></div>
+                <div class="metric-row"><span class="metric-label">Expected vs. actual edge types</span><span class="metric-value">4 / 4 present</span></div>
+                <p class="text-xs text-tertiary" style="margin-top:8px;">2 manufacturers lack a downstream distributor relationship — likely new entities added this generation run; see Data Quality for remediation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Connectivity analysis ===== -->
+        <div data-tab-panel="tabConn" hidden>
+          <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+            <div class="stat-card"><div class="stat-label"><i data-lucide="circle-off"></i>Isolated nodes</div><div class="stat-value" id="statIsolated">0</div></div>
+            <div class="stat-card"><div class="stat-label"><i data-lucide="copy-x"></i>Duplicate edges</div><div class="stat-value" id="statDupes">0</div></div>
+            <div class="stat-card"><div class="stat-label"><i data-lucide="git-branch"></i>Connected components</div><div class="stat-value" id="statComponents">0</div></div>
+            <div class="stat-card"><div class="stat-label"><i data-lucide="percent"></i>Largest component</div><div class="stat-value" id="statLargest">0%</div></div>
+          </div>
+          <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Degree distribution</div></div>
+              <div class="panel-body" style="height:240px;"><canvas id="degreeChart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Node &amp; edge type distribution</div></div>
+              <div class="panel-body" style="height:240px;"><canvas id="typeChart"></canvas></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Connected component sizes (top 10)</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="componentChart"></canvas></div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/graph-visualization.js"></script>
+<script src="../assets/js/de-viz.js"></script>
+<script>
+  const tiers = [
+    { key:'sup', label:'Suppliers', count: 42 },
+    { key:'man', label:'Manufacturers', count: 16 },
+    { key:'dis', label:'Distributors', count: 20 },
+    { key:'ret', label:'Retailers', count: 20 },
+  ];
+  const graph = QSCGraph.buildGraph({ tiers, seed: 7, edgeProbAdjacent: 0.3, edgeProbSkip: 0.03, disruptionProbability: 0.1 });
+  let colorBy = 'tier';
+  let selectedId = null;
+
+  function legendHTML() {
+    if (colorBy === 'tier') {
+      const colors = ['#2f71b0','#5a4fc4','#c17a3b','#1e7a46'];
+      return tiers.map((t,i) => `<span><span class="legend-dot" style="background:${colors[i]}"></span>${t.label}</span>`).join('');
+    }
+    return `<span><span class="legend-dot" style="background:var(--status-success-fg)"></span>Low risk</span>
+            <span><span class="legend-dot" style="background:var(--status-warning-fg)"></span>Medium risk</span>
+            <span><span class="legend-dot" style="background:var(--status-danger-fg)"></span>High risk</span>
+            <span><span class="legend-dot" style="background:var(--n-0);border:1px solid var(--status-danger-fg);"></span>Disrupted (ring)</span>`;
+  }
+
+  function renderGraph() {
+    document.getElementById('legendRow').innerHTML = legendHTML();
+    QSCGraph.render(document.getElementById('graphSvg'), graph, {
+      colorBy,
+      onNodeClick: (n) => { selectedId = n.id; showInspector(n); renderGraph(); },
+    });
+    document.getElementById('chipNodes').innerHTML = `<i data-lucide="box-select"></i>${graph.stats.nodeCount} nodes`;
+    document.getElementById('chipEdges').innerHTML = `<i data-lucide="share-2"></i>${graph.stats.edgeCount} edges`;
+    if (selectedId) {
+      const g = document.querySelector(`.graph-node[data-id="${selectedId}"]`);
+      if (g) g.classList.add('selected');
+    }
+    window.lucide.createIcons();
+  }
+
+  function showInspector(n) {
+    const inbound = graph.edges.filter(e => e.target === n.id);
+    const outbound = graph.edges.filter(e => e.source === n.id);
+    document.getElementById('inspector').innerHTML = `
+      <div class="font-semibold" style="margin-bottom:2px;">${n.label}</div>
+      <div class="text-xs text-tertiary font-mono" style="margin-bottom:var(--space-3);">${n.id}</div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="layers"></i>Tier</span><span class="metric-value">${n.tierLabel}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="shield-alert"></i>Risk level</span><span class="badge badge-${n.risk==='high'?'danger':n.risk==='medium'?'warning':'success'}">${n.risk}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="triangle-alert"></i>Disrupted</span><span class="metric-value">${n.disrupted ? 'Yes' : 'No'}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="arrow-down-to-line"></i>Upstream edges</span><span class="metric-value">${inbound.length}</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="arrow-up-from-line"></i>Downstream edges</span><span class="metric-value">${outbound.length}</span></div>
+      <p class="text-xs text-tertiary" style="margin-top:var(--space-3);">Synthetic node attributes (lead time, capacity, cost index) would appear here once feature engineering has run — see Feature Engineering Studio.</p>`;
+    window.lucide.createIcons();
+  }
+
+  window.addEventListener('qsc:segment-change', (e) => {
+    if (e.detail.group !== 'colorSeg') return;
+    colorBy = e.detail.target;
+    renderGraph();
+  });
+
+  renderGraph();
+
+  // ---- Connectivity analysis ----
+  const degDist = DEViz.degreeDistribution(graph);
+  const components = DEViz.connectedComponents(graph);
+  const dupes = DEViz.duplicateEdgeCount(graph);
+  document.getElementById('statIsolated').textContent = degDist.isolated;
+  document.getElementById('statDupes').textContent = dupes;
+  document.getElementById('statComponents').textContent = components.count;
+  document.getElementById('statLargest').textContent = (components.largestFraction*100).toFixed(1) + '%';
+
+  QSCCharts.bar(document.getElementById('degreeChart'), degDist.labels, degDist.counts, { color: QSCCharts.palette.accent,
+    options: { scales: { x: { title: { display:true, text:'degree' } }, y: { title: { display:true, text:'# nodes' } } } } });
+
+  QSCCharts.bar(document.getElementById('typeChart'), tiers.map(t=>t.label), tiers.map(t=>t.count), { color: ['#2f71b0','#5a4fc4','#c17a3b','#1e7a46'] });
+
+  QSCCharts.bar(document.getElementById('componentChart'), components.sizes.slice(0,10).map((_,i)=>'C'+(i+1)), components.sizes.slice(0,10), { color: QSCCharts.palette.neutral });
+</script>
+</body>
+</html>

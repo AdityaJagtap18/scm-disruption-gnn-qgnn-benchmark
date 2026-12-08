@@ -1,0 +1,33 @@
+<div class="page-header">
+  <div><h1 class="page-title">Data Sources</h1>
+    <p class="page-subtitle">The data sources available to this platform.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">No external connectors</div>
+    This platform has no integration with any external database,
+    warehouse, ERP system or third-party API. The only data source is
+    the synthetic generator's own config templates, validated
+    server-side against
+    <code>DatasetGenerationService.ALLOWED_CONFIG_NAMES</code>.
+  </div>
+</div>
+
+<div class="grid grid-cols-3" style="gap:var(--space-4);">
+  @for (s of sources; track s.configFile) {
+    <div class="panel">
+      <div class="panel-header">
+        <div class="section-title">{{ s.name }}</div>
+        <span class="badge badge-success"><i data-lucide="check"></i>Connected</span>
+      </div>
+      <div class="panel-body">
+        <p class="text-sm" style="margin-bottom:var(--space-3);">{{ s.description }}</p>
+        <div class="metric-row"><span class="metric-label">Config file</span><span class="metric-value font-mono">{{ s.configFile }}</span></div>
+        <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">Synthetic generator</span></div>
+        <div class="metric-row"><span class="metric-label">Datasets generated (all your projects)</span><span class="metric-value font-mono">{{ loadingUsage() ? '…' : usageCount(s.configFile) }}</span></div>
+      </div>
+    </div>
+  }
+</div>

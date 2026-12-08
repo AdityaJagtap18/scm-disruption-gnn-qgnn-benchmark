@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data Monitoring — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item active" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Data Monitoring</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Data Monitoring</h1>
+            <p class="page-subtitle">Drift, freshness and pipeline reliability trends for SupplierRisk-QGNN.</p></div>
+        </div>
+
+        <div class="grid grid-cols-4" style="margin-bottom:var(--space-5);">
+          <div class="stat-card"><div class="stat-label"><i data-lucide="trending-up"></i>Active drift alerts</div><div class="stat-value">1</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="clock"></i>Data freshness</div><div class="stat-value">2h ago</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="file-diff"></i>Schema drift events (30d)</div><div class="stat-value">1</div></div>
+          <div class="stat-card"><div class="stat-label"><i data-lucide="octagon-alert"></i>Pipeline failure rate (30d)</div><div class="stat-value">2.8%</div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Active alerts</div></div>
+          <div class="panel-body-flush">
+            <table class="table">
+              <thead><tr><th>Alert</th><th>Type</th><th>Severity</th><th>Detected</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>demand_history_7d mean shifted +9% vs. v1.3 baseline</td><td>Feature drift</td><td><span class="badge badge-warning">Medium</span></td><td>1 day ago</td><td><span class="badge badge-info">Investigating</span></td></tr>
+                <tr><td>New column contract_value_usd added in v1.4</td><td>Schema drift</td><td><span class="badge badge-info">Info</span></td><td>2 hours ago</td><td><span class="badge badge-success">Acknowledged</span></td></tr>
+                <tr><td>disruption_label positive rate rose from 12.1% → 13.8%</td><td>Label drift</td><td><span class="badge badge-warning">Medium</span></td><td>2 hours ago</td><td><span class="badge badge-info">Investigating</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Feature drift — demand_history_7d mean, by version</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="driftChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Distribution drift — lead_time_days (v1.3 vs v1.4)</div></div>
+            <div class="panel-body" style="height:220px;"><canvas id="distDriftChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-bottom:var(--space-5);">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Missing-value rate trend</div></div>
+            <div class="panel-body" style="height:200px;"><canvas id="missingTrendChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Label distribution by version</div></div>
+            <div class="panel-body" style="height:200px;"><canvas id="labelTrendChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Graph structural change (nodes/edges by version)</div></div>
+            <div class="panel-body" style="height:200px;"><canvas id="structChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Pipeline failure trend (30d)</div></div>
+            <div class="panel-body" style="height:200px;"><canvas id="failChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:var(--space-5);">
+          <div class="panel-header"><div class="section-title">Data source freshness</div></div>
+          <div class="panel-body-flush">
+            <table class="table" id="freshnessTable"></table>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative monitoring</div>Drift metrics are mock values computed against deterministic mock history, not live statistical tests (e.g. PSI, KS-test) against a production pipeline.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/de-data.js"></script>
+<script>
+  const D = DEData;
+  const versions = [...D.datasetVersions].reverse();
+
+  QSCCharts.line(document.getElementById('driftChart'), versions.map(v=>v.version), [{label:'mean demand_history_7d', data: D.driftSeries(3, 380, versions.length), color: QSCCharts.palette.warning, fill:true}]);
+
+  const bins = Array.from({length:10},(_,i)=>i);
+  const seed1 = QSCCharts.mulberry32(11), seed2 = QSCCharts.mulberry32(12);
+  QSCCharts.line(document.getElementById('distDriftChart'), bins.map(String), [
+    { label:'v1.3', data: bins.map(()=>+(seed1()*40+10).toFixed(1)), color: QSCCharts.palette.neutral },
+    { label:'v1.4', data: bins.map(()=>+(seed2()*40+14).toFixed(1)), color: QSCCharts.palette.accent },
+  ]);
+
+  QSCCharts.line(document.getElementById('missingTrendChart'), versions.map(v=>v.version), [{label:'Missing %', data: D.driftSeries(44, 0.5, versions.length).map(v=>Math.max(0,v)), color: QSCCharts.palette.accent}]);
+  QSCCharts.line(document.getElementById('labelTrendChart'), versions.map(v=>v.version), [{label:'Positive class %', data: [10.2,11.4,12.1,13.8,14.1].slice(0,versions.length), color: QSCCharts.palette.danger, fill:true}]);
+
+  QSCCharts.line(document.getElementById('structChart'), versions.map(v=>v.version), [
+    { label:'Nodes', data: versions.map(v=>v.nodes), color: QSCCharts.palette.accent },
+    { label:'Edges', data: versions.map(v=>v.edges), color: QSCCharts.palette.warning },
+  ]);
+
+  const weeks = Array.from({length:8},(_,i)=>'W'+(i+1));
+  QSCCharts.bar(document.getElementById('failChart'), weeks, [1,0,2,1,0,1,0,1], { color: QSCCharts.palette.danger });
+
+  document.getElementById('freshnessTable').innerHTML = `<thead><tr><th>Source</th><th>Last sync</th><th>Expected cadence</th><th>Status</th></tr></thead>
+    <tbody>${D.dataSources.map(s => `<tr><td>${s.name}</td><td>${s.lastSync}</td><td>Daily</td>
+      <td><span class="badge ${s.status==='healthy'?'badge-success':s.status==='warning'?'badge-warning':'badge-danger'}">${s.status==='healthy'?'Fresh':s.status==='warning'?'Degraded':'Stale'}</span></td></tr>`).join('')}</tbody>`;
+
+  window.lucide.createIcons();
+</script>
+</body>
+</html>

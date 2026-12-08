@@ -1,0 +1,34 @@
+{
+  "shots": 10000,
+  "tolerance": 0.03,
+  "runs": [
+    {
+      "target": "qpp-cpu",
+      "target_confirmed": "qpp-cpu",
+      "counts": {
+        "00": 5033,
+        "11": 4967
+      },
+      "probabilities": {
+        "00": 0.5033,
+        "11": 0.4967
+      },
+      "bell_state_verified": true,
+      "status": "PASS"
+    },
+    {
+      "target": "nvidia",
+      "target_confirmed": "nvidia",
+      "counts": {
+        "00": 5045,
+        "11": 4955
+      },
+      "probabilities": {
+        "00": 0.5045,
+        "11": 0.4955
+      },
+      "bell_state_verified": true,
+      "status": "PASS"
+    }
+  ]
+}

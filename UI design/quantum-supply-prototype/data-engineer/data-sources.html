@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data Source Management — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .dropzone { border: 2px dashed var(--border-strong); border-radius: var(--radius-md); padding: var(--space-10) var(--space-6); text-align: center; background: var(--n-25); cursor: pointer; transition: border-color 120ms ease, background 120ms ease; }
+  .dropzone:hover, .dropzone.drag-over { border-color: var(--accent-400); background: var(--accent-50); }
+  .dropzone .dz-icon { width: 40px; height: 40px; margin: 0 auto 12px; border-radius: 50%; background: var(--n-0); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-xs); }
+  .format-chip-row { display: flex; gap: 8px; justify-content: center; margin-top: var(--space-3); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item active" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Data Source Management</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Data Source Management</h1>
+            <p class="page-subtitle">External and synthetic sources feeding the SupplierRisk-QGNN dataset.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary" data-modal-open="addSourceModal"><i data-lucide="plus"></i>Add source</button></div>
+        </div>
+
+        <div class="tabs" data-tabs id="srcTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabSources"><i data-lucide="plug"></i>Connected Sources</div>
+          <div class="tab" data-tab-target="tabUpload"><i data-lucide="upload"></i>File Upload</div>
+          <div class="tab" data-tab-target="tabSchema"><i data-lucide="table-2"></i>Schema Inspector</div>
+          <div class="tab" data-tab-target="tabHistory"><i data-lucide="history"></i>Import History</div>
+        </div>
+
+        <div data-tab-panel="tabSources">
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Connected sources</div></div>
+            <div class="panel-body-flush">
+              <table class="table" id="sourcesTable">
+                <thead><tr><th>Source</th><th>Type</th><th>Format</th><th>Records</th><th>Last sync</th><th>Status</th><th></th></tr></thead>
+                <tbody id="sourcesBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Prototype note</div>The SupplierRisk-QGNN dataset in this project is fully synthetic; external sources are shown to illustrate how real feeds would plug into the same pipeline.</div></div>
+        </div>
+
+        <div data-tab-panel="tabUpload" hidden>
+          <div class="grid" style="grid-template-columns: 1fr 340px; gap:var(--space-4);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Upload a dataset file</div></div>
+              <div class="panel-body">
+                <div class="dropzone" id="dropzone">
+                  <div class="dz-icon"><i data-lucide="upload-cloud"></i></div>
+                  <div class="font-medium text-sm">Drag and drop a file here, or click to browse</div>
+                  <div class="text-xs text-tertiary" style="margin-top:4px;">Supported formats: CSV, JSON, Parquet · up to 500 MB</div>
+                  <div class="format-chip-row">
+                    <span class="badge badge-neutral">.csv</span><span class="badge badge-neutral">.json</span><span class="badge badge-neutral">.parquet</span><span class="badge badge-neutral">.jsonl</span>
+                  </div>
+                  <input type="file" id="fileInput" style="display:none;" accept=".csv,.json,.parquet,.jsonl">
+                </div>
+                <div id="uploadProgress" style="display:none;margin-top:var(--space-4);">
+                  <div class="row justify-between text-xs text-secondary" style="margin-bottom:6px;"><span id="uploadFileName">—</span><span id="uploadPct">0%</span></div>
+                  <div class="progress"><div class="progress-bar" id="uploadBar" style="width:0%;"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Ingestion settings</div></div>
+              <div class="panel-body stack" style="gap:var(--space-4);">
+                <div class="field"><label class="field-label">Target dataset</label><select class="select"><option>SupplierRisk-QGNN (merge)</option><option>New dataset…</option></select></div>
+                <div class="field"><label class="field-label">Delimiter (CSV)</label><select class="select"><option>Comma ( , )</option><option>Semicolon ( ; )</option><option>Tab</option></select></div>
+                <div class="field"><label class="field-label">Header row</label><select class="select"><option>First row</option><option>None — specify columns</option></select></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Infer schema automatically</label><label class="toggle"><input type="checkbox" checked><span class="track"></span></label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabSchema" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="section-title">Schema inspector</div>
+              <select class="select" id="schemaSourceSelect" style="width:260px;"></select>
+            </div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Missing %</th><th>Role</th></tr></thead>
+                <tbody id="schemaBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-panel="tabHistory" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Import history</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Run</th><th>Source</th><th>Rows</th><th>Duration</th><th>Status</th><th>When</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-mono">import_0231</td><td>Warehouse snapshots</td><td class="font-mono">19,204</td><td>0m 52s</td><td><span class="badge badge-success">Completed</span></td><td>1 day ago</td></tr>
+                  <tr><td class="font-mono">import_0230</td><td>Logistics API (mock)</td><td class="font-mono">41,009</td><td>2m 11s</td><td><span class="badge badge-warning">Completed w/ warnings</span></td><td>6 hours ago</td></tr>
+                  <tr><td class="font-mono">import_0229</td><td>ERP export — procurement.csv</td><td class="font-mono">8,412</td><td>0m 14s</td><td><span class="badge badge-success">Completed</span></td><td>3 days ago</td></tr>
+                  <tr><td class="font-mono">import_0228</td><td>Supplier registry (legacy)</td><td class="font-mono">1,980</td><td>0m 38s</td><td><span class="badge badge-danger">Failed — connection timeout</span></td><td>14 days ago</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="addSourceModal">
+  <div class="modal">
+    <div class="modal-header"><div class="font-semibold">Add data source</div><button class="btn-icon btn-ghost" data-modal-close="addSourceModal"><i data-lucide="x"></i></button></div>
+    <div class="modal-body stack" style="gap:var(--space-4);">
+      <div class="field"><label class="field-label">Source type</label><select class="select" id="newSourceType"><option>File upload (CSV/Parquet)</option><option>REST API</option><option>Database connection</option><option>Synthetic Generator</option></select></div>
+      <div class="field"><label class="field-label">Name</label><input class="input" placeholder="e.g. Regional warehouse feed"></div>
+      <div class="field" id="dbFieldsRow" style="display:none;">
+        <label class="field-label">Connection string</label><input class="input font-mono" placeholder="postgresql://host:5432/db">
+      </div>
+      <div class="field"><label class="field-label">Sync frequency</label><select class="select"><option>Manual</option><option>Hourly</option><option>Daily</option><option>Weekly</option></select></div>
+      <button class="btn btn-sm" id="testConnBtn"><i data-lucide="zap"></i>Test connection</button>
+      <div id="testConnResult"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" data-modal-close="addSourceModal">Cancel</button><button class="btn btn-primary" data-modal-close="addSourceModal"><i data-lucide="plus"></i>Add source</button></div>
+  </div>
+</div>
+
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/de-data.js"></script>
+<script>
+  const statusMap = { healthy: 'badge-success', warning: 'badge-warning', danger: 'badge-danger' };
+  const statusLabel = { healthy: 'Healthy', warning: 'Rate limited', danger: 'Stale' };
+  document.getElementById('sourcesBody').innerHTML = DEData.dataSources.map((s, i) => `
+    <tr data-idx="${i}">
+      <td class="font-medium">${s.name}</td><td><span class="badge badge-neutral">${s.type}</span></td><td class="font-mono">${s.format}</td>
+      <td class="font-mono">${s.records}</td><td>${s.lastSync}</td>
+      <td><span class="badge ${statusMap[s.status]}">${statusLabel[s.status]}</span></td>
+      <td><div class="row gap-2"><button class="btn btn-sm test-btn" data-idx="${i}"><i data-lucide="zap"></i>Test</button></div></td>
+    </tr>`).join('');
+  window.lucide.createIcons();
+
+  document.getElementById('sourcesBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('.test-btn');
+    if (!btn) return;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Testing…';
+    window.lucide.createIcons();
+    setTimeout(() => {
+      btn.innerHTML = '<i data-lucide="check-circle-2"></i>Connection OK';
+      window.lucide.createIcons();
+      setTimeout(() => { btn.innerHTML = original; window.lucide.createIcons(); }, 1800);
+    }, 800);
+  });
+
+  document.getElementById('newSourceType').addEventListener('change', (e) => {
+    document.getElementById('dbFieldsRow').style.display = e.target.value.includes('Database') ? 'flex' : 'none';
+  });
+  document.getElementById('testConnBtn').addEventListener('click', function () {
+    this.disabled = true;
+    this.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Testing…';
+    window.lucide.createIcons();
+    setTimeout(() => {
+      document.getElementById('testConnResult').innerHTML = '<div class="badge badge-success" style="margin-top:4px;"><i data-lucide="check"></i>Connected — 42ms latency</div>';
+      this.disabled = false;
+      this.innerHTML = '<i data-lucide="zap"></i>Test connection';
+      window.lucide.createIcons();
+    }, 900);
+  });
+
+  // ---- Schema inspector ----
+  const schemaSel = document.getElementById('schemaSourceSelect');
+  schemaSel.innerHTML = DEData.dataSources.map(s => `<option>${s.name}</option>`).join('');
+  function renderSchema() {
+    document.getElementById('schemaBody').innerHTML = DEData.columns.map(c => `
+      <tr><td class="font-mono font-medium">${c.name}</td><td>${c.dtype}</td><td>${c.nullable ? 'Yes' : 'No'}</td>
+      <td class="font-mono">${c.missingPct}%</td><td><span class="badge badge-neutral">${c.role}</span></td></tr>`).join('');
+  }
+  schemaSel.addEventListener('change', renderSchema);
+  renderSchema();
+
+  // ---- Upload simulation ----
+  const dropzone = document.getElementById('dropzone');
+  function simulateUpload(name) {
+    document.getElementById('uploadProgress').style.display = 'block';
+    document.getElementById('uploadFileName').textContent = name;
+    let pct = 0;
+    const timer = setInterval(() => {
+      pct = Math.min(100, pct + 8 + Math.random()*10);
+      document.getElementById('uploadBar').style.width = pct + '%';
+      document.getElementById('uploadPct').textContent = Math.round(pct) + '%';
+      if (pct >= 100) clearInterval(timer);
+    }, 180);
+  }
+  dropzone.addEventListener('click', () => document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change', (e) => { if (e.target.files[0]) simulateUpload(e.target.files[0].name); });
+  ['dragover','dragenter'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('drag-over'); }));
+  ['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('drag-over'); }));
+  dropzone.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) simulateUpload(f.name); });
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+</body>
+</html>

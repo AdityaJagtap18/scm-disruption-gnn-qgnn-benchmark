@@ -1,0 +1,33 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "qsc-prototype",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["UI design/quantum-supply-prototype/.devserver/nocache_server.py", "4173", "UI design/quantum-supply-prototype"],
+      "port": 4173
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "--prefix", "frontend", "--", "--port", "4200"],
+      "port": 4200
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "java",
+      "runtimeArgs": [
+        "-jar", "backend/target/app-0.1.0.jar",
+        "--spring.datasource.url=jdbc:postgresql://localhost:5433/scm_platform",
+        "--spring.flyway.locations=filesystem:infra/postgres/migrations"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "python-runtime",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["CELERY_TASK_ALWAYS_EAGER=true", ".venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "python-runtime"],
+      "port": 8000
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+/*
+  Design System — Quantum Supply Chain Intelligence
+  Light, warm-neutral enterprise theme. No purple-heavy gradients, no neon.
+  Tokens only in this file; components.css / layouts.css consume them.
+*/
+
+:root {
+  /* ---------- Neutrals (warm gray scale) ---------- */
+  --n-0: #ffffff;
+  --n-25: #fbfaf9;
+  --n-50: #f7f5f3;
+  --n-75: #f1efec;
+  --n-100: #e9e6e1;
+  --n-150: #ddd9d2;
+  --n-200: #cfc9c0;
+  --n-300: #b3aca0;
+  --n-400: #948c7e;
+  --n-500: #786f61;
+  --n-600: #5e564a;
+  --n-700: #473f36;
+  --n-800: #332c26;
+  --n-900: #221d18;
+
+  /* ---------- Brand / accent ---------- */
+  --accent-50: #eef4fb;
+  --accent-100: #dbe8f6;
+  --accent-200: #b4d0ec;
+  --accent-300: #85b2de;
+  --accent-400: #5590cc;
+  --accent-500: #2f71b0;
+  --accent-600: #235a8d;
+  --accent-700: #1c4770;
+  --accent-800: #16365578;
+  --accent-900: #122a44;
+
+  /* ---------- Semantic status colors ---------- */
+  --status-success-bg: #e9f5ee;
+  --status-success-fg: #1e7a46;
+  --status-success-border: #bfe3cd;
+
+  --status-warning-bg: #fdf3e0;
+  --status-warning-fg: #93620b;
+  --status-warning-border: #f3dca8;
+
+  --status-danger-bg: #fbeae9;
+  --status-danger-fg: #ad2e26;
+  --status-danger-border: #f2c6c2;
+
+  --status-info-bg: #eaf1fa;
+  --status-info-fg: #255f92;
+  --status-info-border: #c6dcf0;
+
+  --status-neutral-bg: #f1efec;
+  --status-neutral-fg: #5e564a;
+  --status-neutral-border: #ddd9d2;
+
+  /* ---------- Quantum-specific scientific color coding ---------- */
+  /* Kept desaturated/consistent with light theme — not neon */
+  --q-gate-encoding: #5590cc;   /* data encoding gates */
+  --q-gate-entangle: #c17a3b;   /* entangling gates (CNOT/CZ/SWAP) */
+  --q-gate-rotation: #6a7fd6;   /* parameterized rotation gates */
+  --q-gate-measure: #8a8378;    /* measurement */
+  --q-axis-x: #c84f3d;
+  --q-axis-y: #2d8a5b;
+  --q-axis-z: #2f71b0;
+  --q-state-vector: #5a4fc4;
+
+  /* ---------- Surfaces ---------- */
+  --surface-page: var(--n-50);
+  --surface-raised: var(--n-0);
+  --surface-sunken: var(--n-75);
+  --surface-shell: var(--n-0);
+  --surface-overlay: rgba(34, 29, 24, 0.45);
+
+  /* ---------- Text ---------- */
+  --text-primary: var(--n-800);
+  --text-secondary: var(--n-600);
+  --text-tertiary: var(--n-400);
+  --text-on-accent: #ffffff;
+  --text-link: var(--accent-600);
+
+  /* ---------- Borders ---------- */
+  --border-subtle: var(--n-100);
+  --border-default: var(--n-150);
+  --border-strong: var(--n-200);
+
+  /* ---------- Shadows (very restrained) ---------- */
+  --shadow-xs: 0 1px 2px rgba(34, 29, 24, 0.05);
+  --shadow-sm: 0 1px 3px rgba(34, 29, 24, 0.07), 0 1px 2px rgba(34, 29, 24, 0.04);
+  --shadow-md: 0 4px 10px rgba(34, 29, 24, 0.08), 0 1px 3px rgba(34, 29, 24, 0.05);
+  --shadow-lg: 0 10px 24px rgba(34, 29, 24, 0.10), 0 2px 6px rgba(34, 29, 24, 0.06);
+
+  /* ---------- Radius ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* ---------- Spacing scale ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---------- Typography ---------- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12.5px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---------- Layout ---------- */
+  --shell-header-h: 56px;
+  --shell-subnav-h: 48px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --panel-w: 360px;
+
+  /* ---------- Motion ---------- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
+
+  /* ---------- Z-index ---------- */
+  --z-shell: 100;
+  --z-dropdown: 200;
+  --z-drawer: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+/* ---------- Base reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+  background: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+button { font-family: inherit; }
+a { color: var(--text-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+svg { display: block; }
+
+/* The [hidden] attribute must always win over a utility class's own
+   `display` (e.g. .stack/.explain-steps), which otherwise ties on
+   specificity and loses to source order. */
+[hidden] { display: none !important; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--n-200); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--n-300); }
+
+/* ---------- Typography utility classes ---------- */
+.text-xs { font-size: var(--text-xs); }
+.text-sm { font-size: var(--text-sm); }
+.text-base { font-size: var(--text-base); }
+.text-md { font-size: var(--text-md); }
+.text-lg { font-size: var(--text-lg); }
+.text-xl { font-size: var(--text-xl); }
+.text-2xl { font-size: var(--text-2xl); }
+.text-3xl { font-size: var(--text-3xl); }
+
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.font-medium { font-weight: var(--weight-medium); }
+.font-semibold { font-weight: var(--weight-semibold); }
+.font-mono { font-family: var(--font-mono); }
+
+.page-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.page-subtitle {
+  font-size: var(--text-md);
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
+}
+.section-title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+.eyebrow {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}

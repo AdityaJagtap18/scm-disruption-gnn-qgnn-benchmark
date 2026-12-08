@@ -1,0 +1,96 @@
+<div class="page-header">
+  <div><h1 class="page-title">Control Tower</h1>
+    <p class="page-subtitle">Per-dataset region risk and dataset activity.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>There is no real-time supplier/shipment risk prediction service. Region risk below is read directly from the selected dataset's own graph — not an external table. Most datasets here use synthetic region labels (e.g. "stable_0") with their own independently-generated risk scores, since real-world calibration defaults to off.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Dataset version (ready)</label>
+        @if (loadingDatasets()) {
+          <p class="text-sm text-tertiary">Loading…</p>
+        } @else {
+          <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="loadRegions()">
+            @for (d of readyDatasets; track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+          </select>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (loadingRegions()) {
+  <p class="text-sm text-tertiary">Loading region summary…</p>
+} @else {
+  <div class="grid grid-cols-3" style="margin-bottom:var(--space-6); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Regions in this dataset</div><div class="stat-value">{{ regions().length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Ready datasets</div><div class="stat-value">{{ readyDatasetCount }}</div></div>
+    <div class="stat-card"><div class="stat-label">Live inference services</div><div class="stat-value text-tertiary" style="font-size:14px;">None (0)</div></div>
+  </div>
+
+  @if (regions().length && !usesRealWorldCalibration()) {
+    <div class="callout" style="margin-bottom:var(--space-5);">
+      <i data-lucide="info"></i>
+      <div>This dataset uses synthetic region labels (not real country names) — <code>use_real_region_calibration</code> was off when it was generated. The risk scores below are still measured values from this dataset's own graph, just not tied to a real-world country identity.</div>
+    </div>
+  }
+
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Top 10 highest average risk"
+      subtitle="Average risk, this dataset's own regions"
+      [options]="topRiskOption()"
+      [isEmpty]="!topRiskRegions.length"
+      emptyMessage="No region nodes found for this dataset."
+      [height]="260"
+    ></app-chart-card>
+    <app-chart-card
+      title="Dataset status breakdown"
+      subtitle="Dataset status share, active project"
+      [options]="statusDonutOption()"
+      [isEmpty]="!datasetStatusBreakdown.length"
+      emptyMessage="No datasets in the active project yet."
+      [height]="260"
+    ></app-chart-card>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="section-title">Top 10 highest average risk (this dataset's own region nodes)</div></div>
+    <div class="panel-body-flush">
+      <table class="table">
+        <thead><tr><th>Region</th><th>Geopolitical</th><th>Trade</th><th>Natural disaster</th><th>Infrastructure</th><th>Average</th></tr></thead>
+        <tbody>
+          @for (r of topRiskRegions; track r.regionId) {
+            <tr>
+              <td class="font-mono text-xs">{{ r.countryOrRegion ?? r.regionId }}</td>
+              <td class="font-mono">{{ r.geopoliticalRisk !== null ? (r.geopoliticalRisk | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ r.tradeRisk !== null ? (r.tradeRisk | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ r.naturalDisasterRisk !== null ? (r.naturalDisasterRisk | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ r.infrastructureRisk !== null ? (r.infrastructureRisk | number:'1.2-2') : '—' }}</td>
+              <td class="font-mono">{{ avgRisk(r) | number:'1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

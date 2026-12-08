@@ -1,0 +1,21 @@
+{
+  "angle_full_circuit": {
+    "raw_repr": "Total # of gates: 54, total # of qubits: 6, circuit depth: 16, multi-Q gate count: 12, multi-Q depth: 9\n{ \n  rz :  24\n  cx :  12\n  ry :  18\n}\n"
+  },
+  "amplitude_native_full_circuit": {
+    "status": "ERROR",
+    "error": "RuntimeError('Simulation data not available for the resource counter backend.')"
+  },
+  "amplitude_native_variational_only": {
+    "raw_repr": "Total # of gates: 24, total # of qubits: 3, circuit depth: 12, multi-Q gate count: 6, multi-Q depth: 6\n{ \n  cx :  6\n  ry :  6\n  rz :  12\n}\n"
+  },
+  "amplitude_native_state_prep_resources": "NOT RESOLVABLE by cudaq.estimate_resources (opaque InitializeStateOp)",
+  "controlled_amplitude_full_circuit": {
+    "status": "ERROR",
+    "error": "RuntimeError('Simulation data not available for the resource counter backend.')"
+  },
+  "controlled_amplitude_variational_only": {
+    "raw_repr": "Total # of gates: 48, total # of qubits: 6, circuit depth: 15, multi-Q gate count: 12, multi-Q depth: 9\n{ \n  cx :  12\n  ry :  12\n  rz :  24\n}\n"
+  },
+  "controlled_amplitude_state_prep_resources": "NOT RESOLVABLE by cudaq.estimate_resources (opaque InitializeStateOp)"
+}

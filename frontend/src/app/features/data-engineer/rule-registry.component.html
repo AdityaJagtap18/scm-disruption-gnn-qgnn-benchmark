@@ -1,0 +1,177 @@
+<div class="page-header">
+  <div><h1 class="page-title">Rule Explorer</h1>
+    <p class="page-subtitle">Every dataset-generation, relationship, event, simulation, label and validation rule, sourced from `src/scm_dataset` and `SCM_GENERATOR_WALKTHROUGH.md`.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>This is a static, code-derived catalog: it documents what each rule/formula/attribute IS and how it's configured. Example values are explicit seed-specific illustrations from the walkthrough, not a per-run execution log — no instrumentation records which rule fired for a specific past dataset.</div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Filter by a dataset version (optional)</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadDatasets()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Dataset version</label>
+        <select class="select" [(ngModel)]="selectedDatasetId" (ngModelChange)="onDatasetChange()">
+          <option value="">All rules (no dataset filter)</option>
+          @for (d of datasets(); track d.id) { <option [value]="d.id">{{ d.versionLabel }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label class="field-label">Search</label>
+        <input class="input" placeholder="rule, attribute, formula, source file…" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+      </div>
+    </div>
+    @if (eventsFilteredOut()) {
+      <p class="text-sm text-tertiary" style="margin-top:var(--space-3);">Risk and Disruption Events are hidden — this dataset's own stored configuration has <code>events.enabled = false</code>, so those rules provably produced nothing for this run.</p>
+    }
+  </div>
+</div>
+
+<ng-template #nodeTpl let-node="node" let-depth="depth">
+  <div class="tree-row" [style.paddingLeft.px]="depth * 16" (click)="select(node)" [class.table-row-active]="selectedNode()?.id === node.id" style="cursor:pointer; display:flex; align-items:center; gap:6px; padding-top:4px; padding-bottom:4px;">
+    @if (hasChildren(node.id)) {
+      <span (click)="toggle(node.id); $event.stopPropagation()" style="width:14px; display:inline-block;">{{ isExpanded(node.id) ? '▾' : '▸' }}</span>
+    } @else {
+      <span style="width:14px; display:inline-block;"></span>
+    }
+    <span class="text-sm">{{ node.name }}</span>
+    @if (!node.configurable && node.parentId) {
+      <span class="badge badge-neutral" style="font-size:10px;">fixed</span>
+    }
+  </div>
+  @if (hasChildren(node.id) && isExpanded(node.id)) {
+    @for (child of childrenOf(node.id); track child.id) {
+      <ng-container [ngTemplateOutlet]="nodeTpl" [ngTemplateOutletContext]="{ node: child, depth: depth + 1 }"></ng-container>
+    }
+  }
+</ng-template>
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else {
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <div class="grid grid-cols-2" style="gap:var(--space-4);">
+      <div class="stat-card"><div class="stat-label">Top-level rules</div><div class="stat-value">{{ topLevelCount() }}</div></div>
+      <div class="stat-card"><div class="stat-label">Configurable parameters</div><div class="stat-value">{{ configurableCount() }}</div></div>
+    </div>
+    <app-chart-card
+      title="Rules by category"
+      subtitle="Top-level rule count per catalog category, ranked"
+      [options]="categoryBarOption()"
+      [isEmpty]="!categoryBreakdown().length"
+      [height]="240"
+    ></app-chart-card>
+  </div>
+
+  <div class="row gap-4" style="align-items:flex-start;">
+    <div class="panel" style="flex:1; min-width:340px; max-height:720px; overflow-y:auto;">
+      @for (section of sections(); track section.key) {
+        <div class="panel-header"><div class="section-title">{{ section.label }}</div></div>
+        <div class="panel-body-flush">
+          @for (root of section.roots; track root.id) {
+            @if (isVisibleRoot(root)) {
+              <ng-container [ngTemplateOutlet]="nodeTpl" [ngTemplateOutletContext]="{ node: root, depth: 0 }"></ng-container>
+            }
+          }
+        </div>
+      }
+      @if (!sections().length) {
+        <div class="panel-body"><p class="text-sm text-tertiary">No rules match this search.</p></div>
+      }
+    </div>
+
+    @if (selectedNode(); as node) {
+      <div class="panel" style="flex:1.6; min-width:460px; max-height:720px; overflow-y:auto;">
+        <div class="panel-header"><div class="section-title">{{ node.name }}</div></div>
+        <div class="panel-body">
+          <p class="text-sm">{{ node.description }}</p>
+
+          @if (node.formula) {
+            <div class="section-title" style="margin-top:var(--space-4);">Formula</div>
+            <pre class="font-mono text-xs" style="white-space:pre-wrap; background:var(--surface-secondary); padding:var(--space-3); border-radius:6px;">{{ node.formula }}</pre>
+          }
+
+          @for (section of detailTables(node); track section.title) {
+            <div class="section-title" style="margin-top:var(--space-5); border-top:1px solid var(--border-subtle); padding-top:var(--space-4);">{{ section.title }}</div>
+            @if (section.caption) {
+              <p class="text-xs text-tertiary" style="margin-bottom:6px;"><em>{{ section.caption }}</em></p>
+            }
+            <div style="overflow-x:auto; max-width:100%;">
+              <table class="table" style="min-width:560px;">
+                <thead style="position:sticky; top:0; background:var(--surface-primary); z-index:1;">
+                  <tr>@for (col of section.columns; track col) { <th class="text-xs">{{ col }}</th> }</tr>
+                </thead>
+                <tbody>
+                  @for (row of section.rows; track $index) {
+                    <tr>@for (cell of row; track $index) { <td class="text-xs font-mono" style="white-space:pre-wrap;">{{ cell }}</td> }</tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (section.note) {
+              <p class="text-xs text-tertiary" style="margin-top:6px;">{{ section.note }}</p>
+            }
+          }
+
+          <div class="section-title" style="margin-top:var(--space-5); border-top:1px solid var(--border-subtle); padding-top:var(--space-4);">Technical metadata</div>
+          <dl class="kv-list" style="margin-top:var(--space-2);">
+            <dt>Node ID</dt><dd class="font-mono text-xs">{{ node.id }}</dd>
+            <dt>Configurable?</dt><dd>{{ node.configurable ? 'Yes — user-overridable parameter (see below)' : 'No — hardcoded implementation constant' }}</dd>
+            <dt>Source file</dt><dd class="font-mono text-xs">{{ node.sourceFile }}</dd>
+            <dt>Source function(s)</dt><dd class="font-mono text-xs">{{ node.sourceFunction }}</dd>
+            <dt>Depends on</dt><dd>{{ dependencyNames(node) }}</dd>
+          </dl>
+
+          @if (parameterEntries(node).length) {
+            <div class="section-title" style="margin-top:var(--space-4);">Configurable parameters (default configuration)</div>
+            <table class="table">
+              <thead><tr><th>Parameter</th><th>Config path</th><th>Default</th></tr></thead>
+              <tbody>
+                @for (entry of parameterEntries(node); track entry[0]) {
+                  <tr>
+                    <td class="font-mono text-xs">{{ entry[0] }}</td>
+                    <td class="font-mono text-xs">{{ entry[1] }}</td>
+                    <td class="font-mono text-xs">{{ defaultFor(node, entry[0]) ?? '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @if (!detailTables(node).length && node.exampleValues.length) {
+            <div class="section-title" style="margin-top:var(--space-4);">Example values (seed-specific illustration)</div>
+            <ul class="text-sm" style="padding-left:18px;">
+              @for (ex of node.exampleValues; track ex) { <li class="font-mono text-xs" style="margin-bottom:4px;">{{ ex }}</li> }
+            </ul>
+          }
+
+          @if (node.notes) {
+            <div class="callout" style="margin-top:var(--space-4); border-color:var(--status-warning-border);">
+              <i data-lucide="alert-circle"></i>
+              <div><strong>Note / discrepancy:</strong> {{ node.notes }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="panel" style="flex:1.6; min-width:460px;">
+        <div class="panel-body"><p class="text-sm text-tertiary">Select a rule or attribute on the left to see its full tabular documentation.</p></div>
+      </div>
+    }
+  </div>
+}

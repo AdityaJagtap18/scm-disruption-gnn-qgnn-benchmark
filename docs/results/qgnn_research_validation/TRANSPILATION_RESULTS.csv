@@ -1,0 +1,2 @@
+config,original_gate_count,original_depth,original_two_qubit_gate_count,transpiled_gate_count,transpiled_depth,transpiled_two_qubit_gate_count
+controlled_amplitude_6q,25,15,12,501,392,217

@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Network Explorer — Supply Chain SME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+<style>
+  .explorer-toolbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+  .explorer-toolbar .field { min-width: 180px; }
+  .explorer-side { width: 300px; flex-shrink: 0; }
+  .explorer-grid { display: flex; gap: var(--space-4); align-items: flex-start; }
+  @media (max-width: 1180px) { .explorer-grid { flex-direction: column; } .explorer-side { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="network"></i></div><span class="ws-label">Supply Chain SME</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Control Tower</a><a href="#">Reports</a><a href="#">Suppliers</a><a href="#">Settings</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search suppliers, orders, items…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Strategic</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Executive Control Tower</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Network</div>
+        <a class="sidebar-item active" href="network-explorer.html"><i data-lucide="share-2"></i>Network Explorer</a>
+        <a class="sidebar-item" href="plants-logistics.html"><i data-lucide="factory"></i>Plants &amp; Logistics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Risk</div>
+        <a class="sidebar-item" href="supplier-intelligence.html"><i data-lucide="shield-alert"></i>Supplier Intelligence</a>
+        <a class="sidebar-item" href="risk-propagation.html"><i data-lucide="radar"></i>Risk Propagation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="inventory-intelligence.html"><i data-lucide="package"></i>Inventory &amp; Product Intel.</a>
+        <a class="sidebar-item" href="procurement-intelligence.html"><i data-lucide="file-text"></i>Procurement &amp; Orders</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Decisions</div>
+        <a class="sidebar-item" href="scenario-simulation.html"><i data-lucide="split"></i>Scenario Simulation</a>
+        <a class="sidebar-item" href="action-center.html"><i data-lucide="list-checks"></i>Action Center</a>
+        <a class="sidebar-item" href="historical-analytics.html"><i data-lucide="chart-line"></i>Historical &amp; Predictive</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Supply Chain SME</a><i data-lucide="chevron-right"></i><span class="current">Network Explorer</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Supply Chain Network Explorer</h1>
+            <p class="page-subtitle">Five focused graph views, each answering a different structural question about the network.</p></div>
+        </div>
+
+        <div class="tabs" data-tabs id="explorerTabs" style="margin-bottom:var(--space-4);">
+          <div class="tab active" data-tab-target="tabMultiTier"><i data-lucide="layers"></i>Multi-Tier Network</div>
+          <div class="tab" data-tab-target="tabDependency"><i data-lucide="git-branch"></i>Dependency Graph</div>
+          <div class="tab" data-tab-target="tabSupplierPlant"><i data-lucide="factory"></i>Supplier ↔ Plant</div>
+          <div class="tab" data-tab-target="tabBom"><i data-lucide="box"></i>BOM Graph</div>
+          <div class="tab" data-tab-target="tabOrder"><i data-lucide="file-text"></i>Order Dependency</div>
+        </div>
+
+        <!-- ===== Multi-tier network ===== -->
+        <div data-tab-panel="tabMultiTier">
+          <div class="explorer-grid">
+            <div class="panel flex-1">
+              <div class="explorer-toolbar">
+                <div class="segmented" id="colorSeg1"><button class="active" data-seg-target="tier">Color: Tier</button><button data-seg-target="risk">Color: Risk</button></div>
+                <select class="select" style="width:160px;" id="layoutSel1"><option value="breadthfirst">Layout: Tiered</option><option value="cose">Layout: Force</option><option value="concentric">Layout: Concentric</option><option value="grid">Layout: Grid</option></select>
+                <input class="input" style="width:200px;" id="searchInput1" placeholder="Search entity…">
+                <button class="btn btn-sm" id="fitBtn1"><i data-lucide="maximize"></i>Fit</button>
+              </div>
+              <div class="cy-canvas-wrap"><div class="cy-canvas" id="cyMultiTier"></div></div>
+              <div class="cy-legend" id="legend1"></div>
+            </div>
+            <div class="panel explorer-side">
+              <div class="panel-header"><div class="section-title">Entity details</div></div>
+              <div class="panel-body" id="detail1"><p class="text-sm text-tertiary">Click any node to inspect it.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Dependency graph ===== -->
+        <div data-tab-panel="tabDependency" hidden>
+          <div class="explorer-grid">
+            <div class="panel flex-1">
+              <div class="explorer-toolbar">
+                <div class="field"><select class="select" id="focalSupplier"></select></div>
+                <select class="select" style="width:160px;" id="layoutSel2"><option value="breadthfirst">Layout: Tiered</option><option value="cose">Layout: Force</option></select>
+                <button class="btn btn-sm" id="fitBtn2"><i data-lucide="maximize"></i>Fit</button>
+                <span class="text-xs text-tertiary">Click two nodes in sequence to inspect the path between them.</span>
+              </div>
+              <div class="cy-canvas-wrap"><div class="cy-canvas" id="cyDependency"></div></div>
+              <div class="cy-legend" id="legend2"></div>
+            </div>
+            <div class="panel explorer-side">
+              <div class="panel-header"><div class="section-title">Impact summary</div></div>
+              <div class="panel-body" id="detail2"><p class="text-sm text-tertiary">Select a supplier above to trace its full upstream and downstream chain.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Supplier <-> Plant ===== -->
+        <div data-tab-panel="tabSupplierPlant" hidden>
+          <div class="explorer-grid">
+            <div class="panel flex-1">
+              <div class="explorer-toolbar">
+                <select class="select" style="width:160px;" id="layoutSel3"><option value="breadthfirst">Layout: Bipartite</option><option value="cose">Layout: Force</option></select>
+                <button class="btn btn-sm" id="fitBtn3"><i data-lucide="maximize"></i>Fit</button>
+                <span class="text-xs text-tertiary">Thicker edges indicate more shared products between a supplier and a plant.</span>
+              </div>
+              <div class="cy-canvas-wrap"><div class="cy-canvas" id="cySupplierPlant"></div></div>
+              <div class="cy-legend" id="legend3"></div>
+            </div>
+            <div class="panel explorer-side">
+              <div class="panel-header"><div class="section-title">Concentration check</div></div>
+              <div class="panel-body" id="detail3"><p class="text-sm text-tertiary">Click a plant to see how concentrated its supplier base is.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== BOM graph ===== -->
+        <div data-tab-panel="tabBom" hidden>
+          <div class="explorer-grid">
+            <div class="panel flex-1">
+              <div class="explorer-toolbar">
+                <span class="text-xs text-tertiary">Products (root) → components (leaves). Component color shows its producing supplier's risk.</span>
+                <button class="btn btn-sm" id="fitBtn4" style="margin-left:auto;"><i data-lucide="maximize"></i>Fit</button>
+              </div>
+              <div class="cy-canvas-wrap"><div class="cy-canvas" id="cyBom"></div></div>
+              <div class="cy-legend" id="legend4"></div>
+            </div>
+            <div class="panel explorer-side">
+              <div class="panel-header"><div class="section-title">Entity details</div></div>
+              <div class="panel-body" id="detail4"><p class="text-sm text-tertiary">Click a product or component to inspect it.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Order dependency ===== -->
+        <div data-tab-panel="tabOrder" hidden>
+          <div class="explorer-grid">
+            <div class="panel flex-1">
+              <div class="explorer-toolbar">
+                <span class="text-xs text-tertiary">Orders colored by status; connected to their material/product and destination.</span>
+                <button class="btn btn-sm" id="fitBtn5" style="margin-left:auto;"><i data-lucide="maximize"></i>Fit</button>
+              </div>
+              <div class="cy-canvas-wrap"><div class="cy-canvas" id="cyOrder"></div></div>
+              <div class="cy-legend" id="legend5"></div>
+            </div>
+            <div class="panel explorer-side">
+              <div class="panel-header"><div class="section-title">Order details</div></div>
+              <div class="panel-body" id="detail5"><p class="text-sm text-tertiary">Click an order node to inspect it.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">How to read these graphs</div>Drag to pan, scroll/pinch to zoom, click a node to select and inspect it, use the color/layout controls to change what's emphasized. See the Graph Interaction Guide in the project docs for the full reference.</div></div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/sme-data.js"></script>
+<script src="../assets/js/sme-graph.js"></script>
+<script>
+  const D = SMEData;
+
+  function nodeEl(id, label, kind, extra) { return { data: Object.assign({ id, label, kind, riskLevel: 'low' }, extra) }; }
+  function edgeEl(source, target, kind) { return { data: { id: `${source}__${target}`, source, target, kind } }; }
+
+  // ---------------- 1) Multi-tier network ----------------
+  function buildMultiTierElements() {
+    const nodes = [];
+    const edges = [];
+    D.suppliers.forEach((s) => nodes.push(nodeEl(s.id, s.name, 'supplier', { riskLevel: D.riskLevel(s.risk), colorMode: 'tier' })));
+    D.plants.forEach((p) => nodes.push(nodeEl(p.id, p.name, 'plant', { colorMode: 'tier' })));
+    D.plants.forEach((p) => {
+      const supplierIds = new Set();
+      p.products.forEach((pid) => {
+        const prod = D.productById[pid];
+        prod.bom.forEach((code) => { const c = D.componentById[code]; if (c) supplierIds.add(c.supplierId); });
+      });
+      supplierIds.forEach((sid) => edges.push(edgeEl(sid, p.id, 'supplies')));
+    });
+    return [...nodes, ...edges];
+  }
+  let cy1;
+  function initMultiTier() {
+    if (cy1) return;
+    cy1 = SMEGraph.create(document.getElementById('cyMultiTier'), buildMultiTierElements(), {
+      layout: 'breadthfirst',
+      onNodeClick: (d) => showEntityDetail('detail1', d),
+    });
+    document.getElementById('legend1').innerHTML = SMEGraph.legendHTML([
+      { color: SMEGraph.TIER_COLORS.supplier, label: 'Supplier' }, { color: SMEGraph.TIER_COLORS.plant, label: 'Plant' },
+      { color: SMEGraph.RISK_COLORS.high, label: 'High risk border' }, { color: SMEGraph.RISK_COLORS.medium, label: 'Medium risk border' }, { color: SMEGraph.RISK_COLORS.low, label: 'Low risk border' },
+    ]);
+  }
+
+  // ---------------- 2) Dependency graph ----------------
+  let cy2;
+  function buildDependencyElements(supplierId) {
+    const nodes = [], edges = [];
+    const s = D.supplierById[supplierId];
+    nodes.push(nodeEl(s.id, s.name, 'supplier', { riskLevel: D.riskLevel(s.risk), colorMode: 'risk' }));
+    D.upstreamOf(supplierId).forEach((u) => { nodes.push(nodeEl(u.id, u.name, 'supplier', { riskLevel: D.riskLevel(u.risk), colorMode: 'risk' })); edges.push(edgeEl(u.id, s.id, 'upstream')); });
+    const impact = D.downstreamImpact(supplierId);
+    impact.components.forEach((c) => { nodes.push(nodeEl(c.id, `${c.id}\n${c.name}`, 'component')); edges.push(edgeEl(s.id, c.id, 'produces')); });
+    impact.products.forEach((p) => {
+      nodes.push(nodeEl(p.id, p.name, 'product'));
+      p.bom.forEach((code) => { if (impact.components.find(c=>c.id===code)) edges.push(edgeEl(code, p.id, 'used_in')); });
+    });
+    impact.plants.forEach((pl) => {
+      nodes.push(nodeEl(pl.id, pl.name, 'plant'));
+      pl.products.forEach((pid) => { if (impact.products.find(p=>p.id===pid)) edges.push(edgeEl(pid, pl.id, 'built_at')); });
+    });
+    impact.orders.forEach((o) => {
+      nodes.push(nodeEl(o.id, o.id, 'order', { status: o.status }));
+      edges.push(edgeEl(o.code, o.id, 'ordered_as'));
+    });
+    return [...nodes, ...edges];
+  }
+  function renderDependency(supplierId) {
+    const elements = buildDependencyElements(supplierId);
+    if (cy2) { cy2.destroy(); }
+    cy2 = SMEGraph.create(document.getElementById('cyDependency'), elements, {
+      layout: 'breadthfirst',
+      onNodeClick: (d, ele, cy) => {
+        if (window._pathFrom && window._pathFrom !== d.id) {
+          SMEGraph.highlightPath(cy, window._pathFrom, d.id);
+          window._pathFrom = null;
+        } else {
+          SMEGraph.highlightNeighborhood(cy, d.id, 2);
+          window._pathFrom = d.id;
+        }
+        showEntityDetail('detail2', d);
+      },
+    });
+    document.getElementById('legend2').innerHTML = SMEGraph.legendHTML([
+      { color: SMEGraph.TIER_COLORS.supplier, label: 'Supplier' }, { color: SMEGraph.TIER_COLORS.component, label: 'Component', shape:'square' },
+      { color: SMEGraph.TIER_COLORS.product, label: 'Product', shape:'square' }, { color: SMEGraph.TIER_COLORS.plant, label: 'Plant' }, { color: SMEGraph.TIER_COLORS.order, label: 'Order' },
+    ]);
+    const impact = D.downstreamImpact(supplierId);
+    document.getElementById('detail2').innerHTML = `
+      <div class="font-semibold" style="margin-bottom:6px;">${D.supplierById[supplierId].name}</div>
+      <div class="metric-row"><span class="metric-label">Upstream suppliers</span><span class="metric-value">${D.upstreamOf(supplierId).length}</span></div>
+      <div class="metric-row"><span class="metric-label">Components produced</span><span class="metric-value">${impact.components.length}</span></div>
+      <div class="metric-row"><span class="metric-label">Products affected</span><span class="metric-value">${impact.products.length}</span></div>
+      <div class="metric-row"><span class="metric-label">Plants affected</span><span class="metric-value">${impact.plants.length}</span></div>
+      <div class="metric-row"><span class="metric-label">Orders affected</span><span class="metric-value">${impact.orders.length}</span></div>
+      <a class="btn btn-sm" style="margin-top:var(--space-3);" href="supplier-intelligence.html?supplier=${supplierId}"><i data-lucide="shield-alert"></i>Full explainability</a>`;
+    window.lucide.createIcons();
+  }
+  function populateFocalSupplierSelect() {
+    const sel = document.getElementById('focalSupplier');
+    sel.innerHTML = D.suppliers.map(s => `<option value="${s.id}">${s.name} (${D.riskLevel(s.risk)} risk)</option>`).join('');
+    const ctx = D.getContextSupplierId();
+    if (ctx && D.supplierById[ctx]) sel.value = ctx;
+  }
+
+  // ---------------- 3) Supplier <-> Plant ----------------
+  let cy3;
+  function buildSupplierPlantElements() {
+    const nodes = [], edgeMap = {};
+    D.suppliers.forEach((s) => nodes.push(nodeEl(s.id, s.name, 'supplier', { riskLevel: D.riskLevel(s.risk), colorMode: 'tier' })));
+    D.plants.forEach((p) => nodes.push(nodeEl(p.id, p.name, 'plant', { colorMode: 'tier' })));
+    D.plants.forEach((p) => {
+      p.products.forEach((pid) => {
+        const prod = D.productById[pid];
+        prod.bom.forEach((code) => {
+          const c = D.componentById[code];
+          if (!c) return;
+          const key = `${c.supplierId}__${p.id}`;
+          edgeMap[key] = (edgeMap[key] || 0) + 1;
+        });
+      });
+    });
+    const edges = Object.entries(edgeMap).map(([key, weight]) => {
+      const [source, target] = key.split('__');
+      return { data: { id: key, source, target, kind: 'supplies', weight } };
+    });
+    return [...nodes, ...edges];
+  }
+  function initSupplierPlant() {
+    if (cy3) return;
+    cy3 = SMEGraph.create(document.getElementById('cySupplierPlant'), buildSupplierPlantElements(), {
+      layout: 'breadthfirst',
+      onNodeClick: (d, ele, cy) => {
+        SMEGraph.highlightNeighborhood(cy, d.id, 1);
+        if (d.kind === 'plant') {
+          const connected = cy.getElementById(d.id).connectedEdges().length;
+          document.getElementById('detail3').innerHTML = `<div class="font-semibold" style="margin-bottom:6px;">${d.label}</div>
+            <div class="metric-row"><span class="metric-label">Distinct suppliers feeding in</span><span class="metric-value">${connected}</span></div>
+            <p class="text-xs text-tertiary" style="margin-top:8px;">${connected <= 2 ? 'Low supplier diversity — a single disruption here has outsized impact.' : 'Reasonable supplier diversity for this plant.'}</p>`;
+        } else {
+          showEntityDetail('detail3', d);
+        }
+      },
+    });
+    cy3.style().selector('edge[kind="supplies"]').style({ width: 'mapData(weight, 1, 4, 1.5, 5)' }).update();
+    document.getElementById('legend3').innerHTML = SMEGraph.legendHTML([
+      { color: SMEGraph.TIER_COLORS.supplier, label: 'Supplier' }, { color: SMEGraph.TIER_COLORS.plant, label: 'Plant' },
+    ]);
+  }
+
+  // ---------------- 4) BOM graph ----------------
+  let cy4;
+  function buildBomElements() {
+    const nodes = [], edges = [];
+    D.products.forEach((p) => nodes.push(nodeEl(p.id, p.name, 'product')));
+    D.components.forEach((c) => {
+      const supplier = D.supplierById[c.supplierId];
+      nodes.push(nodeEl(c.id, `${c.id}`, 'component', { riskLevel: D.riskLevel(supplier.risk), colorMode: 'risk' }));
+    });
+    D.products.forEach((p) => p.bom.forEach((code) => edges.push(edgeEl(p.id, code, 'used_in'))));
+    return [...nodes, ...edges];
+  }
+  function initBom() {
+    if (cy4) return;
+    cy4 = SMEGraph.create(document.getElementById('cyBom'), buildBomElements(), {
+      layout: 'breadthfirst',
+      onNodeClick: (d, ele, cy) => { SMEGraph.highlightNeighborhood(cy, d.id, 1); showEntityDetail('detail4', d); },
+    });
+    document.getElementById('legend4').innerHTML = SMEGraph.legendHTML([
+      { color: SMEGraph.TIER_COLORS.product, label: 'Product (BOM root)' },
+      { color: SMEGraph.RISK_COLORS.high, label: 'Component — high-risk supplier' },
+      { color: SMEGraph.RISK_COLORS.medium, label: 'Component — medium-risk supplier' },
+      { color: SMEGraph.RISK_COLORS.low, label: 'Component — low-risk supplier' },
+    ]);
+  }
+
+  // ---------------- 5) Order dependency ----------------
+  let cy5;
+  function buildOrderElements() {
+    const nodes = [], edges = [];
+    const statusColor = { 'at-risk': 'high', 'delayed': 'medium', 'on-track': 'low', 'delivered': 'low' };
+    D.orders.forEach((o) => {
+      nodes.push(nodeEl(o.id, o.id, 'order', { riskLevel: statusColor[o.status], colorMode: 'risk', status: o.status }));
+      const code = o.code;
+      if (!nodes.find(n => n.data.id === code)) {
+        const comp = D.componentById[code];
+        nodes.push(nodeEl(code, code, comp ? 'component' : 'product'));
+      }
+      edges.push(edgeEl(code, o.id, 'ordered_as'));
+      const destExists = D.plantById[o.destination] || D.supplierById[o.destination];
+      if (destExists && !nodes.find(n => n.data.id === o.destination)) {
+        nodes.push(nodeEl(o.destination, destExists.name, D.plantById[o.destination] ? 'plant' : 'supplier'));
+      }
+      if (destExists) edges.push(edgeEl(o.id, o.destination, 'delivers_to'));
+    });
+    return [...nodes, ...edges];
+  }
+  function initOrder() {
+    if (cy5) return;
+    cy5 = SMEGraph.create(document.getElementById('cyOrder'), buildOrderElements(), {
+      layout: 'breadthfirst',
+      onNodeClick: (d, ele, cy) => { SMEGraph.highlightNeighborhood(cy, d.id, 1); showOrderDetail(d); },
+    });
+    document.getElementById('legend5').innerHTML = SMEGraph.legendHTML([
+      { color: SMEGraph.RISK_COLORS.high, label: 'At risk' }, { color: SMEGraph.RISK_COLORS.medium, label: 'Delayed' }, { color: SMEGraph.RISK_COLORS.low, label: 'On track / delivered' },
+    ]);
+  }
+  function showOrderDetail(d) {
+    if (d.kind !== 'order') { showEntityDetail('detail5', d); return; }
+    const o = D.orders.find(x => x.id === d.id);
+    document.getElementById('detail5').innerHTML = `
+      <div class="font-semibold" style="margin-bottom:6px;">${o.id}</div>
+      <div class="metric-row"><span class="metric-label">Material/product</span><span class="metric-value font-mono">${o.code}</span></div>
+      <div class="metric-row"><span class="metric-label">Destination</span><span class="metric-value">${(D.plantById[o.destination]||D.supplierById[o.destination]).name}</span></div>
+      <div class="metric-row"><span class="metric-label">Quantity</span><span class="metric-value">${o.qty.toLocaleString()}</span></div>
+      <div class="metric-row"><span class="metric-label">Due</span><span class="metric-value">${o.due}</span></div>
+      <div class="metric-row"><span class="metric-label">Status</span><span class="badge ${o.status==='at-risk'?'badge-danger':o.status==='delayed'?'badge-warning':'badge-success'}">${o.status}</span></div>`;
+  }
+
+  // ---------------- shared detail renderer ----------------
+  function showEntityDetail(targetId, d) {
+    const el = document.getElementById(targetId);
+    if (d.kind === 'supplier') {
+      const s = D.supplierById[d.id];
+      el.innerHTML = `<div class="font-semibold" style="margin-bottom:6px;">${s.name}</div>
+        <div class="metric-row"><span class="metric-label">Tier</span><span class="metric-value">${D.tierLabel(s.tier)}</span></div>
+        <div class="metric-row"><span class="metric-label">Region</span><span class="metric-value">${s.region}</span></div>
+        <div class="metric-row"><span class="metric-label">Risk</span><span class="badge ${D.riskBadgeClass(s.risk)}">${s.risk.toFixed(2)}</span></div>
+        <a class="btn btn-sm" style="margin-top:var(--space-3);" href="supplier-intelligence.html?supplier=${s.id}">Full explainability</a>`;
+    } else if (d.kind === 'plant') {
+      const p = D.plantById[d.id];
+      el.innerHTML = `<div class="font-semibold" style="margin-bottom:6px;">${p.name}</div>
+        <div class="metric-row"><span class="metric-label">Region</span><span class="metric-value">${p.region}</span></div>
+        <div class="metric-row"><span class="metric-label">Utilization</span><span class="metric-value">${Math.round(p.utilization*100)}%</span></div>
+        <div class="metric-row"><span class="metric-label">Products built</span><span class="metric-value">${p.products.length}</span></div>
+        <a class="btn btn-sm" style="margin-top:var(--space-3);" href="plants-logistics.html">Open Plants &amp; Logistics</a>`;
+    } else if (d.kind === 'component') {
+      const c = D.componentById[d.id];
+      if (!c) { el.innerHTML = `<div class="font-semibold">${d.id}</div>`; return; }
+      const supplier = D.supplierById[c.supplierId];
+      el.innerHTML = `<div class="font-semibold" style="margin-bottom:6px;">${c.name} <span class="text-tertiary font-mono text-xs">${c.id}</span></div>
+        <div class="metric-row"><span class="metric-label">Type</span><span class="metric-value">${c.type}</span></div>
+        <div class="metric-row"><span class="metric-label">Supplier</span><span class="metric-value">${supplier.name}</span></div>
+        <div class="metric-row"><span class="metric-label">Used in products</span><span class="metric-value">${D.productsUsingComponent(c.id).length}</span></div>`;
+    } else if (d.kind === 'product') {
+      const p = D.productById[d.id];
+      if (!p) { el.innerHTML = `<div class="font-semibold">${d.id}</div>`; return; }
+      el.innerHTML = `<div class="font-semibold" style="margin-bottom:6px;">${p.name} <span class="text-tertiary font-mono text-xs">${p.id}</span></div>
+        <div class="metric-row"><span class="metric-label">BOM components</span><span class="metric-value">${p.bom.length}</span></div>
+        <div class="metric-row"><span class="metric-label">Built at plants</span><span class="metric-value">${D.plantsBuildingProduct(p.id).length}</span></div>`;
+    } else {
+      el.innerHTML = `<div class="font-semibold">${d.label || d.id}</div>`;
+    }
+    window.lucide.createIcons();
+  }
+
+  // ---------------- wiring ----------------
+  populateFocalSupplierSelect();
+  initMultiTier();
+
+  window.addEventListener('qsc:tab-change', (e) => {
+    if (e.detail.group !== 'explorerTabs') return;
+    if (e.detail.target === 'tabMultiTier') { initMultiTier(); cy1.resize(); cy1.fit(); }
+    if (e.detail.target === 'tabDependency') { renderDependency(document.getElementById('focalSupplier').value); }
+    if (e.detail.target === 'tabSupplierPlant') { initSupplierPlant(); cy3.resize(); cy3.fit(); }
+    if (e.detail.target === 'tabBom') { initBom(); cy4.resize(); cy4.fit(); }
+    if (e.detail.target === 'tabOrder') { initOrder(); cy5.resize(); cy5.fit(); }
+  });
+
+  document.getElementById('focalSupplier').addEventListener('change', (e) => renderDependency(e.target.value));
+  document.getElementById('colorSeg1').addEventListener('click', () => {}); // handled by shared.js segmented init
+  window.addEventListener('qsc:segment-change', (e) => {
+    if (e.detail.group !== 'colorSeg1' || !cy1) return;
+    cy1.nodes().forEach((n) => n.data('colorMode', e.detail.target));
+  });
+  document.getElementById('layoutSel1').addEventListener('change', (e) => cy1 && SMEGraph.runLayout(cy1, e.target.value));
+  document.getElementById('layoutSel2').addEventListener('change', (e) => cy2 && SMEGraph.runLayout(cy2, e.target.value));
+  document.getElementById('layoutSel3').addEventListener('change', (e) => cy3 && SMEGraph.runLayout(cy3, e.target.value));
+  document.getElementById('fitBtn1').addEventListener('click', () => cy1 && cy1.fit());
+  document.getElementById('fitBtn2').addEventListener('click', () => cy2 && cy2.fit());
+  document.getElementById('fitBtn3').addEventListener('click', () => cy3 && cy3.fit());
+  document.getElementById('fitBtn4').addEventListener('click', () => cy4 && cy4.fit());
+  document.getElementById('fitBtn5').addEventListener('click', () => cy5 && cy5.fit());
+  document.getElementById('searchInput1').addEventListener('input', (e) => {
+    if (!cy1) return;
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) { cy1.elements().removeClass('dimmed'); return; }
+    cy1.elements().addClass('dimmed');
+    cy1.nodes().filter((n) => n.data('label').toLowerCase().includes(q)).removeClass('dimmed').connectedEdges().removeClass('dimmed');
+  });
+
+  // Deep-link: if arriving with ?supplier=, jump straight to the Dependency tab
+  if (D.getContextSupplierId()) {
+    document.querySelector('[data-tab-target="tabDependency"]').click();
+  }
+</script>
+</body>
+</html>

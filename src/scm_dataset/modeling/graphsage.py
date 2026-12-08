@@ -58,11 +58,25 @@ class HeteroGraphSAGE(nn.Module):
             nn.Linear(hidden_dim // 2, 1),
         )
 
-    def encode(self, x_dict: dict[str, torch.Tensor], edge_index_dict: dict[tuple[str, str, str], torch.Tensor]) -> dict[str, torch.Tensor]:
+    def encode(self, x_dict, edge_index_dict, on_layer=None) -> dict[str, torch.Tensor]:
+        """`on_layer`: optional `Callable[[int, dict[str, Tensor]], None]`,
+        called with the stage index (0 = after input projection, i = after
+        conv layer i) and that stage's h_dict, purely for external
+        observation (e.g. `gnn_diagnostics.oversmoothing.layerwise_encode`).
+        Never affects what this method computes or returns -- added after
+        Phase 3 found that reimplementing this loop OUTSIDE the model
+        (the diagnostics module's original approach) silently produced
+        wrong per-layer embeddings for any variant whose per-layer
+        computation differs from this exact conv+relu+dropout pattern
+        (e.g. `graphsage_variants.HeteroGraphSAGEResidual`'s residual add)."""
         h_dict = {nt: self.input_proj[nt](x) for nt, x in x_dict.items()}
-        for conv in self.convs:
+        if on_layer is not None:
+            on_layer(0, h_dict)
+        for i, conv in enumerate(self.convs, start=1):
             h_dict = conv(h_dict, edge_index_dict)
             h_dict = {nt: self.dropout(F.relu(h)) for nt, h in h_dict.items()}
+            if on_layer is not None:
+                on_layer(i, h_dict)
         return h_dict
 
     def forward(self, x_dict: dict[str, torch.Tensor], edge_index_dict: dict[tuple[str, str, str], torch.Tensor]) -> torch.Tensor:
@@ -79,7 +93,11 @@ def build_model(
     num_layers: int = 2,
     dropout: float = 0.20,
     aggregation: str = "mean",
+    **_ignored,
 ) -> HeteroGraphSAGE:
+    """`**_ignored` absorbs config fields this encoder doesn't use (e.g.
+    `num_heads`, GAT-only) so the shared dispatch in `model_registry.py`
+    can call every encoder's `build_model` with the same keyword set."""
     return HeteroGraphSAGE(
         in_dims=in_dims, edge_types=edge_types, hidden_dim=hidden_dim, num_layers=num_layers,
         dropout=dropout, aggregation=aggregation, readout_node_type="supplier",

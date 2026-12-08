@@ -1,0 +1,115 @@
+<div class="page-header">
+  <div><h1 class="page-title">Hyperparameter Configuration</h1>
+    <p class="page-subtitle">Configure and submit a training run with a chosen hyperparameter set.</p></div>
+</div>
+
+<div class="callout" style="margin-bottom:var(--space-5);">
+  <i data-lucide="info"></i>
+  <div>
+    <div class="callout-title">Configuration, not optimization</div>
+    There is no search/sweep engine (no Optuna, no Hyperopt, no grid
+    search) yet. This page submits one training run per click with the
+    hyperparameters you choose — it doesn't search a space or claim to
+    find a better configuration.
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Configuration</div></div>
+  <div class="panel-body">
+    <div class="row gap-3" style="flex-wrap:wrap; margin-bottom:var(--space-3);">
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Project</label>
+        <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="loadModels()">
+          @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Benchmark dataset</label>
+        <select class="select" [(ngModel)]="benchmarkDatasetId">
+          @for (id of benchmarkIds(); track id) { <option [value]="id">{{ id }}</option> }
+        </select>
+      </div>
+      <div class="field" style="min-width:140px;">
+        <label class="field-label">Architecture</label>
+        <select class="select" [(ngModel)]="architecture">
+          <option value="graphsage">graphsage</option>
+          <option value="gat">gat</option>
+          <option value="gcn">gcn</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:100px;">
+        <label class="field-label">Seed</label>
+        <input class="input" type="number" min="0" [(ngModel)]="seed" />
+      </div>
+      <div class="field" style="min-width:100px;">
+        <label class="field-label">Hidden dim</label>
+        <input class="input" type="number" min="1" [(ngModel)]="hiddenDim" />
+      </div>
+      <div class="field" style="min-width:100px;">
+        <label class="field-label">Layers</label>
+        <input class="input" type="number" min="1" [(ngModel)]="numLayers" />
+      </div>
+      <div class="field" style="min-width:100px;">
+        <label class="field-label">Epochs</label>
+        <input class="input" type="number" min="1" [(ngModel)]="epochs" />
+      </div>
+    </div>
+    <button class="btn btn-primary" [disabled]="submitting() || !selectedProjectId || !benchmarkDatasetId" (click)="submitConfiguration()">
+      {{ submitting() ? 'Submitting…' : 'Submit configuration' }}
+    </button>
+  </div>
+</div>
+
+@if (scatterPoints.length) {
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header">
+      <div>
+        <div class="section-title">hidden_dim vs. test PR-AUC</div>
+        <div class="text-xs text-tertiary" style="margin-top:2px;">Every run submitted here, this project</div>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div echarts [options]="scatterChartOption()" style="height:300px;"></div>
+    </div>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Execution history</div></div>
+  <div class="panel-body-flush">
+    @if (loadingModels()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading…</p>
+    } @else if (!models().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No runs submitted yet.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Architecture</th><th>Hyperparameters</th><th>Status</th><th>PR-AUC</th><th>Created</th></tr></thead>
+        <tbody>
+          @for (m of models(); track m.id) {
+            <tr>
+              <td>{{ m.architecture }}</td>
+              <td class="font-mono text-xs">{{ m.hyperparameters | json }}</td>
+              <td>
+                @switch (m.status) {
+                  @case ('completed') { <span class="badge badge-success">completed</span> }
+                  @case ('failed') { <span class="badge badge-danger">failed</span> }
+                  @default { <span class="badge badge-info">{{ m.status }}</span> }
+                }
+              </td>
+              <td class="font-mono">{{ prAuc(m) !== null ? (prAuc(m) | number:'1.3-3') : '—' }}</td>
+              <td class="text-xs">{{ m.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

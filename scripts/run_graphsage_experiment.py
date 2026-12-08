@@ -52,7 +52,11 @@ def _strategy_tag(config) -> str:
 
 
 def _save_graphsage_run(prepared, train_result, eval_result, config, seed: int) -> str:
-    run_dir = new_run_dir(config.experiment.output_dir, f"hetero_graphsage{_strategy_tag(config)}_seed{seed}")
+    # config.model.name tags the run dir (unchanged for existing
+    # configs/graphsage*.yaml, since model.name defaults to
+    # "hetero_graphsage") so GAT/GCN runs land in differently-named
+    # directories instead of colliding with GraphSAGE's.
+    run_dir = new_run_dir(config.experiment.output_dir, f"{config.model.name}{_strategy_tag(config)}_seed{seed}")
     save_config(run_dir, config)
 
     import torch
@@ -189,7 +193,15 @@ def main() -> None:
             values = [o[key] for o in onset_by_seed if o.get(key) is not None]
             if values:
                 onset_summary[key] = {"mean": float(np.mean(values)), "std": float(np.std(values)), "n_seeds": len(values)}
-        summary_name = f"multiseed_summary{_strategy_tag(config)}_seeds_{'-'.join(str(s) for s in seeds)}.json"
+        # config.model.name included (not just _strategy_tag): without it, GAT's
+        # and GCN's primary-split summaries collide on the exact same filename
+        # as GraphSAGE's own (bug found running the real GAT/GCN 5-seed
+        # primary comparison -- GCN's run silently overwrote GAT's summary
+        # file; every per-seed run_dir was still safe, only this convenience
+        # aggregate collided). Omitted for "hetero_graphsage" so every
+        # existing filename stays byte-identical.
+        model_tag = "" if config.model.name == "hetero_graphsage" else f"_{config.model.name}"
+        summary_name = f"multiseed_summary{model_tag}{_strategy_tag(config)}_seeds_{'-'.join(str(s) for s in seeds)}.json"
         summary_path = os.path.join(config.experiment.output_dir, summary_name)
         write_json(summary_path, {"seeds": seeds, "test_metrics": summary, "test_onset_breakdown": onset_summary})
         print(f"\nMulti-seed test summary (mean +/- std over {len(seeds)} seeds) -> {summary_path}")

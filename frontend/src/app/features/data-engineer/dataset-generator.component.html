@@ -1,0 +1,182 @@
+<div class="page-header">
+  <div><h1 class="page-title">Synthetic Generator</h1>
+    <p class="page-subtitle">Generate a supply-chain dataset through the project's generation pipeline.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Project</div></div>
+  <div class="panel-body">
+    @if (loadingProjects()) {
+      <p class="text-sm text-tertiary">Loading projects…</p>
+    } @else {
+      <div class="row gap-3 items-end" style="flex-wrap:wrap;">
+        <div class="field" style="min-width:240px;">
+          <label class="field-label">Active project</label>
+          <select class="select" [(ngModel)]="selectedProjectId" (ngModelChange)="onProjectChange()">
+            @for (p of projects(); track p.id) {
+              <option [value]="p.id">{{ p.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field" style="min-width:220px;">
+          <label class="field-label">Or create a new project</label>
+          <input class="input" [(ngModel)]="newProjectName" placeholder="Project name" />
+        </div>
+        <button class="btn" (click)="createProject()" [disabled]="!newProjectName.trim()">Create project</button>
+      </div>
+      @if (!projects().length) {
+        <p class="text-sm text-tertiary" style="margin-top:var(--space-3);">No projects yet — create one above.</p>
+      }
+    }
+  </div>
+</div>
+
+@if (selectedProjectId) {
+  <div class="panel" style="margin-bottom:var(--space-5);">
+    <div class="panel-header"><div class="section-title">Share this project</div></div>
+    <div class="panel-body">
+      @if (loadingMembers()) {
+        <p class="text-sm text-tertiary">Loading members…</p>
+      } @else {
+        @if (members().length) {
+          <table class="table" style="margin-bottom:var(--space-3);">
+            <thead><tr><th>Email</th><th>Name</th><th>Role</th><th></th></tr></thead>
+            <tbody>
+              @for (m of members(); track m.userId) {
+                <tr>
+                  <td class="font-mono">{{ m.email }}</td>
+                  <td>{{ m.displayName }}</td>
+                  <td>{{ m.role }}</td>
+                  <td>
+                    @if (selectedProject?.owned) {
+                      <button class="btn btn-sm" (click)="removeMember(m.userId)">Remove</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="text-sm text-tertiary" style="margin-bottom:var(--space-3);">
+            Not shared with anyone else yet — only the owner can see this project.
+          </p>
+        }
+        @if (selectedProject?.owned) {
+          @if (availablePersonas.length) {
+            <div class="row gap-3 items-end" style="flex-wrap:wrap;">
+              <div class="field" style="min-width:240px;">
+                <label class="field-label">Persona</label>
+                <select class="select" [(ngModel)]="memberEmail">
+                  @for (persona of availablePersonas; track persona.email) {
+                    <option [value]="persona.email">{{ persona.label }} ({{ persona.email }})</option>
+                  }
+                </select>
+              </div>
+              <div class="field" style="min-width:140px;">
+                <label class="field-label">Role</label>
+                <select class="select" [(ngModel)]="memberRole">
+                  <option value="editor">editor</option>
+                  <option value="viewer">viewer</option>
+                </select>
+              </div>
+              <button class="btn" (click)="addMember()" [disabled]="addingMember() || !memberEmail.trim()">
+                {{ addingMember() ? 'Adding…' : 'Add member' }}
+              </button>
+            </div>
+          } @else {
+            <p class="text-xs text-tertiary">Every persona already has access to this project.</p>
+          }
+        } @else {
+          <p class="text-xs text-tertiary">Only the project owner can manage who has access.</p>
+        }
+      }
+    </div>
+  </div>
+}
+
+<div class="panel" style="margin-bottom:var(--space-5);">
+  <div class="panel-header"><div class="section-title">Generator configuration</div></div>
+  <div class="panel-body">
+    @if (selectedProjectId && !canWrite) {
+      <p class="text-sm text-tertiary" style="margin-bottom:var(--space-3);">
+        You have viewer access to this project — generating datasets is disabled.
+      </p>
+    }
+    <div class="row gap-3 items-end" style="flex-wrap:wrap;">
+      <div class="field" style="min-width:200px;">
+        <label class="field-label">Config</label>
+        <select class="select" [(ngModel)]="configName" [disabled]="!canWrite">
+          <option value="base.yaml">base.yaml</option>
+          <option value="normal.yaml">normal.yaml</option>
+          <option value="black_swan.yaml">black_swan.yaml</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:140px;">
+        <label class="field-label">Seed (optional)</label>
+        <input class="input" type="number" [(ngModel)]="seed" placeholder="default" [disabled]="!canWrite" />
+      </div>
+      <div class="field" style="min-width:220px;">
+        <label class="field-label">Version label</label>
+        <input class="input" [(ngModel)]="versionLabel" placeholder="e.g. v1-dev" [disabled]="!canWrite" />
+      </div>
+      <button class="btn btn-primary" (click)="generate()" [disabled]="submitting() || !selectedProjectId || !versionLabel.trim() || !canWrite">
+        {{ submitting() ? 'Submitting…' : 'Generate dataset' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (datasets().length) {
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <app-chart-card
+      title="Config distribution"
+      subtitle="generatorConfig.configName share, this project"
+      [options]="configDonutOption()"
+      [height]="220"
+    ></app-chart-card>
+    <app-chart-card
+      title="Node count by dataset version"
+      subtitle="Node count, ranked across this project's versions"
+      [options]="nodeCountBarOption()"
+      [height]="220"
+    ></app-chart-card>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header"><div class="section-title">Dataset versions</div></div>
+  <div class="panel-body-flush">
+    @if (loadingDatasets()) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">Loading datasets…</p>
+    } @else if (!datasets().length) {
+      <p class="text-sm text-tertiary" style="padding:var(--space-4);">No datasets generated yet for this project.</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Version</th><th>Status</th><th>Nodes</th><th>Edges</th><th>Storage path</th><th>Created</th></tr></thead>
+        <tbody>
+          @for (d of datasets(); track d.id) {
+            <tr>
+              <td class="font-mono">{{ d.versionLabel }}</td>
+              <td>
+                @if (d.status === 'ready') { <span class="badge badge-success">ready</span> }
+                @else if (d.status === 'failed') { <span class="badge badge-danger">failed</span> }
+                @else { <span class="badge badge-neutral">{{ d.status }}</span> }
+              </td>
+              <td class="font-mono">{{ d.nodeCount ?? '—' }}</td>
+              <td class="font-mono">{{ d.edgeCount ?? '—' }}</td>
+              <td class="text-xs">{{ d.storagePath ?? '—' }}</td>
+              <td class="text-xs text-tertiary">{{ d.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

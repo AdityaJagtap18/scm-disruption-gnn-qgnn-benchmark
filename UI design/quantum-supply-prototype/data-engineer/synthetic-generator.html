@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Synthetic Data Generator — Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  .gen-grid { display: grid; grid-template-columns: 340px 1fr; gap: var(--space-4); align-items: start; }
+  .slider-value { font-family: var(--font-mono); font-weight: 600; color: var(--accent-700); }
+  .preset-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; margin-bottom: var(--space-3); }
+  .preset-card:hover { border-color: var(--accent-300); }
+  .preset-card.selected { border-color: var(--accent-400); box-shadow: 0 0 0 3px var(--accent-100); }
+  .config-json { background: var(--n-900); color: #d8d3cb; border-radius: var(--radius-md); padding: var(--space-4); font-family: var(--font-mono); font-size: 11.5px; line-height: 1.7; max-height: 320px; overflow-y: auto; }
+  .validation-msg { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; padding: 8px 10px; border-radius: var(--radius-sm); margin-bottom: 6px; }
+  .validation-msg.warn { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+  .validation-msg.ok { background: var(--status-success-bg); color: var(--status-success-fg); }
+  .adv-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) 0; border-top: 1px solid var(--border-subtle); margin-top: var(--space-2); }
+  @media (max-width: 1180px) { .gen-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="database"></i></div><span class="ws-label">Data Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="../quantum-engineer/index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search datasets, graphs, pipelines…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Data Engineering Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Acquisition</div>
+        <a class="sidebar-item" href="data-sources.html"><i data-lucide="plug"></i>Data Source Management</a>
+        <a class="sidebar-item active" href="synthetic-generator.html"><i data-lucide="wand-sparkles"></i>Synthetic Data Generator</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Exploration</div>
+        <a class="sidebar-item" href="dataset-explorer.html"><i data-lucide="table-2"></i>Dataset Explorer</a>
+        <a class="sidebar-item" href="graph-studio.html"><i data-lucide="share-2"></i>Graph Construction Studio</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Engineering</div>
+        <a class="sidebar-item" href="feature-engineering.html"><i data-lucide="table-properties"></i>Feature Engineering Studio</a>
+        <a class="sidebar-item" href="data-quality.html"><i data-lucide="shield-check"></i>Data Quality &amp; Validation</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Operations</div>
+        <a class="sidebar-item" href="pipeline-builder.html"><i data-lucide="workflow"></i>Pipeline Builder &amp; Monitoring</a>
+        <a class="sidebar-item" href="dataset-catalog.html"><i data-lucide="library"></i>Dataset Catalog &amp; Versioning</a>
+        <a class="sidebar-item" href="data-monitoring.html"><i data-lucide="activity"></i>Data Monitoring</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Data Engineer</a><i data-lucide="chevron-right"></i><span class="current">Synthetic Data Generator</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Synthetic Data Generator Studio</h1>
+            <p class="page-subtitle">Configure a synthetic multi-tier supply chain, preview the result, then generate a full reproducible dataset.</p></div>
+          <div class="page-header-actions"><button class="btn btn-primary" id="genBtn"><i data-lucide="wand-sparkles"></i>Generate dataset</button></div>
+        </div>
+
+        <div class="tabs" data-tabs id="genTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabConfigure"><i data-lucide="sliders-horizontal"></i>Configure &amp; Preview</div>
+          <div class="tab" data-tab-target="tabPresets"><i data-lucide="layout-template"></i>Presets</div>
+          <div class="tab" data-tab-target="tabMonitor"><i data-lucide="activity"></i>Execution Monitor</div>
+          <div class="tab" data-tab-target="tabRepro"><i data-lucide="fingerprint"></i>Reproducibility</div>
+        </div>
+
+        <!-- ============ Configure & Preview ============ -->
+        <div data-tab-panel="tabConfigure">
+          <div class="gen-grid" style="margin-bottom:var(--space-5);">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Configuration</div>
+                <label class="toggle" title="Advanced mode"><input type="checkbox" id="advModeChk"><span class="track"></span></label>
+              </div>
+              <div class="panel-body stack" style="gap:var(--space-4); max-height:78vh; overflow-y:auto;">
+
+                <div class="eyebrow">Network configuration</div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Suppliers</label>
+                  <div class="stepper" id="cSuppliers" data-stepper data-min="10" data-max="400" data-value="120" data-step="10"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Manufacturers</label>
+                  <div class="stepper" id="cManufacturers" data-stepper data-min="5" data-max="150" data-value="45" data-step="5"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Distributors</label>
+                  <div class="stepper" id="cDistributors" data-stepper data-min="5" data-max="150" data-value="60" data-step="5"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Retailers</label>
+                  <div class="stepper" id="cRetailers" data-stepper data-min="5" data-max="150" data-value="60" data-step="5"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+                <div class="field"><label class="field-label">Number of tiers</label><input class="input font-mono" value="4 (fixed: Supplier → Manufacturer → Distributor → Retailer)" readonly></div>
+                <div class="field"><label class="field-label">Graph density — <span class="slider-value" id="lblDensity">0.35</span></label><input type="range" id="sDensity" min="10" max="80" value="35"></div>
+                <div class="field"><label class="field-label">Connectivity / topology</label>
+                  <select class="select" id="selConnectivity"><option value="random">Random (Erdős–Rényi style)</option><option value="scale-free">Scale-free (few hub suppliers)</option><option value="regional">Regional clusters</option></select></div>
+                <div class="field"><label class="field-label">Geographic distribution</label>
+                  <select class="select"><option>Balanced (NA / EU / APAC)</option><option>North America-heavy</option><option>Asia Pacific-heavy</option></select></div>
+
+                <div class="eyebrow" style="margin-top:4px;">Temporal configuration</div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Time periods</label>
+                  <div class="stepper" id="cPeriods" data-stepper data-min="12" data-max="208" data-value="104" data-step="4"><button data-step-down>−</button><span class="stepper-value"></span><button data-step-up>+</button></div></div>
+                <div class="field"><label class="field-label">Demand variability — <span class="slider-value" id="lblDemand">0.30</span></label><input type="range" id="sDemand" min="0" max="100" value="30"></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Seasonal patterns</label><label class="toggle"><input type="checkbox" id="chkSeasonal" checked><span class="track"></span></label></div>
+                <div class="field adv-field"><label class="field-label">Lead-time variation — <span class="slider-value" id="lblLeadVar">0.20</span></label><input type="range" id="sLeadVar" min="0" max="80" value="20"></div>
+                <div class="field adv-field"><label class="field-label">Inventory behavior</label><select class="select"><option>Reorder-point policy</option><option>Periodic review</option><option>Just-in-time</option></select></div>
+
+                <div class="eyebrow" style="margin-top:4px;">Disruption configuration</div>
+                <div class="field"><label class="field-label">Supplier disruption probability — <span class="slider-value" id="lblDisruption">0.08</span></label><input type="range" id="sDisruption" min="0" max="40" value="8"></div>
+                <div class="field adv-field"><label class="field-label">Transportation disruptions — <span class="slider-value" id="lblTransport">0.05</span></label><input type="range" id="sTransport" min="0" max="30" value="5"></div>
+                <div class="field adv-field"><label class="field-label">Manufacturing failures — <span class="slider-value" id="lblMfgFail">0.04</span></label><input type="range" id="sMfgFail" min="0" max="30" value="4"></div>
+                <div class="field adv-field"><label class="field-label">Disruption duration (periods) — <span class="slider-value" id="lblDuration">3</span></label><input type="range" id="sDuration" min="1" max="12" value="3"></div>
+                <div class="row justify-between items-center adv-field"><label class="field-label" style="margin:0;">Allow multiple simultaneous disruptions</label><label class="toggle"><input type="checkbox" id="chkMultiDisrupt" checked><span class="track"></span></label></div>
+                <div class="row justify-between items-center"><label class="field-label" style="margin:0;">Black Swan events</label><label class="toggle"><input type="checkbox" id="chkBlackSwan"><span class="track"></span></label></div>
+                <div class="field" id="blackSwanRow" style="display:none;"><label class="field-label">Black Swan frequency (per 100 periods) — <span class="slider-value" id="lblSwan">2</span></label><input type="range" id="sSwan" min="1" max="10" value="2"></div>
+
+                <div class="eyebrow" style="margin-top:4px;">Dataset configuration</div>
+                <div class="field"><label class="field-label">Class imbalance (disrupted : normal) — <span class="slider-value" id="lblImbalance">1:8</span></label><input type="range" id="sImbalance" min="4" max="20" value="8"></div>
+                <div class="field adv-field"><label class="field-label">Risk label generation</label><select class="select"><option>Rule-based (disruption → label)</option><option>Propagated (neighbor-influenced)</option><option>Noisy (5% label noise)</option></select></div>
+                <div class="field adv-field"><label class="field-label">Feature configuration</label>
+                  <div class="row row-wrap gap-2" id="featureChecklist" style="margin-top:4px;"></div></div>
+                <div class="field adv-field"><label class="field-label">Train / validation / test split — <span class="slider-value" id="lblSplit">70 / 15 / 15</span></label><input type="range" id="sSplit" min="50" max="85" value="70"></div>
+                <div class="field"><label class="field-label">Random seed</label><input class="input font-mono" id="iSeed" type="number" value="42"></div>
+
+                <div class="adv-toggle-row"><span class="text-xs text-tertiary">Advanced fields <span id="advCount">(8)</span></span></div>
+              </div>
+            </div>
+
+            <div class="stack" style="gap:var(--space-4);">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="section-title">Live graph preview</div>
+                  <div class="stat-chip-row" style="display:flex;gap:6px;">
+                    <span class="stat-chip" id="chipNodes"><i data-lucide="box-select"></i>0 nodes</span>
+                    <span class="stat-chip" id="chipEdges"><i data-lucide="share-2"></i>0 edges</span>
+                    <span class="stat-chip" id="chipDensity"><i data-lucide="percent"></i>density 0.00</span>
+                  </div>
+                </div>
+                <div class="panel-body-flush"><div class="graph-canvas-wrap"><svg class="graph-svg" id="graphSvg"></svg></div></div>
+              </div>
+
+              <div class="grid grid-cols-3">
+                <div class="panel">
+                  <div class="panel-header"><div class="section-title">Node type breakdown</div></div>
+                  <div class="panel-body" style="height:180px;"><canvas id="nodeTypeChart"></canvas></div>
+                </div>
+                <div class="panel">
+                  <div class="panel-header"><div class="section-title">Disruption pattern by tier</div></div>
+                  <div class="panel-body" style="height:180px;"><canvas id="disruptChart"></canvas></div>
+                </div>
+                <div class="panel">
+                  <div class="panel-header"><div class="section-title">Density → edge count impact</div></div>
+                  <div class="panel-body" style="height:180px;"><canvas id="impactChart"></canvas></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2">
+                <div class="panel">
+                  <div class="panel-header"><div class="section-title">Estimates &amp; validation</div></div>
+                  <div class="panel-body" id="estimatesBody"></div>
+                </div>
+                <div class="panel">
+                  <div class="panel-header"><div class="section-title">Configuration preview (JSON)</div></div>
+                  <div class="panel-body"><pre class="config-json" id="configJson"></pre></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="callout"><i data-lucide="info"></i><div><div class="callout-title">Illustrative generator</div>This preview renders a deterministic mock graph from the configured parameters
+            (same seed + settings always reproduce the same network) — it does not call a real simulation engine.</div></div>
+        </div>
+
+        <!-- ============ Presets ============ -->
+        <div data-tab-panel="tabPresets" hidden>
+          <div class="grid grid-cols-2" id="presetGrid"></div>
+        </div>
+
+        <!-- ============ Execution Monitor ============ -->
+        <div data-tab-panel="tabMonitor" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Generation run</div></div>
+            <div class="panel-body" style="padding:var(--space-4);"><div class="dag-flow" id="genDag"></div></div>
+          </div>
+          <div class="panel" style="margin-top:var(--space-5);">
+            <div class="panel-header"><div class="section-title">Execution log</div></div>
+            <div class="panel-body"><div class="log-console" id="genLog" style="background:var(--n-900);color:#d8d3cb;border-radius:var(--radius-md);padding:var(--space-4);font-family:var(--font-mono);font-size:12px;line-height:1.8;height:200px;overflow-y:auto;">
+              <div class="text-tertiary">Click "Generate dataset" to start a run and watch it execute here.</div>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- ============ Reproducibility ============ -->
+        <div data-tab-panel="tabRepro" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Reproducibility metadata — last generated run</div></div>
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label">Random seed</span><span class="metric-value font-mono" id="repSeed">42</span></div>
+              <div class="metric-row"><span class="metric-label">Configuration hash</span><span class="metric-value font-mono" id="repHash">—</span></div>
+              <div class="metric-row"><span class="metric-label">Generator version</span><span class="metric-value font-mono">scm-gen v1.5.2</span></div>
+              <div class="metric-row"><span class="metric-label">Framework</span><span class="metric-value font-mono">PyTorch Geometric 2.5</span></div>
+              <div class="metric-row"><span class="metric-label">Generated at</span><span class="metric-value" id="repTime">—</span></div>
+              <div class="callout" style="margin-top:var(--space-4);"><i data-lucide="info"></i><div><div class="callout-title">Why this matters</div>Re-running the generator with the same seed and configuration hash reproduces an identical dataset — this is what a published dataset version carries into the Dataset Catalog.</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/graph-visualization.js"></script>
+<script src="../assets/js/de-data.js"></script>
+<script src="../assets/js/de-viz.js"></script>
+<script>
+  const state = { suppliers:120, manufacturers:45, distributors:60, retailers:60, density:35, demand:30, disruption:8, transport:5, mfgFail:4, duration:3, multiDisrupt:true,
+    blackSwan:false, swan:2, imbalance:8, periods:104, seed:42, split:70, connectivity:'random', riskLabel:'Rule-based', seasonal:true };
+  let nodeTypeChart, disruptChart, impactChart;
+
+  function buildGraphFor(s) {
+    const tiers = [
+      { key:'sup', label:'Suppliers', count: s.suppliers }, { key:'man', label:'Manufacturers', count: s.manufacturers },
+      { key:'dis', label:'Distributors', count: s.distributors }, { key:'ret', label:'Retailers', count: s.retailers },
+    ];
+    return QSCGraph.buildGraph({ tiers, seed: s.seed, edgeProbAdjacent: 0.15 + (s.density/100) * 0.5, edgeProbSkip: s.density > 55 ? 0.05 : 0.015, disruptionProbability: s.disruption/100 });
+  }
+
+  function buildAndRender() {
+    const graph = buildGraphFor(state);
+    QSCGraph.render(document.getElementById('graphSvg'), graph, { colorBy: 'tier' });
+    document.getElementById('chipNodes').innerHTML = `<i data-lucide="box-select"></i>${graph.stats.nodeCount.toLocaleString()} nodes`;
+    document.getElementById('chipEdges').innerHTML = `<i data-lucide="share-2"></i>${graph.stats.edgeCount.toLocaleString()} edges`;
+    document.getElementById('chipDensity').innerHTML = `<i data-lucide="percent"></i>density ${graph.stats.density.toFixed(2)}`;
+
+    if (nodeTypeChart) nodeTypeChart.destroy();
+    nodeTypeChart = QSCCharts.doughnut(document.getElementById('nodeTypeChart'), ['Suppliers','Manufacturers','Distributors','Retailers'],
+      [state.suppliers, state.manufacturers, state.distributors, state.retailers], ['#2f71b0','#5a4fc4','#c17a3b','#1e7a46']);
+
+    const disruptedByTier = graph.byTier.map((t) => t.filter((n) => n.disrupted).length);
+    if (disruptChart) disruptChart.destroy();
+    disruptChart = QSCCharts.bar(document.getElementById('disruptChart'), graph.stats.tiers.map(t=>t.label), disruptedByTier, { color: QSCCharts.palette.danger });
+
+    const sweepDensities = [15, 25, 35, 45, 55, 65, 75];
+    const sweepEdges = sweepDensities.map(d => buildGraphFor(Object.assign({}, state, { density: d })).stats.edgeCount);
+    if (impactChart) impactChart.destroy();
+    impactChart = QSCCharts.line(document.getElementById('impactChart'), sweepDensities.map(d=>(d/100).toFixed(2)), [{label:'Edge count', data: sweepEdges, color: QSCCharts.palette.accent, fill:true}]);
+
+    renderEstimates(graph);
+    renderConfigJson();
+    window.lucide.createIcons();
+  }
+
+  function renderEstimates(graph) {
+    const totalNodes = graph.stats.nodeCount;
+    const estSeconds = Math.round((totalNodes * state.periods) / 4500) + 2;
+    const estMB = (totalNodes * 0.018 + graph.stats.edgeCount * 0.006).toFixed(1);
+    const msgs = [];
+    if (state.suppliers < state.manufacturers) msgs.push({ type:'warn', text:'Suppliers count is lower than manufacturers — unusual for a multi-tier supply chain; verify this is intentional.' });
+    if (state.imbalance < 5) msgs.push({ type:'warn', text:'Class imbalance ratio below 1:5 may make the disruption class too easy to predict trivially.' });
+    if (totalNodes > 500000) msgs.push({ type:'warn', text:'Graph exceeds 500K nodes — generation time and memory usage may be substantial.' });
+    if (!msgs.length) msgs.push({ type:'ok', text:'Configuration passes all parameter validation checks.' });
+
+    document.getElementById('estimatesBody').innerHTML = `
+      <div class="metric-row"><span class="metric-label"><i data-lucide="box-select"></i>Estimated graph size</span><span class="metric-value">${totalNodes.toLocaleString()} nodes, ${graph.stats.edgeCount.toLocaleString()} edges</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="hard-drive"></i>Estimated artifact size</span><span class="metric-value">${estMB} MB</span></div>
+      <div class="metric-row"><span class="metric-label"><i data-lucide="clock"></i>Estimated generation time</span><span class="metric-value">${estSeconds}s</span></div>
+      <div style="margin-top:8px;">${msgs.map(m=>`<div class="validation-msg ${m.type}"><i data-lucide="${m.type==='warn'?'triangle-alert':'check-circle-2'}" style="width:14px;height:14px;flex-shrink:0;"></i>${m.text}</div>`).join('')}</div>`;
+  }
+
+  function renderConfigJson() {
+    const cfg = {
+      network: { suppliers: state.suppliers, manufacturers: state.manufacturers, distributors: state.distributors, retailers: state.retailers, tiers: 4, density: state.density/100, connectivity: state.connectivity },
+      temporal: { periods: state.periods, demand_variability: state.demand/100, seasonal: state.seasonal },
+      disruption: { supplier_disruption_prob: state.disruption/100, transportation_disruption_prob: state.transport/100, manufacturing_failure_prob: state.mfgFail/100, duration_periods: state.duration, multi_simultaneous: state.multiDisrupt, black_swan: state.blackSwan, black_swan_freq_per_100: state.swan },
+      dataset: { class_imbalance: `1:${state.imbalance}`, risk_label_method: state.riskLabel, split: `${state.split}/${Math.round((100-state.split)/2)}/${Math.round((100-state.split)/2)}`, seed: state.seed },
+    };
+    document.getElementById('configJson').textContent = JSON.stringify(cfg, null, 2);
+  }
+
+  // Feature checklist
+  const featList = document.getElementById('featureChecklist');
+  featList.innerHTML = DEData.rawFeatures.map(f => `<label class="mini-chip" style="cursor:pointer;"><input type="checkbox" checked style="margin-right:4px;">${f}</label>`).join('');
+
+  // Advanced mode toggle
+  function applyAdvMode(on) {
+    document.querySelectorAll('.adv-field').forEach(el => el.style.display = on ? '' : 'none');
+  }
+  document.getElementById('advModeChk').addEventListener('change', (e) => applyAdvMode(e.target.checked));
+  applyAdvMode(false);
+
+  window.addEventListener('qsc:stepper-change', (e) => {
+    const map = { cSuppliers:'suppliers', cManufacturers:'manufacturers', cDistributors:'distributors', cRetailers:'retailers', cPeriods:'periods' };
+    if (map[e.detail.id]) { state[map[e.detail.id]] = e.detail.value; buildAndRender(); }
+  });
+  document.getElementById('sDensity').addEventListener('input', (e) => { state.density = +e.target.value; document.getElementById('lblDensity').textContent = (state.density/100).toFixed(2); buildAndRender(); });
+  document.getElementById('sDemand').addEventListener('input', (e) => { state.demand = +e.target.value; document.getElementById('lblDemand').textContent = (state.demand/100).toFixed(2); renderConfigJson(); });
+  document.getElementById('sLeadVar').addEventListener('input', (e) => document.getElementById('lblLeadVar').textContent = (e.target.value/100).toFixed(2));
+  document.getElementById('sDisruption').addEventListener('input', (e) => { state.disruption = +e.target.value; document.getElementById('lblDisruption').textContent = (state.disruption/100).toFixed(2); buildAndRender(); });
+  document.getElementById('sTransport').addEventListener('input', (e) => { state.transport = +e.target.value; document.getElementById('lblTransport').textContent = (state.transport/100).toFixed(2); renderConfigJson(); });
+  document.getElementById('sMfgFail').addEventListener('input', (e) => { state.mfgFail = +e.target.value; document.getElementById('lblMfgFail').textContent = (state.mfgFail/100).toFixed(2); renderConfigJson(); });
+  document.getElementById('sDuration').addEventListener('input', (e) => { state.duration = +e.target.value; document.getElementById('lblDuration').textContent = e.target.value; renderConfigJson(); });
+  document.getElementById('sSwan').addEventListener('input', (e) => { state.swan = +e.target.value; document.getElementById('lblSwan').textContent = state.swan; renderConfigJson(); });
+  document.getElementById('sImbalance').addEventListener('input', (e) => { state.imbalance = +e.target.value; document.getElementById('lblImbalance').textContent = '1:' + state.imbalance; buildAndRender(); });
+  document.getElementById('sSplit').addEventListener('input', (e) => { state.split = +e.target.value; const rest = Math.round((100-state.split)/2); document.getElementById('lblSplit').textContent = `${state.split} / ${rest} / ${100-state.split-rest}`; renderConfigJson(); });
+  document.getElementById('selConnectivity').addEventListener('change', (e) => { state.connectivity = e.target.value; buildAndRender(); });
+  document.getElementById('iSeed').addEventListener('change', (e) => { state.seed = parseInt(e.target.value,10) || 0; buildAndRender(); });
+  document.getElementById('chkSeasonal').addEventListener('change', (e) => { state.seasonal = e.target.checked; renderConfigJson(); });
+  document.getElementById('chkMultiDisrupt').addEventListener('change', (e) => { state.multiDisrupt = e.target.checked; renderConfigJson(); });
+  document.getElementById('chkBlackSwan').addEventListener('change', (e) => {
+    state.blackSwan = e.target.checked;
+    document.getElementById('blackSwanRow').style.display = state.blackSwan ? 'flex' : 'none';
+    renderConfigJson();
+  });
+
+  // ---- Presets ----
+  document.getElementById('presetGrid').innerHTML = DEData.generatorPresets.map((p,i) => `
+    <div class="preset-card${i===1?' selected':''}" data-key="${p.key}">
+      <h4 style="margin-bottom:4px;">${p.name}</h4>
+      <p class="text-xs text-secondary" style="margin-bottom:10px;">${p.desc}</p>
+      <div class="chip-row" style="display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="mini-chip">${p.suppliers} suppliers</span><span class="mini-chip">${p.periods} periods</span>
+        <span class="mini-chip">density ${(p.density/100).toFixed(2)}</span><span class="mini-chip">disruption ${(p.disruption/100).toFixed(2)}</span>
+      </div>
+      <button class="btn btn-sm btn-primary" style="margin-top:10px;" data-key="${p.key}">Apply preset</button>
+    </div>`).join('');
+  document.getElementById('presetGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-key]');
+    if (!btn) return;
+    const p = DEData.generatorPresets.find(x => x.key === btn.getAttribute('data-key'));
+    Object.assign(state, { suppliers:p.suppliers, manufacturers:p.manufacturers, distributors:p.distributors, retailers:p.retailers, periods:p.periods, density:p.density, disruption:p.disruption });
+    document.querySelectorAll('.preset-card').forEach(c => c.classList.toggle('selected', c.getAttribute('data-key')===p.key));
+    ['cSuppliers','cManufacturers','cDistributors','cRetailers','cPeriods'].forEach((id, idx) => {
+      const el = document.getElementById(id); const key = ['suppliers','manufacturers','distributors','retailers','periods'][idx];
+      el.setAttribute('data-value', state[key]); el.querySelector('.stepper-value').textContent = state[key];
+    });
+    document.getElementById('sDensity').value = p.density; document.getElementById('lblDensity').textContent = (p.density/100).toFixed(2);
+    document.getElementById('sDisruption').value = p.disruption; document.getElementById('lblDisruption').textContent = (p.disruption/100).toFixed(2);
+    buildAndRender();
+    document.querySelector('[data-tab-target="tabConfigure"]').click();
+  });
+
+  // ---- Generate / execution monitor ----
+  const genSteps = [
+    { key:'topo', name:'Sampling topology', icon:'share-2', status:'pending', duration:'—' },
+    { key:'demand', name:'Simulating demand', icon:'trending-up', status:'pending', duration:'—' },
+    { key:'disrupt', name:'Injecting disruptions', icon:'triangle-alert', status:'pending', duration:'—' },
+    { key:'label', name:'Assigning labels', icon:'tag', status:'pending', duration:'—' },
+    { key:'write', name:'Writing dataset', icon:'save', status:'pending', duration:'—' },
+  ];
+  function renderGenDag() { DEViz.renderPipelineDAG(document.getElementById('genDag'), genSteps); }
+  renderGenDag();
+
+  function appendLog(text) {
+    const log = document.getElementById('genLog');
+    if (log.querySelector('.text-tertiary')) log.innerHTML = '';
+    const line = document.createElement('div');
+    const t = new Date().toLocaleTimeString();
+    line.innerHTML = `<span style="color:#948c7e;margin-right:8px;">${t}</span>${text}`;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  document.getElementById('genBtn').addEventListener('click', function () {
+    const btn = this;
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    genSteps.forEach(s => { s.status = 'pending'; s.duration = '—'; });
+    renderGenDag();
+    document.querySelector('[data-tab-target="tabMonitor"]').click();
+    document.getElementById('genLog').innerHTML = '';
+    appendLog('Starting generation run with current configuration…');
+
+    let i = 0;
+    function step() {
+      if (i > 0) { genSteps[i-1].status = 'completed'; genSteps[i-1].duration = (0.3 + Math.random()*0.9).toFixed(1)+'s'; appendLog(`✓ ${genSteps[i-1].name} complete`); }
+      if (i >= genSteps.length) {
+        renderGenDag();
+        appendLog('Dataset v1.5-rc generated — 2,910 nodes, 8,330 edges, 112 periods.');
+        document.getElementById('repSeed').textContent = state.seed;
+        document.getElementById('repHash').textContent = 'sha256:' + Math.abs(JSON.stringify(state).split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)).toString(16).padStart(8,'0');
+        document.getElementById('repTime').textContent = new Date().toLocaleString();
+        btn.disabled = false; btn.innerHTML = original; window.lucide.createIcons();
+        return;
+      }
+      genSteps[i].status = 'running';
+      renderGenDag();
+      appendLog(`Running ${genSteps[i].name.toLowerCase()}…`);
+      i++;
+      setTimeout(step, 650);
+    }
+    btn.innerHTML = '<i data-lucide="loader-2" style="animation:spin 0.8s linear infinite;"></i>Generating…';
+    window.lucide.createIcons();
+    setTimeout(step, 400);
+  });
+
+  buildAndRender();
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Framework &amp; Backend Manager — Quantum Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/layouts.css">
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+<style>
+  .fw-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-4); cursor: pointer; transition: border-color 120ms ease, box-shadow 120ms ease; }
+  .fw-card:hover { border-color: var(--accent-300); }
+  .fw-card.selected { border-color: var(--accent-400); box-shadow: 0 0 0 3px var(--accent-100); }
+  .fw-feature-list { margin-top: var(--space-3); display: flex; flex-direction: column; gap: 6px; }
+  .fw-feature-list li { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--text-secondary); }
+  .fw-feature-list svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .target-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3); }
+  .target-card .ti { width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--n-75); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="shell-header">
+    <div class="shell-brand"><div class="brand-mark"><i data-lucide="atom"></i></div><div><div class="brand-name">Quantum Supply Chain<br/>Intelligence</div></div></div>
+    <div class="shell-divider-v"></div>
+    <div class="workspace-switcher" data-menu-toggle="workspaceMenu">
+      <div class="ws-icon"><i data-lucide="orbit"></i></div><span class="ws-label">Quantum Engineer</span><i data-lucide="chevron-down" class="ws-caret"></i>
+    </div>
+    <div class="menu" id="workspaceMenu" data-menu hidden style="width:240px;">
+      <div class="menu-label">Switch workspace</div>
+      <a class="menu-item" href="../data-engineer/index.html"><i data-lucide="database"></i> Data Engineer</a>
+      <a class="menu-item" href="../data-scientist/index.html"><i data-lucide="flask-conical"></i> Data Scientist</a>
+      <a class="menu-item" href="index.html"><i data-lucide="orbit"></i> Quantum Engineer</a>
+      <a class="menu-item" href="../supply-chain-sme/index.html"><i data-lucide="network"></i> Supply Chain SME</a>
+      <div class="menu-divider"></div><a class="menu-item" href="../index.html"><i data-lucide="layout-grid"></i> All workspaces</a>
+    </div>
+    <nav class="shell-nav-primary"><a class="active" href="#">Projects</a><a href="#">Artifacts</a><a href="#">Experiments</a><a href="#">Datasets</a></nav>
+    <div class="shell-header-spacer"></div>
+    <div class="shell-search"><i data-lucide="search"></i><span>Search circuits, experiments…</span><kbd>⌘K</kbd></div>
+    <div class="shell-header-actions">
+      <button class="icon-button" data-notif-clear><i data-lucide="bell"></i><span class="notif-dot"></span></button>
+      <button class="icon-button"><i data-lucide="help-circle"></i></button>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <aside class="shell-sidebar">
+      <div class="sidebar-section"><div class="sidebar-section-label">Overview</div>
+        <a class="sidebar-item" href="index.html"><i data-lucide="layout-dashboard"></i>Quantum Overview</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Configuration</div>
+        <a class="sidebar-item active" href="framework-backend-manager.html"><i data-lucide="settings-2"></i>Framework &amp; Backend</a>
+        <a class="sidebar-item" href="embedding-studio.html"><i data-lucide="sliders-horizontal"></i>Embedding Configuration</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Circuit Design</div>
+        <a class="sidebar-item" href="circuit-designer.html"><i data-lucide="box-select"></i>Circuit Designer</a>
+        <a class="sidebar-item" href="circuit-optimization.html"><i data-lucide="wand-2"></i>Circuit Optimization</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Execution</div>
+        <a class="sidebar-item" href="execution-manager.html"><i data-lucide="activity"></i>Execution Manager</a>
+        <a class="sidebar-item" href="metrics-dashboard.html"><i data-lucide="gauge"></i>Quantum Metrics</a></div>
+      <div class="sidebar-section"><div class="sidebar-section-label">Analysis</div>
+        <a class="sidebar-item" href="noise-analysis.html"><i data-lucide="waves"></i>Noise &amp; Error Analysis</a>
+        <a class="sidebar-item" href="experiment-comparison.html"><i data-lucide="git-compare"></i>Experiment Comparison</a>
+        <a class="sidebar-item" href="resource-estimator.html"><i data-lucide="calculator"></i>Resource Estimator</a></div>
+      <div class="sidebar-footer"><div class="sidebar-project-card"><div class="spc-label">Current Project</div>
+        <div class="spc-name"><i data-lucide="box"></i>SupplierRisk-QGNN</div>
+        <div class="row items-center gap-2"><span class="badge badge-success"><span class="badge-dot"></span>Active</span><span class="text-xs text-tertiary">v1.4</span></div></div></div>
+    </aside>
+    <main class="shell-main">
+      <div class="breadcrumb-bar"><a href="../index.html">Quantum Engineer</a><i data-lucide="chevron-right"></i><span class="current">Framework &amp; Backend Manager</span></div>
+      <div class="content-scroll"><div class="content-inner">
+
+        <div class="page-header">
+          <div><h1 class="page-title">Framework &amp; Backend Manager</h1>
+            <p class="page-subtitle">Choose the quantum SDK and execution target used by new circuits — not every framework supports every backend.</p></div>
+        </div>
+
+        <div class="tabs" data-tabs id="fbTabs" style="margin-bottom:var(--space-5);">
+          <div class="tab active" data-tab-target="tabFrameworks"><i data-lucide="code-2"></i>Frameworks</div>
+          <div class="tab" data-tab-target="tabBackends"><i data-lucide="server"></i>Backends</div>
+          <div class="tab" data-tab-target="tabExecSettings"><i data-lucide="sliders-horizontal"></i>Execution Settings</div>
+        </div>
+
+        <div data-tab-panel="tabFrameworks">
+          <div class="grid grid-cols-3" id="fwGrid"></div>
+        </div>
+
+        <div data-tab-panel="tabBackends" hidden>
+          <div class="panel">
+            <div class="panel-header"><div class="section-title">Available backends</div></div>
+            <div class="panel-body-flush">
+              <table class="table">
+                <thead><tr><th>Backend</th><th>Type</th><th>Max qubits</th><th>Compatible frameworks</th><th>Queue</th><th>Est. cost</th><th>Status</th><th></th></tr></thead>
+                <tbody id="backendBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:var(--space-5);"><i data-lucide="info"></i><div><div class="callout-title">Simulator vs. hardware</div>Simulator metrics (runtime, memory) are reproducible and noise-free unless a noise model is explicitly attached. Real hardware adds queue time, calibration drift and gate/readout error that vary run to run.</div></div>
+        </div>
+
+        <div data-tab-panel="tabExecSettings" hidden>
+          <div class="grid grid-cols-2">
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Default execution target</div></div>
+              <div class="panel-body stack" style="gap:var(--space-3);" id="targetList"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div class="section-title">Connection status</div></div>
+              <div class="panel-body" id="connStatus"></div>
+            </div>
+          </div>
+        </div>
+
+      </div></div>
+    </main>
+  </div>
+</div>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/qe-data.js"></script>
+<script>
+  const D = QEData;
+  document.getElementById('fwGrid').innerHTML = D.frameworks.map((f,i) => `
+    <div class="fw-card${i===0?' selected':''}" data-fw="${f.key}">
+      <div class="row justify-between items-center"><span class="font-semibold">${f.name}</span><span class="badge ${f.status==='connected'?'badge-success':'badge-warning'}">${f.status==='connected'?'Connected':'Degraded'}</span></div>
+      <p class="text-xs text-tertiary" style="margin-top:4px;">${f.version}</p>
+      <ul class="fw-feature-list">
+        ${f.supports.map(s=>`<li><i data-lucide="check" style="color:var(--status-success-fg);"></i>${s}</li>`).join('')}
+        ${f.lacks.map(s=>`<li><i data-lucide="x" style="color:var(--status-danger-fg);"></i>${s}</li>`).join('')}
+      </ul>
+    </div>`).join('');
+
+  const typeIcon = { simulator: 'cpu', hardware: 'server-cog' };
+  document.getElementById('backendBody').innerHTML = D.backends.map((b,i) => `
+    <tr class="clickable${i===1?' selected':''}" data-b="${b.key}">
+      <td class="font-medium"><i data-lucide="${typeIcon[b.type]}" style="width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--text-tertiary);"></i>${b.name}</td>
+      <td><span class="badge ${b.type==='simulator'?'badge-info':'badge-warning'}">${b.type}</span></td>
+      <td class="font-mono">${b.maxQubits}</td>
+      <td>${b.frameworks.map(fk=>D.frameworks.find(f=>f.key===fk).name).join(', ')}</td>
+      <td>${b.queue}</td><td class="font-mono">${b.costPerRun}</td>
+      <td><span class="badge badge-success">${b.status}</span></td>
+      <td>${i===1 ? '<span class="badge badge-success">Active</span>' : '<button class="btn btn-sm select-backend-btn" data-b="'+b.key+'">Select</button>'}</td></tr>`).join('');
+
+  document.getElementById('backendBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('.select-backend-btn');
+    if (!btn) return;
+    const row = btn.closest('tr');
+    document.querySelectorAll('#backendBody tr').forEach(r => {
+      if (r === row) return;
+      r.classList.remove('selected');
+      const cell = r.querySelector('td:last-child');
+      if (!cell.querySelector('.badge')) cell.innerHTML = '<button class="btn btn-sm select-backend-btn" data-b="'+r.getAttribute('data-b')+'">Select</button>';
+    });
+    row.classList.add('selected');
+    row.querySelector('td:last-child').innerHTML = '<span class="badge badge-success">Active</span>';
+  });
+
+  document.getElementById('targetList').innerHTML = D.backends.filter(b=>b.type==='simulator').map((b,i) => `
+    <label class="target-card"><input type="radio" name="target" class="radio" ${i===1?'checked':''}><div class="ti"><i data-lucide="${typeIcon[b.type]}"></i></div>
+    <div><div class="font-medium text-sm">${b.name}</div><div class="text-xs text-tertiary">Up to ${b.maxQubits} qubits</div></div></label>`).join('') +
+    `<label class="target-card"><input type="radio" name="target" class="radio"><div class="ti"><i data-lucide="server-cog"></i></div><div><div class="font-medium text-sm">Real Quantum Hardware</div><div class="text-xs text-tertiary">Queued execution — see Backends tab for providers</div></div></label>`;
+
+  document.getElementById('connStatus').innerHTML = D.frameworks.map(f => `
+    <div class="metric-row"><span class="metric-label"><i data-lucide="cable"></i>${f.name}</span><span class="badge ${f.status==='connected'?'badge-success':'badge-warning'}">${f.status==='connected'?'Online':'Degraded'}</span></div>`).join('') +
+    `<div class="metric-row"><span class="metric-label"><i data-lucide="cable"></i>IBM Quantum (hardware)</span><span class="badge badge-neutral">Not configured</span></div>
+    <div class="callout" style="margin-top:var(--space-4);"><i data-lucide="info"></i><div><div class="callout-title">Illustrative status</div>Connection states are mock values for this prototype.</div></div>`;
+
+  document.querySelectorAll('.fw-card').forEach(card => card.addEventListener('click', () => {
+    document.querySelectorAll('.fw-card').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+  }));
+
+  window.lucide.createIcons();
+</script>
+</body>
+</html>

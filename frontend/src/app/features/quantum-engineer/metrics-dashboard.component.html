@@ -1,0 +1,69 @@
+<div class="page-header">
+  <div><h1 class="page-title">Metrics Dashboard</h1>
+    <p class="page-subtitle">Circuit metrics aggregated across every historical run on disk.</p></div>
+</div>
+
+@if (errorMessage()) {
+  <div class="callout" style="margin-bottom:var(--space-5); border-color:var(--status-danger-border);">
+    <i data-lucide="alert-triangle"></i>
+    <div>{{ errorMessage() }}</div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="text-sm text-tertiary">Loading…</p>
+} @else if (summary()) {
+  <div class="grid grid-cols-4" style="margin-bottom:var(--space-6); gap:var(--space-4);">
+    <div class="stat-card"><div class="stat-label">Total runs</div><div class="stat-value">{{ summary()!.total_runs_found }}</div></div>
+    <div class="stat-card"><div class="stat-label">Encodings</div><div class="stat-value">{{ summary()!.groups.length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Max qubits seen</div><div class="stat-value">{{ maxQubitsSeen }}</div></div>
+    <div class="stat-card"><div class="stat-label">Max trainable params seen</div><div class="stat-value">{{ maxParamsSeen }}</div></div>
+  </div>
+
+  <div class="grid grid-cols-2" style="gap:var(--space-4); margin-bottom:var(--space-5);">
+    <div class="panel">
+      <div class="panel-header"><div class="section-title">Per-encoding aggregate metrics</div><span class="badge badge-success">Measured</span></div>
+      <div class="panel-body-flush">
+        <table class="table">
+          <thead><tr><th>Encoding</th><th>Runs</th><th>Qubits (min–max)</th><th>Mean params</th><th>Backend(s) used</th></tr></thead>
+          <tbody>
+            @for (g of summary()!.groups; track g.encoding) {
+              <tr>
+                <td>{{ g.encoding }}</td>
+                <td class="font-mono">{{ g.run_count }}</td>
+                <td class="font-mono">{{ g.qubits_min }}–{{ g.qubits_max }}</td>
+                <td class="font-mono">{{ g.mean_total_trainable_parameters }}</td>
+                <td class="font-mono text-xs">{{ g.backends.join(', ') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <app-chart-card
+      title="Qubit-count distribution"
+      subtitle="Count across all runs"
+      [options]="qubitsHistogramOption()"
+      [isEmpty]="!qubitsDistribution.length"
+      emptyMessage="No qubit-count data in these runs."
+      [height]="240"
+    ></app-chart-card>
+  </div>
+
+  <div class="callout" style="margin-bottom:var(--space-5);">
+    <i data-lucide="info"></i>
+    <div>For a live, on-demand circuit-structure measurement for a specific config, use Circuit Designer — this dashboard only aggregates past runs.</div>
+  </div>
+
+  <div class="callout">
+    <i data-lucide="flask-conical"></i>
+    <div>
+      <div class="callout-title">No timing, GPU-utilization, hardware-error, or training-curve metrics here</div>
+      This project never persisted per-run compilation/simulation timing, GPU utilization, hardware
+      readout/gate error rates, or per-epoch loss/gradient history anywhere on disk — only the circuit
+      configuration fields shown above. Rather than invent plausible-looking numbers for those, this
+      dashboard omits them entirely. Backends actually used across these runs:
+      <span class="font-mono text-xs">{{ distinctBackendsOverall.join(', ') || '—' }}</span>.
+    </div>
+  </div>
+}
