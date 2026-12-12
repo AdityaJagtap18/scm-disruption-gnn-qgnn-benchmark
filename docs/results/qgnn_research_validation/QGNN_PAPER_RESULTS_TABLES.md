@@ -59,6 +59,26 @@ Quantum circuit parameter counts: amplitude_quantum = 796, angle_quantum
 
 ---
 
+**Table B2. Full statistical battery for Table B's Family 1 comparisons**
+(amplitude_quantum vs. matched_classical / classical_full / angle_quantum,
+x 3 encoders). PR-AUC, paired, n=30 seeds. p-values are raw (pre-Holm);
+see Table B for the Holm-corrected permutation p used for the
+significance call. Source: `STATISTICAL_RESULTS.csv`.
+
+| Encoder | Comparison | Mean Δ PR-AUC | Cohen's d | t-stat (p) | Wilcoxon W (p) | Bootstrap 95% CI |
+|---|---|---:|---:|---|---|---|
+| GraphSAGE | amplitude vs. matched_classical | +0.0562 | 0.843 | 4.618 (7.3e-05) | 40.0 (1.6e-05) | [0.032, 0.079] |
+| GraphSAGE | amplitude vs. classical_full | +0.0417 | 0.643 | 3.520 (0.0014) | 69.0 (4.2e-04) | [0.018, 0.063] |
+| GraphSAGE | amplitude vs. angle | +0.0342 | 0.324 | 1.775 (0.0864) | 159.0 (0.1347) | [-0.002, 0.073] |
+| GAT | amplitude vs. matched_classical | +0.0417 | 0.874 | 4.788 (4.6e-05) | 52.0 (7.1e-05) | [0.025, 0.058] |
+| GAT | amplitude vs. classical_full | +0.0212 | 0.543 | 2.973 (0.0059) | 106.0 (0.0081) | [0.007, 0.035] |
+| GAT | amplitude vs. angle | -0.0028 | -0.055 | -0.301 (0.7654) | 185.0 (0.3387) | [-0.020, 0.016] |
+| GCN | amplitude vs. matched_classical | +0.0424 | 0.570 | 3.121 (0.0041) | 90.0 (0.0026) | [0.015, 0.068] |
+| GCN | amplitude vs. classical_full | +0.0173 | 0.234 | 1.281 (0.2105) | 171.0 (0.2129) | [-0.010, 0.043] |
+| GCN | amplitude vs. angle | +0.0426 | 0.448 | 2.452 (0.0205) | 130.0 (0.0345) | [0.008, 0.075] |
+
+---
+
 **Table C. Quantum representation quality** (n=30 seeds per cell).
 Silhouette score measures class separability of the quantum expectation
 values, bounded [-1, 1], comparable across qubit counts (unlike raw
